@@ -85,16 +85,23 @@
             <span class="hint">Face Tracking · Glow Captions · Color Flashes · 0.2x Slow-Mo Payoff</span>
           </div>
 
-          <div class="grid-2">
+          <div class="grid-3">
             <label class="field">
               <span>Number of Shorts: <strong id="topNVal">2</strong></span>
               <input id="topN" type="range" min="1" max="5" step="1" value="2" />
               <small class="field-hint">वीडियो से कितने बेस्ट वायरल Shorts निकाले जाएँ</small>
             </label>
             <label class="field">
+              <span>Editing Style Preset</span>
+              <select id="stylePreset">
+                <option value="speed_hype" selected>speed_hype (IShowSpeed Viral · 0.2x Payoff)</option>
+                <option value="clean_viral">clean_viral (Fast Reaction · Punch Zooms)</option>
+              </select>
+            </label>
+            <label class="field">
               <span>Whisper Caption Model</span>
               <select id="whisperModel">
-                <option value="base.en" selected>base.en (Recommended · Fast &amp; Accurate)</option>
+                <option value="base.en" selected>base.en (Recommended · Fast)</option>
                 <option value="tiny.en">tiny.en (Ultra Fast)</option>
                 <option value="small.en">small.en (Highest Accuracy)</option>
               </select>

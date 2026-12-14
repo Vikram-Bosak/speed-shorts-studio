@@ -102,9 +102,22 @@ def track_subject_crop(
                 else ()
             )
             if len(faces) > 0:
-                fx, fy, fw, fh = max(faces, key=lambda b: b[2] * b[3])
-                cx = (fx + fw * 0.5) / scale
-                cy = (fy + fh * 0.65) / scale
+                sorted_faces = sorted(faces, key=lambda b: b[2] * b[3], reverse=True)
+                fx1, fy1, fw1, fh1 = sorted_faces[0]
+                cx1 = (fx1 + fw1 * 0.5) / scale
+                cy1 = (fy1 + fh1 * 0.65) / scale
+                # Multi-subject framing: if a 2nd prominent person is nearby, frame between both
+                if len(sorted_faces) > 1 and (sorted_faces[1][2] * sorted_faces[1][3]) >= 0.30 * (fw1 * fh1):
+                    fx2, fy2, fw2, fh2 = sorted_faces[1]
+                    cx2 = (fx2 + fw2 * 0.5) / scale
+                    cy2 = (fy2 + fh2 * 0.65) / scale
+                    if abs(cx1 - cx2) <= crop_w * 0.75:
+                        cx = 0.55 * cx1 + 0.45 * cx2
+                        cy = 0.55 * cy1 + 0.45 * cy2
+                    else:
+                        cx, cy = cx1, cy1
+                else:
+                    cx, cy = cx1, cy1
                 last_cx, last_cy = cx, cy
             elif prev_gray is not None:
                 diff = cv2.absdiff(gray, prev_gray)

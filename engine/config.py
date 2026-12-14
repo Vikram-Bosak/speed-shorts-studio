@@ -1,4 +1,4 @@
-"""Configuration and style presets modeled on the analyzed CapCut workflow."""
+"""Configuration and style presets modeled on analyzed viral editing workflows."""
 
 from __future__ import annotations
 
@@ -17,7 +17,10 @@ NODE_BIN = "/tools/node/bin/node" if Path("/tools/node/bin/node").exists() else 
 
 @dataclass
 class EditStyleConfig:
-    """Visual, pacing, and audio settings derived from the reference edit."""
+    """Visual, pacing, and audio settings for a Shorts editing preset."""
+
+    name: str = "speed_hype"
+    description: str = "IShowSpeed / DeagzzzShorts viral style"
 
     width: int = 1080
     height: int = 1920
@@ -44,7 +47,9 @@ class EditStyleConfig:
     color_success: str = "#39FF14"
     color_warn: str = "#FFE600"
 
-    # Payoff / Climax (Section 5: Payoff & Effects)
+    # Visual triggers & Payoff (Sections 4 & 5)
+    enable_color_flashes: bool = True
+    enable_punch_zooms: bool = True
     slowmo_factor: float = 0.2  # 0.2x speed = 5x duration
     slowmo_source_window_sec: float = 0.8
     shake_strength_px: int = 18
@@ -57,8 +62,9 @@ class EditStyleConfig:
     sfx_volume_db: float = -3.0
 
     # Clip selection
-    min_clip_sec: float = 14.0
-    max_clip_sec: float = 35.0
-    top_n_clips: int = 3
+    min_clip_sec: float = 12.0
+    max_clip_sec: float = 34.0
+    top_n_clips: int = 2
+    long_video_threshold_sec: float = 480.0  # >8 min uses 2-stage audio-first + section HD download
     whisper_model: str = "base.en"
     custom_font_dirs: list[Path] = field(default_factory=lambda: [FONTS_DIR])

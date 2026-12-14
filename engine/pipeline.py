@@ -5,13 +5,20 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 from .captions import transcribe_clip_captions
-from .config import OUTPUT_DIR, ROOT_DIR, EditStyleConfig
-from .downloader import download_youtube_video
-from .highlight_finder import extract_audio_rms, find_viral_clips
+from .config import OUTPUT_DIR, ROOT_DIR
+from .downloader import (
+    download_audio_only,
+    download_youtube_section,
+    download_youtube_video,
+    fetch_youtube_info,
+)
+from .highlight_finder import HighlightClip, extract_audio_rms, find_viral_clips
 from .live_logger import LiveActivityLogger
+from .presets import STYLE_PRESETS, get_style_preset
 from .renderer_ffmpeg import render_short_ffmpeg
 from .tracker import track_subject_crop
 
@@ -22,15 +29,17 @@ def run_pipeline(
     cookies: Path | None = None,
     bgm: Path | None = None,
     top_n: int = 2,
-    min_sec: float = 14.0,
-    max_sec: float = 30.0,
+    min_sec: float = 12.0,
+    max_sec: float = 34.0,
     whisper_model: str = "base.en",
     payoff_text: str = "*BRO GOT HUMBLED*",
+    style_name: str = "speed_hype",
     flat_output: bool = False,
 ) -> dict:
     """Process a YouTube URL or local video path into edited 9:16 60fps Shorts."""
     logger = LiveActivityLogger()
-    style = EditStyleConfig(
+    style = get_style_preset(
+        style_name,
         top_n_clips=top_n,
         min_clip_sec=min_sec,
         max_clip_sec=max_sec,
@@ -38,20 +47,35 @@ def run_pipeline(
     )
 
     is_url = source.startswith(("http://", "https://"))
+    two_stage_sections = False
+    downloads_dir = ROOT_DIR / "downloads"
+
     if is_url:
-        logger.log(f"Downloading YouTube source: {source}", force_flush=True)
-        downloads_dir = ROOT_DIR / "downloads"
-        video_path, info = download_youtube_video(source, downloads_dir, cookies_path=cookies)
+        logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
+        info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies)
         project_id = info.get("id", "youtube_video")
         video_title = info.get("title", project_id)
-        logger.log(f"Downloaded: {video_title} ({video_path.name})", force_flush=True)
+        duration = float(info.get("duration") or 0.0)
+
+        if duration > style.long_video_threshold_sec:
+            two_stage_sections = True
+            logger.log(
+                f"Long video ({duration / 60:.1f} min) -> downloading lightweight audio for fast scan...",
+                force_flush=True,
+            )
+            scan_media_path = download_audio_only(source, downloads_dir, project_id, cookies_path=cookies)
+            logger.log(f"Downloaded audio scan: {scan_media_path.name}", force_flush=True)
+        else:
+            logger.log(f"Downloading YouTube source: {video_title}", force_flush=True)
+            scan_media_path, info = download_youtube_video(source, downloads_dir, cookies_path=cookies)
+            logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
     else:
-        video_path = Path(source).resolve()
-        if not video_path.exists():
-            raise FileNotFoundError(f"Video file not found: {video_path}")
-        info_candidate = video_path.with_suffix(".info.json")
+        scan_media_path = Path(source).resolve()
+        if not scan_media_path.exists():
+            raise FileNotFoundError(f"Video file not found: {scan_media_path}")
+        info_candidate = scan_media_path.with_suffix(".info.json")
         info = json.loads(info_candidate.read_text(encoding="utf-8")) if info_candidate.exists() else {}
-        project_id = video_path.stem
+        project_id = scan_media_path.stem
         video_title = info.get("title", project_id)
 
     base_out = out_dir or OUTPUT_DIR
@@ -59,10 +83,10 @@ def run_pipeline(
     work_dir = target_out / "_work"
     target_out.mkdir(parents=True, exist_ok=True)
 
-    logger.log(f"Analyzing audio energy & YouTube heatmap for {video_path.name}...", force_flush=True)
-    rms_curve, _ = extract_audio_rms(video_path, bin_sec=0.25)
+    logger.log(f"Analyzing audio excitement & YouTube heatmap ({style.name})...", force_flush=True)
+    rms_curve, _ = extract_audio_rms(scan_media_path, bin_sec=0.25)
     clips = find_viral_clips(
-        video_path,
+        scan_media_path,
         info=info,
         top_n=style.top_n_clips,
         min_clip_sec=style.min_clip_sec,
@@ -76,14 +100,41 @@ def run_pipeline(
     results: list[dict] = []
     for clip in clips:
         idx_num = clip.index + 1
+        orig_start, orig_end = clip.start_sec, clip.end_sec
+
+        if two_stage_sections:
+            logger.log(
+                f"Clip {idx_num}/{len(clips)}: downloading HD section {orig_start:.1f}s -> {orig_end:.1f}s...",
+                force_flush=True,
+            )
+            clip_video_path = download_youtube_section(
+                source,
+                downloads_dir,
+                f"{project_id}_sec_{idx_num:02d}",
+                orig_start,
+                orig_end,
+                cookies_path=cookies,
+            )
+            local_clip: HighlightClip = replace(
+                clip,
+                start_sec=0.0,
+                end_sec=round(orig_end - orig_start, 2),
+                payoff_sec=round(clip.payoff_sec - orig_start, 2),
+            )
+            local_rms, _ = extract_audio_rms(clip_video_path, bin_sec=0.25)
+        else:
+            clip_video_path = scan_media_path
+            local_clip = clip
+            local_rms = rms_curve
+
         logger.log(
-            f"Clip {idx_num}/{len(clips)}: tracking subject ({clip.start_sec:.1f}s -> {clip.end_sec:.1f}s, payoff @ {clip.payoff_sec:.1f}s)...",
+            f"Clip {idx_num}/{len(clips)}: tracking subject ({orig_start:.1f}s -> {orig_end:.1f}s, payoff @ {clip.payoff_sec:.1f}s)...",
             force_flush=True,
         )
         crop_plan = track_subject_crop(
-            video_path,
-            clip.start_sec,
-            clip.end_sec,
+            clip_video_path,
+            local_clip.start_sec,
+            local_clip.end_sec,
             sample_fps=style.tracking_sample_fps,
             ema_alpha=style.tracking_ema_alpha,
             zoom_bias=style.crop_zoom_bias,
@@ -91,10 +142,10 @@ def run_pipeline(
 
         logger.log(f"Clip {idx_num}/{len(clips)}: transcribing word-level captions ({style.whisper_model})...", force_flush=True)
         captions = transcribe_clip_captions(
-            video_path,
-            clip.start_sec,
-            clip.end_sec,
-            rms_curve=rms_curve,
+            clip_video_path,
+            local_clip.start_sec,
+            local_clip.end_sec,
+            rms_curve=local_rms,
             rms_bin_sec=0.25,
             style=style,
         )
@@ -103,8 +154,8 @@ def run_pipeline(
         out_name = f"{project_id}_short_{idx_num:02d}.mp4" if flat_output else f"short_{idx_num:02d}.mp4"
         out_mp4 = target_out / out_name
         meta = render_short_ffmpeg(
-            video_path=video_path,
-            clip=clip,
+            video_path=clip_video_path,
+            clip=local_clip,
             crop_plan=crop_plan,
             captions=captions,
             work_dir=work_dir,
@@ -114,9 +165,10 @@ def run_pipeline(
             payoff_text=payoff_text,
         )
         meta["filename"] = out_mp4.name
-        meta["start_sec"] = clip.start_sec
-        meta["end_sec"] = clip.end_sec
+        meta["start_sec"] = orig_start
+        meta["end_sec"] = orig_end
         meta["score"] = clip.score
+        meta["style"] = style.name
 
         timeline_path = target_out / f"short_{idx_num:02d}_timeline.json"
         timeline_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -138,6 +190,7 @@ def run_pipeline(
         "status": "success",
         "video_id": project_id,
         "title": video_title,
+        "style": style.name,
         "output_filename": results[0]["filename"],
         "clips": [
             {
@@ -167,10 +220,16 @@ def main() -> None:
     parser.add_argument("--cookies", type=Path, default=None, help="Path to YouTube cookies.txt")
     parser.add_argument("--bgm", type=Path, default=None, help="Optional phonk/BGM mp3/wav path")
     parser.add_argument("--top-n", type=int, default=2, help="Number of Shorts to generate")
-    parser.add_argument("--min-sec", type=float, default=14.0, help="Minimum source clip length")
-    parser.add_argument("--max-sec", type=float, default=30.0, help="Maximum source clip length")
+    parser.add_argument("--min-sec", type=float, default=12.0, help="Minimum source clip length")
+    parser.add_argument("--max-sec", type=float, default=34.0, help="Maximum source clip length")
     parser.add_argument("--whisper-model", default="base.en", help="faster-whisper model name")
     parser.add_argument("--payoff-text", default="*BRO GOT HUMBLED*", help="Climax caption text")
+    parser.add_argument(
+        "--style",
+        default="speed_hype",
+        choices=sorted(STYLE_PRESETS.keys()),
+        help="Editing style preset",
+    )
     parser.add_argument(
         "--flat-output",
         action="store_true",
@@ -188,6 +247,7 @@ def main() -> None:
         max_sec=args.max_sec,
         whisper_model=args.whisper_model,
         payoff_text=args.payoff_text,
+        style_name=args.style,
         flat_output=args.flat_output,
     )
 

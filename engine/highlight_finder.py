@@ -1,9 +1,9 @@
-"""Viral clip & payoff peak detector combining YouTube heatmap + audio energy spikes."""
+"""Multi-signal viral clip & smart pause-aligned boundary detector."""
 
 from __future__ import annotations
 
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +11,7 @@ import numpy as np
 
 @dataclass
 class HighlightClip:
-    """A candidate Shorts segment with its detected climax and emotional beat cues."""
+    """A candidate Shorts segment with smart cut boundaries, payoff peak, and cues."""
 
     index: int
     start_sec: float
@@ -19,17 +19,21 @@ class HighlightClip:
     payoff_sec: float
     score: float
     beat_cues: list[dict]
+    zoom_cues: list[float] = field(default_factory=list)
 
 
-def extract_audio_rms(video_path: Path, bin_sec: float = 0.25) -> tuple[np.ndarray, float]:
-    """Extract normalized RMS energy curve at bin_sec resolution via ffmpeg."""
+def extract_audio_features(
+    media_path: Path,
+    bin_sec: float = 0.25,
+) -> tuple[np.ndarray, np.ndarray, float]:
+    """Extract RMS loudness and high-energy excitement (RMS * ZCR) curves via ffmpeg."""
     sample_rate = 16000
     cmd = [
         "ffmpeg",
         "-v",
         "error",
         "-i",
-        str(video_path),
+        str(media_path),
         "-vn",
         "-ac",
         "1",
@@ -44,11 +48,22 @@ def extract_audio_rms(video_path: Path, bin_sec: float = 0.25) -> tuple[np.ndarr
     step = max(1, int(sample_rate * bin_sec))
     usable = (len(samples) // step) * step
     if usable == 0:
-        return np.array([0.0], dtype=np.float32), 0.0
+        empty = np.array([0.0], dtype=np.float32)
+        return empty, empty, 0.0
 
     chunks = samples[:usable].reshape(-1, step)
-    rms = np.sqrt(np.mean(chunks**2, axis=1))
+    rms = np.sqrt(np.mean(chunks**2, axis=1)).astype(np.float32)
+    # Zero-crossing rate highlights screams, laughter, barking, and sharp vocal reactions
+    signs = np.signbit(chunks)
+    zcr = np.mean(signs[:, 1:] != signs[:, :-1], axis=1).astype(np.float32)
+    excitement = (rms * (0.4 + zcr)).astype(np.float32)
     duration = usable / sample_rate
+    return rms, excitement, duration
+
+
+def extract_audio_rms(media_path: Path, bin_sec: float = 0.25) -> tuple[np.ndarray, float]:
+    """Compatibility helper returning (rms_curve, duration)."""
+    rms, _, duration = extract_audio_features(media_path, bin_sec=bin_sec)
     return rms, duration
 
 
@@ -75,43 +90,78 @@ def _map_heatmap_to_bins(heatmap: list[dict] | None, num_bins: int, bin_sec: flo
     return _normalize(scores)
 
 
+def _find_pause_start(
+    rms: np.ndarray,
+    peak_t: float,
+    min_clip_sec: float,
+    max_clip_sec: float,
+    bin_sec: float,
+) -> float:
+    """Choose start time on a natural speech pause inside [peak-max, peak-min] window."""
+    tail_sec = 1.2
+    earliest_t = max(0.0, peak_t + tail_sec - max_clip_sec)
+    latest_t = max(0.0, peak_t + tail_sec - min_clip_sec)
+    if latest_t <= earliest_t + bin_sec:
+        return round(earliest_t, 2)
+
+    s_idx = int(earliest_t / bin_sec)
+    e_idx = min(len(rms) - 1, int(latest_t / bin_sec))
+    if e_idx <= s_idx:
+        return round(earliest_t, 2)
+
+    # Prefer a quiet dip near ~16-22s before the payoff so setup + hook feel complete
+    window = rms[s_idx : e_idx + 1]
+    sweet_t = max(earliest_t, peak_t - 20.0)
+    dist_penalty = np.abs((np.arange(s_idx, e_idx + 1) * bin_sec) - sweet_t) * 0.004
+    best_local = int(np.argmin(_normalize(window) + dist_penalty))
+    return round((s_idx + best_local) * bin_sec, 2)
+
+
 def find_viral_clips(
-    video_path: Path,
+    media_path: Path,
     info: dict | None = None,
-    top_n: int = 3,
-    min_clip_sec: float = 14.0,
-    max_clip_sec: float = 35.0,
+    top_n: int = 2,
+    min_clip_sec: float = 12.0,
+    max_clip_sec: float = 34.0,
     bin_sec: float = 0.25,
 ) -> list[HighlightClip]:
-    """Select top-N non-overlapping high-energy clips ending shortly after their climax."""
-    rms, duration = extract_audio_rms(video_path, bin_sec=bin_sec)
+    """Select top-N non-overlapping high-engagement clips with natural pause start/end."""
+    rms, excitement, duration = extract_audio_features(media_path, bin_sec=bin_sec)
     if duration <= 1.0:
         return []
 
-    target_dur = min(max_clip_sec, max(min_clip_sec, duration * 0.85)) if duration < max_clip_sec else min(24.0, max_clip_sec)
     if duration <= max_clip_sec:
-        peak_idx = int(np.argmax(rms))
+        peak_idx = int(np.argmax(excitement))
         payoff = min(max(peak_idx * bin_sec, duration * 0.55), max(0.5, duration - 1.2))
         cues = _detect_beat_cues(rms, 0.0, duration, payoff, bin_sec)
-        return [HighlightClip(0, 0.0, round(duration, 2), round(payoff, 2), float(rms[peak_idx]), cues)]
+        zooms = _detect_zoom_cues(excitement, 0.0, payoff, bin_sec)
+        return [
+            HighlightClip(
+                0,
+                0.0,
+                round(duration, 2),
+                round(payoff, 2),
+                round(float(excitement[peak_idx]), 4),
+                cues,
+                zooms,
+            )
+        ]
 
     rms_norm = _normalize(rms)
-    # Spike delta rewards sudden screams, drops, or laughs after quieter buildup
-    rms_diff = np.maximum(0.0, np.diff(rms_norm, prepend=rms_norm[0]))
+    exc_norm = _normalize(excitement)
+    onset_diff = np.maximum(0.0, np.diff(rms_norm, prepend=rms_norm[0]))
+    onset_norm = _normalize(onset_diff)
     heatmap = (info or {}).get("heatmap")
     hm_norm = _map_heatmap_to_bins(heatmap, len(rms_norm), bin_sec)
 
     if heatmap:
-        combined = 0.45 * rms_norm + 0.20 * _normalize(rms_diff) + 0.35 * hm_norm
+        combined = 0.30 * rms_norm + 0.17 * exc_norm + 0.18 * onset_norm + 0.35 * hm_norm
     else:
-        combined = 0.70 * rms_norm + 0.30 * _normalize(rms_diff)
+        combined = 0.45 * rms_norm + 0.30 * exc_norm + 0.25 * onset_norm
 
-    # Smooth slightly to avoid single-frame click noise, keep peaks sharp
     kernel = np.array([0.15, 0.25, 0.4, 0.25, 0.15], dtype=np.float32)
     smoothed = np.convolve(combined, kernel, mode="same")
 
-    # Sort candidate payoff peaks descending; ensure payoff sits around 80% of clip
-    min_gap_bins = int(target_dur / bin_sec)
     order = np.argsort(smoothed)[::-1]
     selected: list[HighlightClip] = []
     occupied: list[tuple[float, float]] = []
@@ -120,28 +170,32 @@ def find_viral_clips(
         if len(selected) >= top_n:
             break
         peak_t = idx * bin_sec
-        # Leave buildup before payoff and short reaction tail after payoff
-        start_t = max(0.0, peak_t - target_dur * 0.82)
-        end_t = min(duration, start_t + target_dur)
-        if end_t - start_t < min_clip_sec:
-            start_t = max(0.0, end_t - min_clip_sec)
-        if end_t - start_t < 4.0:
+        # Ensure enough room before peak for a meaningful hook/setup
+        if peak_t < min_clip_sec * 0.7:
             continue
 
-        # Enforce non-overlap
-        if any(not (end_t <= os + 1.0 or start_t >= oe - 1.0) for os, oe in occupied):
+        start_t = _find_pause_start(rms, peak_t, min_clip_sec, max_clip_sec, bin_sec)
+        end_t = min(duration, round(peak_t + 1.2, 2))
+        if end_t - start_t < min_clip_sec:
+            start_t = max(0.0, round(end_t - min_clip_sec, 2))
+        if end_t - start_t < 6.0:
+            continue
+
+        if any(not (end_t <= os + 2.0 or start_t >= oe - 2.0) for os, oe in occupied):
             continue
 
         occupied.append((start_t, end_t))
         cues = _detect_beat_cues(rms, start_t, end_t, peak_t, bin_sec)
+        zooms = _detect_zoom_cues(excitement, start_t, peak_t, bin_sec)
         selected.append(
             HighlightClip(
                 index=len(selected),
-                start_sec=round(start_t, 2),
-                end_sec=round(end_t, 2),
+                start_sec=start_t,
+                end_sec=end_t,
                 payoff_sec=round(peak_t, 2),
                 score=round(float(smoothed[idx]), 4),
                 beat_cues=cues,
+                zoom_cues=zooms,
             )
         )
 
@@ -162,7 +216,6 @@ def _detect_beat_cues(
     if len(seg) < 6:
         return []
 
-    # Divide pre-payoff into 3 zones (early yellow/whoosh, mid red/boom, pre-payoff green/ding)
     thirds = np.array_split(np.arange(len(seg)), 3)
     styles = [
         ("yellow", "whoosh", "#FFE600"),
@@ -184,3 +237,25 @@ def _detect_beat_cues(
             }
         )
     return cues
+
+
+def _detect_zoom_cues(
+    excitement: np.ndarray,
+    start_sec: float,
+    payoff_sec: float,
+    bin_sec: float,
+) -> list[float]:
+    """Pick up to 2 punch-in zoom moments during the buildup before payoff."""
+    s_idx = int((start_sec + 1.2) / bin_sec)
+    p_idx = int((payoff_sec - 1.2) / bin_sec)
+    if p_idx - s_idx < 8:
+        return []
+    seg = excitement[s_idx:p_idx]
+    halves = np.array_split(np.arange(len(seg)), 2)
+    out: list[float] = []
+    for half in halves:
+        if len(half) == 0:
+            continue
+        best = int(half[int(np.argmax(seg[half]))])
+        out.append(round((s_idx + best) * bin_sec - start_sec, 2))
+    return out

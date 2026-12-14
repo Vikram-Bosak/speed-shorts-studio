@@ -18,6 +18,7 @@ const els = {
 
   topN: document.getElementById("topN"),
   topNVal: document.getElementById("topNVal"),
+  stylePreset: document.getElementById("stylePreset"),
   whisperModel: document.getElementById("whisperModel"),
   minSec: document.getElementById("minSec"),
   maxSec: document.getElementById("maxSec"),
@@ -516,10 +517,11 @@ async function triggerGeneration() {
     inputs: {
       youtube_url: ytUrl,
       top_n: String(els.topN.value),
-      min_sec: String(els.minSec.value || "14"),
-      max_sec: String(els.maxSec.value || "30"),
+      min_sec: String(els.minSec.value || "12"),
+      max_sec: String(els.maxSec.value || "34"),
       payoff_text: els.payoffText.value.trim() || "*BRO GOT HUMBLED*",
       whisper_model: els.whisperModel.value,
+      style_preset: els.stylePreset.value,
     },
   };
 

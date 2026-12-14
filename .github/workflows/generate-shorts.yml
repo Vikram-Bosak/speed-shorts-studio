@@ -32,6 +32,11 @@ on:
         required: false
         default: "base.en"
         type: string
+      style_preset:
+        description: "Editing style preset (speed_hype, clean_viral)"
+        required: false
+        default: "speed_hype"
+        type: string
 
 permissions:
   contents: write
@@ -93,7 +98,8 @@ jobs:
             --min-sec "${{ inputs.min_sec }}" \
             --max-sec "${{ inputs.max_sec }}" \
             --whisper-model "${{ inputs.whisper_model }}" \
-            --payoff-text "${{ inputs.payoff_text }}"
+            --payoff-text "${{ inputs.payoff_text }}" \
+            --style "${{ inputs.style_preset }}"
 
       - name: Write Job Summary
         if: always() && hashFiles('output/result.json') != ''

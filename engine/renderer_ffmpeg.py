@@ -129,25 +129,38 @@ def render_short_ffmpeg(
         check=True,
     )
 
-    # Step 2: Compose buildup + 0.2x slow-mo payoff (Berlin + Blur + 3x Shake) + flashes + skull + captions + SFX + BGM
+    # Step 2: Compose buildup + 0.2x slow-mo payoff (Berlin + Blur + 3x Shake) + flashes + punch zooms + skull + captions + SFX + BGM
     flash_filters = []
-    flash_hex = {
-        "yellow": "0xFFE600",
-        "red": "0xFF1E1E",
-        "green": "0x2BFF14",
-    }
-    for cue in clip.beat_cues:
-        t0 = float(cue["rel_sec"])
-        if t0 >= raw_payoff_rel - 0.15:
-            continue
-        col = flash_hex.get(cue["flash_color"], "0xFFFFFF")
-        flash_filters.append(
-            f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.34:t=fill:enable='between(t,{t0:.2f},{t0 + 0.13:.2f})'"
-        )
-        flash_filters.append(
-            f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.16:t=fill:enable='between(t,{t0 + 0.13:.2f},{t0 + 0.30:.2f})'"
-        )
+    if style.enable_color_flashes:
+        flash_hex = {
+            "yellow": "0xFFE600",
+            "red": "0xFF1E1E",
+            "green": "0x2BFF14",
+        }
+        for cue in clip.beat_cues:
+            t0 = float(cue["rel_sec"])
+            if t0 >= raw_payoff_rel - 0.15:
+                continue
+            col = flash_hex.get(cue["flash_color"], "0xFFFFFF")
+            flash_filters.append(
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.34:t=fill:enable='between(t,{t0:.2f},{t0 + 0.13:.2f})'"
+            )
+            flash_filters.append(
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.16:t=fill:enable='between(t,{t0 + 0.13:.2f},{t0 + 0.30:.2f})'"
+            )
     flash_chain = ("," + ",".join(flash_filters)) if flash_filters else ""
+
+    zoom_chain = ""
+    if style.enable_punch_zooms and clip.zoom_cues:
+        valid_zooms = [z for z in clip.zoom_cues if 0.5 <= z < raw_payoff_rel - 0.6]
+        if valid_zooms:
+            cond = "+".join(f"between(t,{z:.2f},{z + 0.45:.2f})" for z in valid_zooms)
+            zw = f"if(gt({cond},0),{int(style.width * 1.12)},{style.width})"
+            zh = f"if(gt({cond},0),{int(style.height * 1.12)},{style.height})"
+            zoom_chain = (
+                f",scale=w='{zw}':h='{zh}':eval=frame:flags=bilinear,"
+                f"crop={style.width}:{style.height}:(iw-{style.width})/2:(ih-{style.height})/2"
+            )
 
     fonts_dir = _escape_filter_path(FONTS_DIR) if FONTS_DIR.exists() else ""
     ass_escaped = _escape_filter_path(ass_path)
@@ -166,7 +179,7 @@ def render_short_ffmpeg(
     v_graph = (
         f"[0:v]split=2[vpre_in][vpost_in];"
         f"[vpre_in]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS"
-        f"{flash_chain},setsar=1[vpre];"
+        f"{zoom_chain}{flash_chain},setsar=1[vpre];"
         f"[vpost_in]trim=start={raw_payoff_rel:.3f}:end={raw_payoff_rel + slowmo_src_dur:.3f},"
         f"setpts={pts_mult:.2f}*(PTS-STARTPTS),"
         f"fps={style.fps},"

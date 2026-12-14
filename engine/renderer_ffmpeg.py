@@ -275,7 +275,7 @@ def render_short_ffmpeg(
             "-c:v",
             "libx264",
             "-preset",
-            "medium",
+            "veryfast",
             "-crf",
             "18",
             "-pix_fmt",

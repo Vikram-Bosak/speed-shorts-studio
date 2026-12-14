@@ -55,9 +55,14 @@ def track_subject_crop(
     crop_w = max(2, crop_w - (crop_w % 2))
     crop_h = max(2, max_crop_h - (max_crop_h % 2))
 
-    face_cascade = cv2.CascadeClassifier(
-        cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-    )
+    cascade_cls = getattr(cv2, "CascadeClassifier", None)
+    data_mod = getattr(cv2, "data", None)
+    face_cascade = None
+    if cascade_cls is not None and data_mod is not None:
+        cascade_path = data_mod.haarcascades + "haarcascade_frontalface_default.xml"
+        candidate = cascade_cls(cascade_path)
+        if not candidate.empty():
+            face_cascade = candidate
 
     duration = max(0.5, end_sec - start_sec)
     frame_stride = max(1, int(round(fps / sample_fps)))
@@ -89,8 +94,12 @@ def track_subject_crop(
             small = cv2.resize(frame, (small_w, small_h))
             gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
 
-            faces = face_cascade.detectMultiScale(
-                gray, scaleFactor=1.15, minNeighbors=5, minSize=(28, 28)
+            faces = (
+                face_cascade.detectMultiScale(
+                    gray, scaleFactor=1.15, minNeighbors=5, minSize=(28, 28)
+                )
+                if face_cascade is not None
+                else ()
             )
             if len(faces) > 0:
                 fx, fy, fw, fh = max(faces, key=lambda b: b[2] * b[3])

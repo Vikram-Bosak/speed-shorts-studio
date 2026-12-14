@@ -70,12 +70,13 @@ jobs:
           pip install -r requirements.txt
 
       - name: Write YouTube cookies from Secret (if configured)
-        if: ${{ secrets.YOUTUBE_COOKIES != '' }}
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: |
-          printf '%s\n' "$YOUTUBE_COOKIES" > cookies.txt
-          chmod 600 cookies.txt
+          if [ -n "$YOUTUBE_COOKIES" ]; then
+            printf '%s\n' "$YOUTUBE_COOKIES" > cookies.txt
+            chmod 600 cookies.txt
+          fi
 
       - name: Download YouTube video, detect highlights & render Shorts
         env:

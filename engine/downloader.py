@@ -42,10 +42,12 @@ def fetch_youtube_info(url: str, dest_dir: Path, cookies_path: Path | None = Non
     cmd = [
         *_base_yt_dlp_args(cookies_path),
         "--dump-single-json",
-        "--no-warnings",
         url,
     ]
-    proc = subprocess.run(cmd, check=True, capture_output=True, text=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(f"yt-dlp metadata failed (exit {proc.returncode}):\n{err}")
     info = json.loads(proc.stdout)
     vid = info.get("id", "youtube_video")
     (dest_dir / f"{vid}.info.json").write_text(json.dumps(info, indent=2), encoding="utf-8")

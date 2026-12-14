@@ -52,7 +52,11 @@ def run_pipeline(
 
     if is_url:
         logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
-        info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies)
+        try:
+            info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies)
+        except Exception as exc:
+            logger.log(f"ERROR: {exc}", force_flush=True)
+            raise
         project_id = info.get("id", "youtube_video")
         video_title = info.get("title", project_id)
         duration = float(info.get("duration") or 0.0)

@@ -1,0 +1,170 @@
+name: Generate Viral Speed Shorts
+
+on:
+  workflow_dispatch:
+    inputs:
+      youtube_url:
+        description: "YouTube video URL to extract and edit Shorts from"
+        required: true
+        type: string
+      top_n:
+        description: "Number of Shorts to generate (1-5)"
+        required: false
+        default: "2"
+        type: string
+      min_sec:
+        description: "Minimum source clip length (seconds)"
+        required: false
+        default: "14"
+        type: string
+      max_sec:
+        description: "Maximum source clip length (seconds)"
+        required: false
+        default: "30"
+        type: string
+      payoff_text:
+        description: "Climax caption text"
+        required: false
+        default: "*BRO GOT HUMBLED*"
+        type: string
+      whisper_model:
+        description: "faster-whisper model (tiny.en, base.en, small.en)"
+        required: false
+        default: "base.en"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Set up Node.js (for yt-dlp JS runtime)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Write YouTube cookies from Secret (if configured)
+        if: ${{ secrets.YOUTUBE_COOKIES != '' }}
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
+        run: |
+          printf '%s\n' "$YOUTUBE_COOKIES" > cookies.txt
+          chmod 600 cookies.txt
+
+      - name: Download YouTube video, detect highlights & render Shorts
+        env:
+          PYTHONUNBUFFERED: "1"
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          python -m engine.pipeline "${{ inputs.youtube_url }}" \
+            --out-dir output \
+            --flat-output \
+            --top-n "${{ inputs.top_n }}" \
+            --min-sec "${{ inputs.min_sec }}" \
+            --max-sec "${{ inputs.max_sec }}" \
+            --whisper-model "${{ inputs.whisper_model }}" \
+            --payoff-text "${{ inputs.payoff_text }}"
+
+      - name: Write Job Summary
+        if: always() && hashFiles('output/result.json') != ''
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("output/result.json").read_text())
+          lines = [
+              "## Viral Speed Shorts Generated",
+              f"- **Title:** `{data.get('title')}`",
+              f"- **Primary Output:** `{data.get('output_filename')}`",
+              f"- **Clips Generated:** `{len(data.get('clips', []))}`",
+          ]
+          for c in data.get("clips", []):
+              lines.append(f"  - `{c['filename']}` ({c['duration_sec']}s, source {c['start_sec']}s-{c['end_sec']}s)")
+          Path("summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          EOF
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: speed-shorts-${{ github.run_id }}
+          path: |
+            output/*.mp4
+            output/result.json
+          retention-days: 30
+
+      - name: Publish run output release and preview branch for browser playback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          result_text = Path("output/result.json").read_text(encoding="utf-8")
+          logs_text = Path("output/live_logs.txt").read_text(encoding="utf-8") if Path("output/live_logs.txt").exists() else ""
+          notes = (
+              "Automated output for workflow run ${{ github.run_id }}\n\n"
+              "<!-- LIVE_LOGS_START -->\n"
+              f"{logs_text}\n"
+              "<!-- LIVE_LOGS_END -->\n\n"
+              "<!-- RESULT_JSON_START -->\n"
+              f"{result_text}\n"
+              "<!-- RESULT_JSON_END -->\n"
+          )
+          Path("release_notes.md").write_text(notes, encoding="utf-8")
+          EOF
+          TAG="run-${{ github.run_id }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" output/*.mp4 output/result.json --clobber
+            gh release edit "$TAG" --prerelease=false --notes-file release_notes.md
+          else
+            gh release create "$TAG" output/*.mp4 output/result.json \
+              --title "Speed Shorts #${{ github.run_number }}" \
+              --notes-file release_notes.md
+          fi
+
+          # Push single-commit orphan branch `preview-media` so GitHub Pages serves video/mp4 directly
+          mkdir -p /tmp/preview_repo
+          cp output/*.mp4 /tmp/preview_repo/
+          FIRST_MP4=$(ls output/*.mp4 | head -n 1)
+          cp "$FIRST_MP4" /tmp/preview_repo/latest.mp4
+          cd /tmp/preview_repo
+          git init -b preview-media
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Preview MP4 for run ${{ github.run_id }}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" preview-media:preview-media
+
+      - name: Refresh GitHub Pages with playable MP4 preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --repo "${{ github.repository }}" || true

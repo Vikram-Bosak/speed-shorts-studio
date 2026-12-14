@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Shorts Studio — YouTube → GitHub Actions → Viral 9:16 Shorts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">9:16</span>
+        <div>
+          <h1>Speed Shorts Studio</h1>
+          <p class="subtitle">YouTube Long Video → GitHub Actions (Viral Peaks + Tracking + Glow Captions + 0.2x Payoff) → Player &amp; Download</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnToggleSetup" class="btn btn-secondary" type="button">⚙️ GitHub Connect</button>
+        <span id="connBadge" class="pill-status offline">Not Connected</span>
+      </div>
+    </header>
+
+    <!-- GitHub Connection Settings Panel -->
+    <section id="setupPanel" class="card setup-card">
+      <div class="card-header">
+        <h2>1. GitHub Connection (GitHub Actions से कनेक्ट करें)</h2>
+        <span class="hint">Token सिर्फ़ आपके ब्राउज़र के localStorage में सेव होता है</span>
+      </div>
+      <div class="grid-3">
+        <label class="field">
+          <span>GitHub Repository (owner/repo)</span>
+          <input id="ghRepo" type="text" placeholder="Vikram-Bosak/speed-shorts-studio" />
+        </label>
+        <label class="field">
+          <span>Branch</span>
+          <input id="ghBranch" type="text" value="main" placeholder="main" />
+        </label>
+        <label class="field">
+          <span>GitHub PAT (repo + workflow scope)</span>
+          <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx" />
+        </label>
+      </div>
+      <div class="row-actions">
+        <button id="btnVerifyGh" class="btn btn-primary" type="button">Save &amp; Test Connection</button>
+        <span id="ghCheckMsg" class="status-msg"></span>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <!-- Left Column: Input Form + Logs -->
+      <section class="left-col">
+        <div class="card">
+          <div class="card-header">
+            <h2>2. YouTube Long Video / Stream Link</h2>
+            <span class="hint">कोई भी IShowSpeed या वायरल YouTube वीडियो लिंक डालें — इंजन खुद बेस्ट क्लिप निकालेगा</span>
+          </div>
+
+          <label class="field">
+            <span>YouTube Video URL *</span>
+            <input
+              id="youtubeUrl"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=..."
+            />
+            <small id="ytFeedback" class="field-hint">Long stream, highlight, या कोई भी YouTube वीडियो लिंक दें</small>
+          </label>
+
+          <div id="ytThumbBox" class="yt-thumb-preview hidden">
+            <img id="ytThumbImg" alt="Video Thumbnail" />
+            <div>
+              <strong id="ytIdLabel">YouTube Video Detected</strong>
+              <div class="hint">Audio spikes + YouTube Most Replayed heatmap से वायरल क्लिप्स ऑटो-सेलेक्ट होंगे</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>3. Viral Editing Engine Settings</h2>
+            <span class="hint">Face Tracking · Glow Captions · Color Flashes · 0.2x Slow-Mo Payoff</span>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Number of Shorts: <strong id="topNVal">2</strong></span>
+              <input id="topN" type="range" min="1" max="5" step="1" value="2" />
+              <small class="field-hint">वीडियो से कितने बेस्ट वायरल Shorts निकाले जाएँ</small>
+            </label>
+            <label class="field">
+              <span>Whisper Caption Model</span>
+              <select id="whisperModel">
+                <option value="base.en" selected>base.en (Recommended · Fast &amp; Accurate)</option>
+                <option value="tiny.en">tiny.en (Ultra Fast)</option>
+                <option value="small.en">small.en (Highest Accuracy)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>Min Clip Length (sec)</span>
+              <input id="minSec" type="number" min="8" max="45" value="14" />
+            </label>
+            <label class="field">
+              <span>Max Clip Length (sec)</span>
+              <input id="maxSec" type="number" min="12" max="58" value="30" />
+            </label>
+            <label class="field">
+              <span>Payoff Climax Caption</span>
+              <input id="payoffText" type="text" value="*BRO GOT HUMBLED*" />
+            </label>
+          </div>
+
+          <div class="feature-pills">
+            <span class="feature-pill">🎯 OpenCV Face &amp; Motion 9:16 Tracking</span>
+            <span class="feature-pill">💬 Emotion Colorized Glow Captions</span>
+            <span class="feature-pill">⚡ Beat-Synced Yellow/Red/Green Flashes</span>
+            <span class="feature-pill">🎬 0.2x Slow-Mo + Berlin + Shake + 💀</span>
+            <span class="feature-pill">🔊 Boom / Ding / Whoosh SFX</span>
+          </div>
+
+          <div class="submit-bar">
+            <button id="btnGenerate" class="btn btn-accent btn-lg" type="button">
+              🚀 Start Cloud Machine &amp; Edit Viral Shorts
+            </button>
+            <p class="submit-note">क्लिक करते ही GitHub Actions वीडियो डाउनलोड करेगा → वायरल क्लिप्स निकालेगा → 60fps 9:16 एडिट रेंडर करेगा</p>
+          </div>
+        </div>
+
+        <!-- Live Run Tracker + History -->
+        <div class="card">
+          <div class="card-header">
+            <h2>4. Live Activity Logs &amp; Output</h2>
+            <button id="btnRefreshRuns" class="btn btn-secondary btn-sm" type="button">↻ Refresh Runs</button>
+          </div>
+          <div id="activeRunBox" class="run-box empty">
+            अभी कोई जॉब चालू नहीं है। YouTube लिंक डालकर "Start Cloud Machine &amp; Edit Viral Shorts" दबाएँ—यहाँ रियल-टाइम लॉग्स दिखेंगे।
+          </div>
+          <div id="runsHistory" class="runs-history"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: Style Phase Preview + Video Player -->
+      <aside class="right-col">
+        <div class="card preview-card">
+          <div class="card-header">
+            <div class="mode-switch">
+              <button type="button" id="btnModePreview" class="mode-btn active">🎨 Edit Style</button>
+              <button type="button" id="btnModePlayer" class="mode-btn">🎬 Video Player</button>
+            </div>
+            <div class="preview-tabs" id="previewTabs">
+              <button type="button" class="tab active" data-phase="setup">Setup</button>
+              <button type="button" class="tab" data-phase="flash">Hype Flash</button>
+              <button type="button" class="tab" data-phase="payoff">0.2x Payoff</button>
+            </div>
+          </div>
+
+          <div id="templateView">
+            <div class="phone-frame">
+              <div id="phoneScreen" class="phone-screen">
+                <div id="pvStageTag" class="pv-stage-tag">9:16 Face-Tracked Crop</div>
+                <div class="pv-center-box">
+                  <div id="pvSkull" class="pv-skull hidden">💀</div>
+                  <div id="pvCaption" class="pv-caption" style="color:#00d4ff;">*KID DOES BACKFLIP*</div>
+                </div>
+                <div id="pvSubhint" class="pv-subhint">60fps · Glow Captions · Eased Tracking</div>
+              </div>
+            </div>
+            <p class="preview-caption">
+              * क्लिप का क्लाइमेक्स 0.2x स्लो-मो, Berlin ग्रेड, कैमरा शेक, और 💀 पेऑफ़ टाइटल के साथ रेंडर होता है।
+            </p>
+          </div>
+
+          <div id="playerView" class="hidden">
+            <video id="outputVideoPlayer" class="output-player" controls playsinline preload="metadata"></video>
+            <div id="playerMeta" class="preview-caption">रन पूरा होने पर या History में "▶ Play" दबाने पर वीडियो यहाँ प्ले होगा।</div>
+            <div id="playerActions" class="output-links" style="justify-content:center;"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

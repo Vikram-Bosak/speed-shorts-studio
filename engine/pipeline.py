@@ -71,6 +71,18 @@ def run_pipeline(
             project_id = info.get("id", "direct_video")
             video_title = info.get("title", project_id)
             logger.log(f"Downloaded direct source: {scan_media_path.name}", force_flush=True)
+        elif "tiktok.com" in low_url or "instagram.com" in low_url:
+            logger.log(f"Downloading TikTok/Instagram clip: {source}", force_flush=True)
+            try:
+                scan_media_path, info = download_youtube_video(
+                    source, downloads_dir, cookies_path=cookies, log_fn=log_cb
+                )
+            except Exception as exc:
+                logger.log(f"ERROR: {exc}", force_flush=True)
+                raise
+            project_id = info.get("id", "social_video")
+            video_title = info.get("title", project_id)
+            logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
         else:
             logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
             try:

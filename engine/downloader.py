@@ -37,6 +37,8 @@ def _base_yt_dlp_args(
     cookies = cookies_path or (ROOT_DIR / "cookies.txt")
     cmd = [
         find_yt_dlp(),
+        "--no-playlist",
+        "--no-warnings",
         "--js-runtimes",
         f"node:{NODE_BIN}",
         "--remote-components",
@@ -50,39 +52,59 @@ def _base_yt_dlp_args(
 
 
 def _run_ytdlp_with_fallbacks(
-    build_tail_args: Callable[[], list[str]],
+    build_tail_args: Callable[[str], list[str]],
+    url: str,
     *,
     cookies_path: Path | None = None,
     label: str = "yt-dlp",
     log_fn: Callable[[str], None] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Run yt-dlp trying cookies (if valid), then cookie-less PO-Token & alternate clients."""
+    """Run yt-dlp trying platform-appropriate strategies (YouTube, TikTok, Instagram)."""
     global _COOKIES_INVALIDATED
-    cookies = cookies_path or (ROOT_DIR / "cookies.txt")
-    has_usable_cookies = bool(cookies.exists() and not _COOKIES_INVALIDATED)
+    low_url = url.lower()
+    is_tiktok = "tiktok.com" in low_url
+    is_instagram = "instagram.com" in low_url
+    is_youtube = not is_tiktok and not is_instagram
 
-    strategies: list[tuple[str, bool, list[str] | None]] = []
-    if has_usable_cookies:
-        strategies.append(("with cookies", True, None))
-    strategies.extend(
-        [
-            ("cookie-less + PO-Token", False, None),
-            (
-                "tv + web_safari + mweb clients",
-                False,
-                ["--extractor-args", "youtube:player_client=tv,web_safari,mweb"],
-            ),
-            (
-                "android_vr + ios clients",
-                False,
-                ["--extractor-args", "youtube:player_client=android_vr,ios"],
-            ),
-        ]
-    )
+    cookies = cookies_path or (ROOT_DIR / "cookies.txt")
+    has_usable_cookies = bool(is_youtube and cookies.exists() and not _COOKIES_INVALIDATED)
+
+    # List of (strategy_name, target_url, use_cookies, extra_args)
+    strategies: list[tuple[str, str, bool, list[str] | None]] = []
+    if is_tiktok:
+        strategies.append(("tiktok standard", url, False, None))
+        strategies.append(("tiktok impersonate chrome", url, False, ["--impersonate", "chrome"]))
+    elif is_instagram:
+        strategies.append(("instagram standard", url, False, None))
+        reel_url = re.sub(r"instagram\.com/(?:p|reels)/", "instagram.com/reel/", url)
+        strategies.append(("instagram /reel/ + chrome", reel_url, False, ["--impersonate", "chrome"]))
+    else:
+        if has_usable_cookies:
+            strategies.append(("with cookies", url, True, None))
+        strategies.extend(
+            [
+                ("cookie-less + PO-Token", url, False, None),
+                (
+                    "tv + web_safari + mweb clients",
+                    url,
+                    False,
+                    ["--extractor-args", "youtube:player_client=tv,web_safari,mweb"],
+                ),
+                (
+                    "android_vr + ios clients",
+                    url,
+                    False,
+                    ["--extractor-args", "youtube:player_client=android_vr,ios"],
+                ),
+            ]
+        )
 
     errors: list[str] = []
-    for idx, (strat_name, use_cookies, extra_args) in enumerate(strategies, start=1):
-        cmd = [*_base_yt_dlp_args(cookies, use_cookies=use_cookies, extra_args=extra_args), *build_tail_args()]
+    for idx, (strat_name, target_url, use_cookies, extra_args) in enumerate(strategies, start=1):
+        cmd = [
+            *_base_yt_dlp_args(cookies, use_cookies=use_cookies, extra_args=extra_args),
+            *build_tail_args(target_url),
+        ]
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode == 0:
             if idx > 1 and log_fn:
@@ -113,16 +135,17 @@ def fetch_youtube_info(
     cookies_path: Path | None = None,
     log_fn: Callable[[str], None] | None = None,
 ) -> dict:
-    """Fetch full YouTube metadata JSON (duration, title, heatmap, chapters) without media."""
+    """Fetch full media metadata JSON (duration, title, heatmap, chapters) without media."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     proc = _run_ytdlp_with_fallbacks(
-        lambda: ["--no-warnings", "--dump-single-json", url],
+        lambda u: ["--dump-single-json", u],
+        url,
         cookies_path=cookies_path,
         label="yt-dlp metadata",
         log_fn=log_fn,
     )
     info = json.loads(proc.stdout)
-    vid = info.get("id", "youtube_video")
+    vid = info.get("id", "source_video")
     (dest_dir / f"{vid}.info.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     return info
 
@@ -138,7 +161,8 @@ def download_audio_only(
     dest_dir.mkdir(parents=True, exist_ok=True)
     out_tpl = str(dest_dir / f"{video_id}_audio.%(ext)s")
     _run_ytdlp_with_fallbacks(
-        lambda: ["-f", "ba[ext=m4a]/ba/b", "-o", out_tpl, url],
+        lambda u: ["-f", "ba[ext=m4a]/ba/b", "-o", out_tpl, u],
+        url,
         cookies_path=cookies_path,
         label="yt-dlp audio scan",
         log_fn=log_fn,
@@ -166,7 +190,7 @@ def download_youtube_section(
         out_path.unlink()
 
     _run_ytdlp_with_fallbacks(
-        lambda: [
+        lambda u: [
             "-f",
             f"bv*[height<={max_height}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*+ba/b",
             "--download-sections",
@@ -176,8 +200,9 @@ def download_youtube_section(
             "mp4",
             "-o",
             str(dest_dir / f"{section_name}.%(ext)s"),
-            url,
+            u,
         ],
+        url,
         cookies_path=cookies_path,
         label=f"yt-dlp section {section_name}",
         log_fn=log_fn,
@@ -197,19 +222,21 @@ def download_youtube_video(
     max_height: int = 1080,
     log_fn: Callable[[str], None] | None = None,
 ) -> tuple[Path, dict]:
-    """Download full YouTube MP4 and info JSON (best for shorter videos <= 8 min)."""
+    """Download full MP4 (YouTube / TikTok / Instagram) and info JSON."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     _run_ytdlp_with_fallbacks(
-        lambda: [
+        lambda u: [
             "-f",
-            f"bv*[height<={max_height}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*+ba/b",
+            f"bv*[height<={max_height}]+ba/b[height<={max_height}]/bv*+ba/b",
             "--merge-output-format",
             "mp4",
+            "--restrict-filenames",
             "--write-info-json",
             "-o",
             str(dest_dir / "%(id)s.%(ext)s"),
-            url,
+            u,
         ],
+        url,
         cookies_path=cookies_path,
         label="yt-dlp video download",
         log_fn=log_fn,

@@ -49,15 +49,25 @@ let activePhase = "setup";
 let pollTimer = null;
 let previewPollTimer = null;
 
-function isDriveOrDirectUrl(raw) {
+function isSocialOrDirectUrl(raw) {
   const s = (raw || "").trim();
   if (!/^https?:\/\//i.test(s)) return false;
   const low = s.toLowerCase();
   return (
+    low.includes("tiktok.com") ||
+    low.includes("instagram.com") ||
     low.includes("drive.google.com") ||
     low.includes("docs.google.com") ||
     /\.(mp4|mov|mkv|webm|m4v)(\?|$)/i.test(low)
   );
+}
+
+function detectPlatformLabel(raw) {
+  const low = (raw || "").toLowerCase();
+  if (low.includes("tiktok.com")) return "TikTok Video";
+  if (low.includes("instagram.com")) return "Instagram Reel/Video";
+  if (low.includes("drive.google.com") || low.includes("docs.google.com")) return "Google Drive Video";
+  return "Direct MP4 Video";
 }
 
 function extractYoutubeId(raw) {
@@ -525,10 +535,10 @@ async function triggerGeneration() {
 
   const ytUrl = els.youtubeUrl.value.trim();
   const vid = extractYoutubeId(ytUrl);
-  const directOk = isDriveOrDirectUrl(ytUrl);
-  if (!vid && !directOk) {
+  const otherOk = isSocialOrDirectUrl(ytUrl);
+  if (!vid && !otherOk) {
     els.ytFeedback.className = "field-hint err";
-    els.ytFeedback.textContent = "सही YouTube URL, Google Drive लिंक, या Direct .mp4 URL डालें।";
+    els.ytFeedback.textContent = "सही YouTube, TikTok, Instagram, Google Drive, या Direct .mp4 URL डालें।";
     els.youtubeUrl.focus();
     return;
   }
@@ -586,13 +596,13 @@ els.youtubeUrl.addEventListener("input", () => {
     els.ytThumbImg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
     els.ytIdLabel.textContent = `YouTube ID: ${vid}`;
     els.ytThumbBox.classList.remove("hidden");
-  } else if (isDriveOrDirectUrl(raw)) {
+  } else if (isSocialOrDirectUrl(raw)) {
     els.ytFeedback.className = "field-hint ok";
-    els.ytFeedback.textContent = "✓ Direct / Google Drive Video URL detected (No YouTube Bot-Check)";
+    els.ytFeedback.textContent = `✓ ${detectPlatformLabel(raw)} detected`;
     els.ytThumbBox.classList.add("hidden");
   } else {
     els.ytFeedback.className = "field-hint";
-    els.ytFeedback.textContent = "Long YouTube stream, Google Drive MP4 (Anyone with link), या Direct Video URL दें";
+    els.ytFeedback.textContent = "YouTube, TikTok, Instagram, Google Drive (Anyone with link), या Direct .mp4 दें";
     els.ytThumbBox.classList.add("hidden");
   }
 });

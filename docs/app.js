@@ -49,6 +49,17 @@ let activePhase = "setup";
 let pollTimer = null;
 let previewPollTimer = null;
 
+function isDriveOrDirectUrl(raw) {
+  const s = (raw || "").trim();
+  if (!/^https?:\/\//i.test(s)) return false;
+  const low = s.toLowerCase();
+  return (
+    low.includes("drive.google.com") ||
+    low.includes("docs.google.com") ||
+    /\.(mp4|mov|mkv|webm|m4v)(\?|$)/i.test(low)
+  );
+}
+
 function extractYoutubeId(raw) {
   const s = (raw || "").trim();
   if (!s) return null;
@@ -436,11 +447,20 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
     els.btnGenerate.disabled = false;
 
     if (target.conclusion !== "success") {
+      const isBotOrCookieErr = /not a bot|cookies|sign in/i.test(liveLogs || "");
+      const fixTipHtml = isBotOrCookieErr
+        ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
+            <strong>⚠️ YouTube Bot/Cookies Block:</strong> आपका <code>YOUTUBE_COOKIES</code> Secret एक्सपायर हो गया है और बिना ताज़ा कुकीज़ के YouTube GitHub Actions के क्लाउड IP को ब्लॉक कर रहा है।<br/>
+            • <strong>तरीका 1 (सबसे आसान — बिना कुकीज़):</strong> उसी वीडियो को Google Drive ("Anyone with link") में डालकर उसका <strong>Google Drive / Direct .mp4 लिंक</strong> ऊपर पेस्ट करें।<br/>
+            • <strong>तरीका 2 (YouTube लिंक के लिए):</strong> Chrome <strong>Incognito</strong> टैब में YouTube लॉग-इन कर कुकीज़ एक्सपोर्ट करें, <a href="https://github.com/${repo}/settings/secrets/actions" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700;">YOUTUBE_COOKIES Secret अपडेट करें ↗</a>, और तुरंत Incognito बंद कर दें।
+          </div>`
+        : "";
       els.activeRunBox.className = "run-box";
       els.activeRunBox.innerHTML = `
         <div><strong>❌ Run #${target.run_number} Failed (${target.conclusion})</strong></div>
         ${stepsHtml ? `<div class="gh-steps">${stepsHtml}</div>` : ""}
         <div id="liveLogBox" class="log-terminal"></div>
+        ${fixTipHtml}
         <div class="output-links">
           <a class="link-gh" href="${target.html_url}" target="_blank" rel="noopener">Error Log देखें ↗</a>
         </div>
@@ -505,9 +525,10 @@ async function triggerGeneration() {
 
   const ytUrl = els.youtubeUrl.value.trim();
   const vid = extractYoutubeId(ytUrl);
-  if (!vid) {
+  const directOk = isDriveOrDirectUrl(ytUrl);
+  if (!vid && !directOk) {
     els.ytFeedback.className = "field-hint err";
-    els.ytFeedback.textContent = "सही YouTube Video URL डालें।";
+    els.ytFeedback.textContent = "सही YouTube URL, Google Drive लिंक, या Direct .mp4 URL डालें।";
     els.youtubeUrl.focus();
     return;
   }
@@ -557,16 +578,21 @@ els.btnRefreshRuns.addEventListener("click", fetchRecentRuns);
 els.btnGenerate.addEventListener("click", triggerGeneration);
 
 els.youtubeUrl.addEventListener("input", () => {
-  const vid = extractYoutubeId(els.youtubeUrl.value);
+  const raw = els.youtubeUrl.value;
+  const vid = extractYoutubeId(raw);
   if (vid) {
     els.ytFeedback.className = "field-hint ok";
-    els.ytFeedback.textContent = `✓ Video ID detected: ${vid}`;
+    els.ytFeedback.textContent = `✓ YouTube Video ID detected: ${vid}`;
     els.ytThumbImg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
     els.ytIdLabel.textContent = `YouTube ID: ${vid}`;
     els.ytThumbBox.classList.remove("hidden");
+  } else if (isDriveOrDirectUrl(raw)) {
+    els.ytFeedback.className = "field-hint ok";
+    els.ytFeedback.textContent = "✓ Direct / Google Drive Video URL detected (No YouTube Bot-Check)";
+    els.ytThumbBox.classList.add("hidden");
   } else {
     els.ytFeedback.className = "field-hint";
-    els.ytFeedback.textContent = "Long stream, highlight, या कोई भी YouTube वीडियो लिंक दें";
+    els.ytFeedback.textContent = "Long YouTube stream, Google Drive MP4 (Anyone with link), या Direct Video URL दें";
     els.ytThumbBox.classList.add("hidden");
   }
 });

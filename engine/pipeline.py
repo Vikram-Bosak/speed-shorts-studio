@@ -12,6 +12,7 @@ from .captions import transcribe_clip_captions
 from .config import OUTPUT_DIR, ROOT_DIR
 from .downloader import (
     download_audio_only,
+    download_direct_or_gdrive_video,
     download_youtube_section,
     download_youtube_video,
     fetch_youtube_info,
@@ -51,33 +52,52 @@ def run_pipeline(
     downloads_dir = ROOT_DIR / "downloads"
 
     if is_url:
-        logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
         log_cb = lambda m: logger.log(m, force_flush=True)
-        try:
-            info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies, log_fn=log_cb)
-        except Exception as exc:
-            logger.log(f"ERROR: {exc}", force_flush=True)
-            raise
-        project_id = info.get("id", "youtube_video")
-        video_title = info.get("title", project_id)
-        duration = float(info.get("duration") or 0.0)
-
-        if duration > style.long_video_threshold_sec:
-            two_stage_sections = True
-            logger.log(
-                f"Long video ({duration / 60:.1f} min) -> downloading lightweight audio for fast scan...",
-                force_flush=True,
-            )
-            scan_media_path = download_audio_only(
-                source, downloads_dir, project_id, cookies_path=cookies, log_fn=log_cb
-            )
-            logger.log(f"Downloaded audio scan: {scan_media_path.name}", force_flush=True)
+        low_url = source.lower()
+        clean_path_part = low_url.split("?", 1)[0]
+        is_direct_or_drive = (
+            "drive.google.com" in low_url
+            or "docs.google.com" in low_url
+            or clean_path_part.endswith((".mp4", ".mov", ".mkv", ".webm", ".m4v"))
+        )
+        if is_direct_or_drive:
+            try:
+                scan_media_path, info = download_direct_or_gdrive_video(
+                    source, downloads_dir, log_fn=log_cb
+                )
+            except Exception as exc:
+                logger.log(f"ERROR: {exc}", force_flush=True)
+                raise
+            project_id = info.get("id", "direct_video")
+            video_title = info.get("title", project_id)
+            logger.log(f"Downloaded direct source: {scan_media_path.name}", force_flush=True)
         else:
-            logger.log(f"Downloading YouTube source: {video_title}", force_flush=True)
-            scan_media_path, info = download_youtube_video(
-                source, downloads_dir, cookies_path=cookies, log_fn=log_cb
-            )
-            logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
+            logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
+            try:
+                info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies, log_fn=log_cb)
+            except Exception as exc:
+                logger.log(f"ERROR: {exc}", force_flush=True)
+                raise
+            project_id = info.get("id", "youtube_video")
+            video_title = info.get("title", project_id)
+            duration = float(info.get("duration") or 0.0)
+
+            if duration > style.long_video_threshold_sec:
+                two_stage_sections = True
+                logger.log(
+                    f"Long video ({duration / 60:.1f} min) -> downloading lightweight audio for fast scan...",
+                    force_flush=True,
+                )
+                scan_media_path = download_audio_only(
+                    source, downloads_dir, project_id, cookies_path=cookies, log_fn=log_cb
+                )
+                logger.log(f"Downloaded audio scan: {scan_media_path.name}", force_flush=True)
+            else:
+                logger.log(f"Downloading YouTube source: {video_title}", force_flush=True)
+                scan_media_path, info = download_youtube_video(
+                    source, downloads_dir, cookies_path=cookies, log_fn=log_cb
+                )
+                logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
     else:
         scan_media_path = Path(source).resolve()
         if not scan_media_path.exists():

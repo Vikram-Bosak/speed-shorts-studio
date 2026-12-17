@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 from typing import Callable
 
@@ -225,3 +228,78 @@ def download_youtube_video(
             raise RuntimeError(f"Downloaded video file for {video_id} not found.")
         video_path = candidates[0]
     return video_path, info
+
+
+def _probe_duration_sec(video_path: Path) -> float:
+    """Return video duration in seconds via ffprobe (0.0 on failure)."""
+    try:
+        proc = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=noprint_wrappers=1:nokey=1",
+                str(video_path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        return float((proc.stdout or "").strip() or 0.0)
+    except Exception:
+        return 0.0
+
+
+def download_direct_or_gdrive_video(
+    url: str,
+    dest_dir: Path,
+    log_fn: Callable[[str], None] | None = None,
+) -> tuple[Path, dict]:
+    """Download a source video directly from Google Drive (via gdown) or direct HTTP MP4 URL."""
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha1(url.encode("utf-8")).hexdigest()[:10]
+    out_path = dest_dir / f"source_{digest}.mp4"
+    if out_path.exists():
+        out_path.unlink()
+
+    low = url.lower()
+    if "drive.google.com" in low or "docs.google.com" in low:
+        import gdown  # type: ignore
+
+        if log_fn:
+            log_fn(f"Downloading source video from Google Drive: {url}")
+        downloaded = gdown.download(url, str(out_path), quiet=False, fuzzy=True)
+        if not downloaded or not Path(downloaded).exists():
+            raise RuntimeError(
+                "Google Drive download failed — सुनिश्चित करें कि फाइल 'Anyone with the link' (Viewer) पर शेयर की गई है।"
+            )
+        final_path = Path(downloaded)
+    else:
+        if log_fn:
+            log_fn(f"Downloading direct video URL: {url}")
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if ctype.startswith("text/html"):
+                raise RuntimeError(f"URL returned HTML instead of a video file ({ctype}).")
+            with out_path.open("wb") as fh:
+                shutil.copyfileobj(resp, fh)
+        final_path = out_path
+
+    if not final_path.exists() or final_path.stat().st_size < 50_000:
+        raise RuntimeError("Downloaded direct source file is missing or too small.")
+
+    m = re.search(r"/d/([a-zA-Z0-9_-]{10,})", url)
+    vid = m.group(1)[:12] if m else f"src_{digest}"
+    dur = _probe_duration_sec(final_path)
+    return final_path, {
+        "id": vid,
+        "title": final_path.stem,
+        "duration": dur,
+    }

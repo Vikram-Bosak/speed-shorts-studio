@@ -460,9 +460,10 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
       const isBotOrCookieErr = /not a bot|cookies|sign in/i.test(liveLogs || "");
       const fixTipHtml = isBotOrCookieErr
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
-            <strong>⚠️ YouTube Bot/Cookies Block:</strong> आपका <code>YOUTUBE_COOKIES</code> Secret एक्सपायर हो गया है और बिना ताज़ा कुकीज़ के YouTube GitHub Actions के क्लाउड IP को ब्लॉक कर रहा है।<br/>
-            • <strong>तरीका 1 (सबसे आसान — बिना कुकीज़):</strong> उसी वीडियो को Google Drive ("Anyone with link") में डालकर उसका <strong>Google Drive / Direct .mp4 लिंक</strong> ऊपर पेस्ट करें।<br/>
-            • <strong>तरीका 2 (YouTube लिंक के लिए):</strong> Chrome <strong>Incognito</strong> टैब में YouTube लॉग-इन कर कुकीज़ एक्सपोर्ट करें, <a href="https://github.com/${repo}/settings/secrets/actions" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700;">YOUTUBE_COOKIES Secret अपडेट करें ↗</a>, और तुरंत Incognito बंद कर दें।
+            <strong>⚠️ YouTube Cloud IP Block:</strong> बिना ताज़ा कुकीज़ के YouTube GitHub Actions (Azure IP) को ब्लॉक कर देता है (TikTok, Instagram व Google Drive बिना रुकावट चलते हैं)।<br/>
+            • <strong>तरीका 1 (सबसे आसान — बिना Cookies के YouTube):</strong> <a href="https://colab.research.google.com/github/${repo}/blob/main/notebooks/speed_shorts_colab.ipynb" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700;">⚡ Free Google Colab में खोलकर चलाएँ ↗</a> (वहाँ YouTube बिना कुकीज़ के 100% डाउनलोड होता है)।<br/>
+            • <strong>तरीका 2 (Google Drive / TikTok / Instagram):</strong> Google Drive MP4, TikTok या Instagram लिंक ऊपर डालें।<br/>
+            • <strong>तरीका 3 (यहीं GitHub पर YouTube चलाने के लिए):</strong> Chrome <strong>Incognito</strong> टैब में YouTube लॉग-इन कर कुकीज़ एक्सपोर्ट करें, <a href="https://github.com/${repo}/settings/secrets/actions" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700;">YOUTUBE_COOKIES Secret अपडेट करें ↗</a>, और तुरंत Incognito बंद कर दें।
           </div>`
         : "";
       els.activeRunBox.className = "run-box";

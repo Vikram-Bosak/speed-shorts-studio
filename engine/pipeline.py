@@ -52,8 +52,9 @@ def run_pipeline(
 
     if is_url:
         logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
+        log_cb = lambda m: logger.log(m, force_flush=True)
         try:
-            info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies)
+            info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies, log_fn=log_cb)
         except Exception as exc:
             logger.log(f"ERROR: {exc}", force_flush=True)
             raise
@@ -67,11 +68,15 @@ def run_pipeline(
                 f"Long video ({duration / 60:.1f} min) -> downloading lightweight audio for fast scan...",
                 force_flush=True,
             )
-            scan_media_path = download_audio_only(source, downloads_dir, project_id, cookies_path=cookies)
+            scan_media_path = download_audio_only(
+                source, downloads_dir, project_id, cookies_path=cookies, log_fn=log_cb
+            )
             logger.log(f"Downloaded audio scan: {scan_media_path.name}", force_flush=True)
         else:
             logger.log(f"Downloading YouTube source: {video_title}", force_flush=True)
-            scan_media_path, info = download_youtube_video(source, downloads_dir, cookies_path=cookies)
+            scan_media_path, info = download_youtube_video(
+                source, downloads_dir, cookies_path=cookies, log_fn=log_cb
+            )
             logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
     else:
         scan_media_path = Path(source).resolve()
@@ -118,6 +123,7 @@ def run_pipeline(
                 orig_start,
                 orig_end,
                 cookies_path=cookies,
+                log_fn=lambda m: logger.log(m, force_flush=True),
             )
             local_clip: HighlightClip = replace(
                 clip,

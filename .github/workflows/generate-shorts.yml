@@ -183,7 +183,34 @@ jobs:
           git commit -m "Preview MP4 for run ${{ github.run_id }}"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" preview-media:preview-media
 
-      - name: Refresh GitHub Pages with playable MP4 preview
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy-pages.yml --repo "${{ github.repository }}" || true
+  deploy-preview:
+    needs: build-shorts
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Checkout preview-media MP4
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: preview-media
+          path: docs/previews
+
+      - name: Clean preview git metadata
+        run: rm -rf docs/previews/.git
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "docs"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

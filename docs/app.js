@@ -308,13 +308,12 @@ function setRightPanelMode(mode) {
 }
 
 async function resolvePlayablePreviewUrl(outName) {
-  const candidates = [`previews/${encodeURIComponent(outName)}`, "previews/latest.mp4"];
-  for (const relPath of candidates) {
-    try {
-      const res = await fetch(`${relPath}?_=${Date.now()}`, { method: "HEAD", cache: "no-store" });
-      if (res.ok) return `${relPath}?v=${Date.now()}`;
-    } catch {}
-  }
+  if (!outName) return null;
+  const relPath = `previews/${encodeURIComponent(outName)}`;
+  try {
+    const res = await fetch(`${relPath}?_=${Date.now()}`, { method: "HEAD", cache: "no-store" });
+    if (res.ok) return `${relPath}?v=${Date.now()}`;
+  } catch {}
   return null;
 }
 
@@ -346,21 +345,21 @@ async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = fa
     return;
   }
 
-  els.playerMeta.textContent = "⏳ ब्राउज़र प्लेयर के लिए वीडियो पब्लिश हो रहा है (10–20s)... डाउनलोड बटन अभी चालू है।";
-  let attempts = 0;
-  previewPollTimer = setInterval(async () => {
-    attempts += 1;
-    const readyUrl = await resolvePlayablePreviewUrl(outName);
-    if (readyUrl) {
-      clearInterval(previewPollTimer);
-      previewPollTimer = null;
-      setPlayerSrc(readyUrl, "✅ Ready: ");
-    } else if (attempts >= 12) {
-      clearInterval(previewPollTimer);
-      previewPollTimer = null;
-      setPlayerSrc(mp4Url);
-    }
-  }, 3000);
+      els.playerMeta.textContent = "⏳ ब्राउज़र प्लेयर के लिए वीडियो पब्लिश हो रहा है (10–25s)... डाउनलोड बटन अभी चालू है।";
+      let attempts = 0;
+      previewPollTimer = setInterval(async () => {
+        attempts += 1;
+        const readyUrl = await resolvePlayablePreviewUrl(outName);
+        if (readyUrl) {
+          clearInterval(previewPollTimer);
+          previewPollTimer = null;
+          setPlayerSrc(readyUrl, "✅ Ready: ");
+        } else if (attempts >= 18) {
+          clearInterval(previewPollTimer);
+          previewPollTimer = null;
+          setPlayerSrc(mp4Url);
+        }
+      }, 3000);
 }
 
 async function fetchReleaseForRun(repo, runId) {
@@ -442,7 +441,7 @@ async function fetchRecentRuns() {
             linkBox.prepend(playBtn);
           });
 
-          if (!autoLoadedLatest && !els.outputVideoPlayer.src) {
+          if (!autoLoadedLatest && !els.outputVideoPlayer.src && runs[0]?.id === run.id) {
             autoLoadedLatest = true;
             const first = relInfo.mp4Assets[0];
             loadVideoIntoPlayer(first.browser_download_url, first.name, titleText);

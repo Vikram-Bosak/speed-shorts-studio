@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261218" />
 </head>
 <body>
   <div class="app-shell">
@@ -20,6 +20,7 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <button id="btnOpenCookiesSetup" class="btn btn-secondary" type="button">🍪 YT Cookies</button>
         <button id="btnToggleSetup" class="btn btn-secondary" type="button">⚙️ GitHub Connect</button>
         <span id="connBadge" class="pill-status offline">Not Connected</span>
       </div>
@@ -48,6 +49,29 @@
       <div class="row-actions">
         <button id="btnVerifyGh" class="btn btn-primary" type="button">Save &amp; Test Connection</button>
         <span id="ghCheckMsg" class="status-msg"></span>
+      </div>
+
+      <div class="cookies-box">
+        <div class="cookies-head">
+          <div>
+            <strong>🍪 In-App YouTube Cookies Updater (<code>YOUTUBE_COOKIES</code> Secret)</strong>
+            <div class="hint">Incognito टैब में YouTube खोलकर <em>Get cookies.txt LOCALLY</em> से कॉपी/डाउनलोड करें और सीधे यहाँ सेव करें (फिर Incognito टैब बंद कर दें)</div>
+          </div>
+          <span id="cookiesStatusBadge" class="pill-status offline">Status: Unknown</span>
+        </div>
+        <textarea
+          id="ytCookiesInput"
+          rows="4"
+          placeholder="# Netscape HTTP Cookie File&#10;.youtube.com&#9;TRUE&#9;/&#9;TRUE&#9;... (यहाँ cookies.txt पेस्ट करें या नीचे फाइल चुनें)"
+        ></textarea>
+        <div class="cookies-actions">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            📄 Upload cookies.txt
+            <input id="ytCookiesFile" type="file" accept=".txt,text/plain" class="hidden" />
+          </label>
+          <button id="btnSaveYtCookies" class="btn btn-accent" type="button">🔒 Encrypt &amp; Save YOUTUBE_COOKIES</button>
+          <span id="ytCookiesMsg" class="status-msg"></span>
+        </div>
       </div>
     </section>
 
@@ -193,6 +217,7 @@
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script src="vendor/gh-sealed-box.js?v=20261218"></script>
+  <script src="app.js?v=20261218"></script>
 </body>
 </html>

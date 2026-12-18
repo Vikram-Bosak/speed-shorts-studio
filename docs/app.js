@@ -9,6 +9,12 @@ const els = {
   ghToken: document.getElementById("ghToken"),
   btnVerifyGh: document.getElementById("btnVerifyGh"),
   ghCheckMsg: document.getElementById("ghCheckMsg"),
+  btnOpenCookiesSetup: document.getElementById("btnOpenCookiesSetup"),
+  ytCookiesInput: document.getElementById("ytCookiesInput"),
+  ytCookiesFile: document.getElementById("ytCookiesFile"),
+  btnSaveYtCookies: document.getElementById("btnSaveYtCookies"),
+  ytCookiesMsg: document.getElementById("ytCookiesMsg"),
+  cookiesStatusBadge: document.getElementById("cookiesStatusBadge"),
 
   youtubeUrl: document.getElementById("youtubeUrl"),
   ytFeedback: document.getElementById("ytFeedback"),
@@ -168,7 +174,7 @@ async function verifyGithubConnection(silent = false) {
       els.ghCheckMsg.textContent = "✓ Workflow मिला और GitHub कनेक्ट हो गया!";
       els.setupPanel.classList.add("hidden");
     }
-    await fetchRecentRuns();
+    await Promise.all([fetchRecentRuns(), refreshCookiesSecretStatus()]);
     return true;
   } catch (err) {
     els.connBadge.className = "pill-status offline";
@@ -176,6 +182,90 @@ async function verifyGithubConnection(silent = false) {
     if (!silent) els.ghCheckMsg.textContent = `✗ Error: ${err.message} (Repo/PAT जांचें)`;
     return false;
   }
+}
+
+async function refreshCookiesSecretStatus() {
+  const repo = els.ghRepo.value.trim();
+  const token = els.ghToken.value.trim();
+  if (!repo || !token || !els.cookiesStatusBadge) return;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/YOUTUBE_COOKIES?_=${Date.now()}`, {
+      headers: getGhHeaders(),
+      cache: "no-store",
+    });
+    if (res.status === 404) {
+      els.cookiesStatusBadge.className = "pill-status offline";
+      els.cookiesStatusBadge.textContent = "Not Set Yet";
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const dt = data.updated_at ? new Date(data.updated_at).toLocaleString() : "Set";
+    els.cookiesStatusBadge.className = "pill-status online";
+    els.cookiesStatusBadge.textContent = `Updated: ${dt}`;
+  } catch {
+    els.cookiesStatusBadge.className = "pill-status offline";
+    els.cookiesStatusBadge.textContent = "Secret Check Needed";
+  }
+}
+
+async function saveYoutubeCookiesSecret() {
+  saveSettings();
+  const repo = els.ghRepo.value.trim();
+  const token = els.ghToken.value.trim();
+  const raw = (els.ytCookiesInput?.value || "").trim();
+
+  if (!repo || !token) {
+    els.ytCookiesMsg.textContent = "पहले ऊपर GitHub Repo और PAT भरकर Save करें।";
+    return;
+  }
+  if (!raw || raw.length < 40) {
+    els.ytCookiesMsg.textContent = "सही Netscape cookies.txt पेस्ट करें या फाइल चुनें।";
+    return;
+  }
+  if (typeof window.ghSealSecret !== "function") {
+    els.ytCookiesMsg.textContent = "❌ Encryption library लोड नहीं हुई — पेज रिफ्रेश करें।";
+    return;
+  }
+
+  els.btnSaveYtCookies.disabled = true;
+  els.ytCookiesMsg.textContent = "🔐 Encrypting & saving YOUTUBE_COOKIES...";
+  try {
+    const pkRes = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/public-key`, {
+      headers: getGhHeaders(),
+      cache: "no-store",
+    });
+    if (!pkRes.ok) throw new Error(`Public key HTTP ${pkRes.status}`);
+    const pkData = await pkRes.json();
+
+    const encryptedValue = window.ghSealSecret(pkData.key, raw);
+    const putRes = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/YOUTUBE_COOKIES`, {
+      method: "PUT",
+      headers: { ...getGhHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({
+        encrypted_value: encryptedValue,
+        key_id: pkData.key_id,
+      }),
+    });
+    if (!putRes.ok) {
+      const txt = await putRes.text();
+      throw new Error(`Save HTTP ${putRes.status}: ${txt.slice(0, 120)}`);
+    }
+
+    els.ytCookiesInput.value = "";
+    els.ytCookiesMsg.textContent = "✅ YOUTUBE_COOKIES सेव हो गया! अब नीचे YouTube लिंक डालकर Generate दबाएँ।";
+    await refreshCookiesSecretStatus();
+  } catch (err) {
+    els.ytCookiesMsg.textContent = `❌ Failed: ${err.message}`;
+  } finally {
+    els.btnSaveYtCookies.disabled = false;
+  }
+}
+
+function openCookiesEditor() {
+  els.setupPanel.classList.remove("hidden");
+  els.setupPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => els.ytCookiesInput?.focus(), 250);
 }
 
 function parseReleaseResultJson(bodyText) {
@@ -460,9 +550,9 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
       const isBotOrCookieErr = /not a bot|cookies|sign in/i.test(liveLogs || "");
       const fixTipHtml = isBotOrCookieErr
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
-            <strong>⚠️ YouTube Cloud IP &amp; Cookies Block:</strong> GitHub Actions (Azure IP) पर YouTube बिना वैध कुकीज़ के ब्लॉक करता है और पुरानी <code>YOUTUBE_COOKIES</code> एक्सपायर हो चुकी है।<br/>
-            • <strong>YouTube लिंक चलाने के लिए:</strong> Chrome <strong>Incognito</strong> टैब में YouTube लॉग-इन करें → कुकीज़ एक्सपोर्ट करें → <a href="https://github.com/${repo}/settings/secrets/actions" target="_blank" rel="noopener" style="color:#ff9f0a;font-weight:700;">YOUTUBE_COOKIES Secret अपडेट करें ↗</a> → और तुरंत Incognito टैब बंद कर दें (बिना Logout किए)।<br/>
-            • <strong>बिना Cookies के तुरंत चलाने के लिए:</strong> वीडियो को <strong>Google Drive</strong> ("Anyone with link"), <strong>TikTok</strong>, <strong>Instagram</strong>, या <strong>Direct .mp4</strong> लिंक से ऊपर डालें।
+            <strong>⚠️ YouTube Cookies Expired / Bot Check:</strong> GitHub Actions IP पर चलने के लिए ताज़ा <code>YOUTUBE_COOKIES</code> ज़रूरी हैं।<br/>
+            • <strong>तुरंत यहीं फिक्स करें:</strong> Chrome <strong>Incognito</strong> टैब में YouTube खोलकर कुकीज़ कॉपी करें, नीचे बटन दबाकर सीधे इसी पेज में सेव करें, और फिर Incognito टैब बंद कर दें:<br/>
+            <button type="button" id="btnFixCookiesInline" class="btn btn-accent btn-sm" style="margin-top:6px;">🍪 यहीं से YOUTUBE_COOKIES अपडेट करें</button>
           </div>`
         : "";
       els.activeRunBox.className = "run-box";
@@ -475,6 +565,7 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
           <a class="link-gh" href="${target.html_url}" target="_blank" rel="noopener">Error Log देखें ↗</a>
         </div>
       `;
+      document.getElementById("btnFixCookiesInline")?.addEventListener("click", openCookiesEditor);
       renderLogTerminal(liveLogs || "❌ Error occurred. Open GitHub Run link for details.");
       fetchRecentRuns();
       return;
@@ -583,7 +674,16 @@ async function triggerGeneration() {
 
 // Event Listeners
 els.btnToggleSetup.addEventListener("click", () => els.setupPanel.classList.toggle("hidden"));
+els.btnOpenCookiesSetup?.addEventListener("click", openCookiesEditor);
 els.btnVerifyGh.addEventListener("click", () => verifyGithubConnection(false));
+els.btnSaveYtCookies?.addEventListener("click", saveYoutubeCookiesSecret);
+els.ytCookiesFile?.addEventListener("change", async (e) => {
+  const file = e.target?.files?.[0];
+  if (!file) return;
+  const txt = await file.text();
+  els.ytCookiesInput.value = txt;
+  els.ytCookiesMsg.textContent = `📄 ${file.name} लोड हुई — अब "Encrypt & Save YOUTUBE_COOKIES" दबाएँ।`;
+});
 els.btnRefreshRuns.addEventListener("click", fetchRecentRuns);
 els.btnGenerate.addEventListener("click", triggerGeneration);
 

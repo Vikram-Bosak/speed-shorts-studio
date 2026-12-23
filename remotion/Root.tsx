@@ -9,15 +9,15 @@ const defaultTimeline: SpeedTimelineProps = {
   slowmo_out_dur_sec: 4,
   fps: 60,
   width: 1080,
-  height: 1920,
+  height: 1440,
   captions: [
-    { start: 0.4, end: 2.0, text: "HEY SPEED!", color: "#D02B2B", role: "hype" },
-    { start: 2.2, end: 4.5, text: "*KID DOES BACKFLIP*", color: "#00D4FF", role: "action" },
+    { start: 0.4, end: 2.0, text: "HEY SPEED!", color: "#FF1E1E", role: "hype" },
+    { start: 2.2, end: 4.5, text: "*W SPEED*", color: "#2BFF1A", role: "success" },
   ],
   beat_cues: [
-    { rel_sec: 0.5, flash_color: "yellow", color_hex: "#FFE600", sfx: "whoosh" },
-    { rel_sec: 5.0, flash_color: "red", color_hex: "#D02B2B", sfx: "boom" },
-    { rel_sec: 9.0, flash_color: "green", color_hex: "#39FF14", sfx: "ding" },
+    { rel_sec: 0.5, flash_color: "pink", color_hex: "#FF3BD4", sfx: "whoosh" },
+    { rel_sec: 5.0, flash_color: "red", color_hex: "#FF1E1E", sfx: "boom" },
+    { rel_sec: 9.0, flash_color: "green", color_hex: "#2BFF1A", sfx: "ding" },
   ],
   payoff_text: "*BRO GOT HUMBLED*",
 };
@@ -30,7 +30,7 @@ export const RemotionRoot: React.FC = () => {
       durationInFrames={900}
       fps={60}
       width={1080}
-      height={1920}
+      height={1440}
       defaultProps={defaultTimeline}
       calculateMetadata={async ({ props }) => {
         try {
@@ -41,7 +41,7 @@ export const RemotionRoot: React.FC = () => {
               durationInFrames: Math.max(60, Math.round(loaded.duration_sec * loaded.fps)),
               fps: loaded.fps || 60,
               width: loaded.width || 1080,
-              height: loaded.height || 1920,
+              height: loaded.height || 1440,
               props: loaded,
             };
           }

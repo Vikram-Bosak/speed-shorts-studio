@@ -1,11 +1,18 @@
-"""FFmpeg rendering engine replicating the analyzed CapCut viral Shorts style."""
+"""FFmpeg rendering engine matched to full-HD 1080x1440 deagzzzshorts reference Shorts.
+
+Includes:
+- Native 3:4 (1080x1440 @ 60fps) tracked crop (or preset resolution)
+- Video clarity sharpen + rich color + TRUE soft highlight bloom/glow + subtle vignette
+- Opening white flash + pink/yellow/red/green beat washes + B&W flash + payoff white flash
+- 3-layer neon glow bold italic ASS captions + optional upright @HANDLE watermark
+- Full punchy 6-SFX timeline (whoosh, boom, ding, pop, hit, riser) synced to cuts/flashes/captions/payoff
+- Reference loudness normalization (-13.0 LUFS)
+"""
 
 from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-
-from PIL import Image, ImageDraw, ImageFilter
 
 from .captions import CaptionChunk, write_ass_captions
 from .config import ASSETS_DIR, FONTS_DIR, EditStyleConfig
@@ -19,28 +26,22 @@ def ensure_skull_png(out_path: Path | None = None) -> Path:
     target = out_path or (ASSETS_DIR / "skull.png")
     if target.exists():
         return target
-    target.parent.mkdir(parents=True, exist_ok=True)
+    from PIL import Image, ImageDraw, ImageFilter
 
+    target.parent.mkdir(parents=True, exist_ok=True)
     size = 320
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-
-    # Cranium + jaw
     draw.ellipse([54, 34, 266, 224], fill=(248, 248, 248, 255))
     draw.rounded_rectangle([96, 178, 224, 272], radius=24, fill=(248, 248, 248, 255))
-    # Cheek indentation cutouts
     draw.ellipse([48, 174, 102, 226], fill=(0, 0, 0, 0))
     draw.ellipse([218, 174, 272, 226], fill=(0, 0, 0, 0))
-    # Eyes
     draw.ellipse([88, 108, 142, 166], fill=(22, 22, 24, 255))
     draw.ellipse([178, 108, 232, 166], fill=(22, 22, 24, 255))
-    # Nose
     draw.polygon([(160, 168), (144, 202), (176, 202)], fill=(22, 22, 24, 255))
-    # Teeth gaps
     for tx in (126, 148, 172, 194):
         draw.rectangle([tx - 4, 230, tx + 4, 274], fill=(22, 22, 24, 255))
 
-    # Subtle outer drop shadow
     shadow = img.split()[3].filter(ImageFilter.GaussianBlur(10))
     bg = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     shadow_layer = Image.new("RGBA", (size, size), (0, 0, 0, 175))
@@ -54,6 +55,54 @@ def _escape_filter_path(path: Path) -> str:
     return str(path).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
 
+def _build_sfx_events(
+    clip: HighlightClip,
+    captions: list[CaptionChunk],
+    raw_payoff_rel: float,
+    base_db: float,
+) -> list[tuple[str, float, float]]:
+    """Build dense, musical SFX hits matching the 17-25 hits/min measured across all 5 references."""
+    events: list[tuple[str, float, float]] = []
+
+    # 1. Opening hook energy
+    events.append(("whoosh", 0.04, base_db + 0.5))
+    events.append(("hit", 0.14, base_db - 1.5))
+
+    # 2. Color-flash buildup cues
+    for cue in clip.beat_cues:
+        t0 = float(cue["rel_sec"])
+        if 0.35 <= t0 < raw_payoff_rel - 0.25:
+            sfx_name = cue.get("sfx", "boom")
+            gain = base_db + (1.0 if sfx_name == "boom" else 0.0)
+            events.append((sfx_name, t0, gain))
+
+    # 3. Punch-in zoom cues -> tight impact hit + subtle swoosh
+    for z in clip.zoom_cues:
+        zt = float(z)
+        if 0.6 <= zt < raw_payoff_rel - 0.6:
+            events.append(("hit", zt, base_db - 0.5))
+
+    # 4. Rhythmic caption pop slams on hype/action/warn lines (min 2.6s spacing, max 6 pops)
+    last_pop = -10.0
+    pop_count = 0
+    for ch in captions:
+        if pop_count >= 6 or ch.start_sec >= raw_payoff_rel - 0.7:
+            break
+        if ch.role in ("hype", "success", "action") and ch.start_sec - last_pop >= 2.6:
+            events.append(("pop", max(0.3, ch.start_sec), base_db - 2.0))
+            last_pop = ch.start_sec
+            pop_count += 1
+
+    # 5. Pre-payoff dramatic tension riser (1.25s long, lands right on climax!)
+    riser_start = max(0.4, raw_payoff_rel - 1.25)
+    events.append(("riser", riser_start, base_db - 1.0))
+
+    # 6. Climax payoff drop (heavy Vine Boom!)
+    events.append(("boom", raw_payoff_rel, base_db + 2.0))
+
+    return events
+
+
 def render_short_ffmpeg(
     video_path: Path,
     clip: HighlightClip,
@@ -65,12 +114,11 @@ def render_short_ffmpeg(
     bgm_path: Path | None = None,
     payoff_text: str = "*BRO GOT HUMBLED*",
 ) -> dict:
-    """Render a 1080x1920 60fps Short with tracking, flashes, slow-mo payoff, shake, captions, SFX & BGM."""
+    """Render a 1080x1440 (3:4) 60fps viral Short matching analyzed deagzzzshorts edits."""
     work_dir.mkdir(parents=True, exist_ok=True)
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
 
     clip_dur = max(2.0, clip.end_sec - clip.start_sec)
-    # Keep slow-mo payoff at ~82% into the clip (climax hit)
     raw_payoff_rel = max(2.0, min(clip_dur - style.slowmo_source_window_sec - 0.1, clip.payoff_sec - clip.start_sec))
     slowmo_src_dur = style.slowmo_source_window_sec
     slowmo_out_dur = slowmo_src_dur / style.slowmo_factor
@@ -88,7 +136,7 @@ def render_short_ffmpeg(
     sfx_map = ensure_default_sfx()
     resolved_bgm = find_bgm(bgm_path)
 
-    # Step 1: Extract tracked 9:16 base segment (1080x1920 @ 60fps) cleanly
+    # Step 1: Extract tracked base segment (1080x1440 @ 60fps) cleanly
     tracked_base = work_dir / f"clip_{clip.index:02d}_tracked.mp4"
     x_expr = build_ffmpeg_crop_expr(crop_plan.keyframes, 1)
     y_expr = build_ffmpeg_crop_expr(crop_plan.keyframes, 2)
@@ -129,14 +177,18 @@ def render_short_ffmpeg(
         check=True,
     )
 
-    # Step 2: Compose buildup + 0.2x slow-mo payoff (Berlin + Blur + 3x Shake) + flashes + punch zooms + skull + captions + SFX + BGM
-    flash_filters = []
+    # Step 2: Color flashes + opening white flash + B&W flash + punch zooms + clarity/sharpen + highlight glow/bloom
+    flash_filters = [
+        # Crisp opening hook white flash (seen on viral edits)
+        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.42:t=fill:enable='between(t,0.00,0.10)'",
+        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.18:t=fill:enable='between(t,0.10,0.22)'",
+    ]
     if style.enable_color_flashes:
         flash_hex = {
             "pink": "0xFF3BD4",
-            "yellow": "0xFFE600",
+            "yellow": "0xFFD900",
             "red": "0xFF1E1E",
-            "green": "0x2BFF14",
+            "green": "0x2BFF1A",
         }
         for cue in clip.beat_cues:
             t0 = float(cue["rel_sec"])
@@ -144,31 +196,38 @@ def render_short_ffmpeg(
                 continue
             col = flash_hex.get(cue["flash_color"], "0xFFFFFF")
             flash_filters.append(
-                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.30:t=fill:enable='between(t,{t0:.2f},{t0 + 0.14:.2f})'"
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.24:t=fill:enable='between(t,{t0:.2f},{t0 + 0.14:.2f})'"
             )
             flash_filters.append(
-                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.14:t=fill:enable='between(t,{t0 + 0.14:.2f},{t0 + 0.32:.2f})'"
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.10:t=fill:enable='between(t,{t0 + 0.14:.2f},{t0 + 0.30:.2f})'"
             )
     if style.enable_bw_flash and clip.beat_cues:
-        # Brief high-contrast B&W beat flash (seen in HZSh5WnLx6Y & NYjLwZT-ylM)
         bw_t = float(clip.beat_cues[len(clip.beat_cues) // 2]["rel_sec"])
         if 1.0 < bw_t < raw_payoff_rel - 0.8:
             flash_filters.append(
-                f"eq=saturation=0.0:contrast=1.22:enable='between(t,{bw_t + 0.35:.2f},{bw_t + 0.85:.2f})'"
+                f"eq=saturation=0.0:contrast=1.24:enable='between(t,{bw_t + 0.35:.2f},{bw_t + 0.88:.2f})'"
             )
-    flash_chain = ("," + ",".join(flash_filters)) if flash_filters else ""
+    flash_chain = "," + ",".join(flash_filters)
 
     zoom_chain = ""
     if style.enable_punch_zooms and clip.zoom_cues:
         valid_zooms = [z for z in clip.zoom_cues if 0.5 <= z < raw_payoff_rel - 0.6]
         if valid_zooms:
             cond = "+".join(f"between(t,{z:.2f},{z + 0.45:.2f})" for z in valid_zooms)
-            zw = f"if(gt({cond},0),{int(style.width * 1.12)},{style.width})"
-            zh = f"if(gt({cond},0),{int(style.height * 1.12)},{style.height})"
+            zw = f"if(gt({cond},0),{int(style.width * 1.13)},{style.width})"
+            zh = f"if(gt({cond},0),{int(style.height * 1.13)},{style.height})"
             zoom_chain = (
                 f",scale=w='{zw}':h='{zh}':eval=frame:flags=bilinear,"
                 f"crop={style.width}:{style.height}:(iw-{style.width})/2:(ih-{style.height})/2"
             )
+
+    # Video clarity + rich grade + vignette (matches sharp vibrant look in all 5 HD frames)
+    grade_chain = (
+        f",unsharp=5:5:{style.video_sharpen:.2f}:5:5:0.0,"
+        f"eq=contrast={style.video_contrast:.2f}:saturation={style.video_saturation:.2f}:brightness=0.015"
+    )
+    if style.enable_vignette:
+        grade_chain += ",vignette=angle=PI/4.6"
 
     fonts_dir = _escape_filter_path(FONTS_DIR) if FONTS_DIR.exists() else ""
     ass_escaped = _escape_filter_path(ass_path)
@@ -179,106 +238,113 @@ def render_short_ffmpeg(
     pad_w = style.width + amp * 2
     pad_h = style.height + amp * 2
     pts_mult = 1.0 / style.slowmo_factor
-
     fade_out_dur = max(0.0, float(style.fade_out_sec))
     fade_start = max(0.0, total_out_dur - fade_out_dur)
     fade_chain = f",fade=t=out:st={fade_start:.3f}:d={fade_out_dur:.3f}" if fade_out_dur > 0.05 else ""
-    skull_y = int(style.height * 0.44) - 115
+    skull_y = int(style.height * 0.42) - 115
+
+    # Climax payoff entry white flash (seen in vZA0_Z4gzWA @ 53.2s)
+    payoff_flash = ""
+    if style.enable_payoff_white_flash:
+        payoff_flash = (
+            f",drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.65:t=fill:enable='between(t,0.00,0.12)'"
+            f",drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.28:t=fill:enable='between(t,0.12,0.28)'"
+        )
+
+    # Real soft highlight Bloom / Video Glow on buildup + whole clip
+    if style.enable_video_glow:
+        glow_op = max(0.05, min(0.45, float(style.video_glow_opacity)))
+        bloom_stage = (
+            f"[vbase_raw]split=2[vg_main][vg_src];"
+            f"[vg_src]eq=brightness=-0.16:contrast=1.45,gblur=sigma=18[vg_blur];"
+            f"[vg_main][vg_blur]blend=all_mode=screen:all_opacity={glow_op:.2f}[vbase];"
+        )
+    else:
+        bloom_stage = "[vbase_raw]copy[vbase];"
 
     if style.show_skull:
         overlay_stage = (
-            f"[1:v]scale=220:220[skull];"
+            f"[1:v]scale=225:225[skull];"
             f"[vbase][skull]overlay=(W-w)/2:{skull_y}:enable='between(t,{raw_payoff_rel:.3f},{total_out_dur:.3f})'[vskull];"
             f"[vskull]{ass_filter}{fade_chain}[vout]"
         )
     else:
         overlay_stage = f"[1:v]nullsink;[vbase]{ass_filter}{fade_chain}[vout]"
 
-    # Video filter graph:
-    # - [0:v] split into buildup [vpre] and climax slow-mo [vpost]
-    # - [vpost]: trim slowmo window -> slowmo -> Berlin grade -> motion trail/blur -> scale+shake crop
-    # - concat -> optional skull overlay during payoff -> mixed-color glowing ASS captions -> fade out
     v_graph = (
         f"[0:v]split=2[vpre_in][vpost_in];"
         f"[vpre_in]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS"
-        f"{zoom_chain}{flash_chain},setsar=1[vpre];"
+        f"{zoom_chain}{grade_chain}{flash_chain},setsar=1[vpre];"
         f"[vpost_in]trim=start={raw_payoff_rel:.3f}:end={raw_payoff_rel + slowmo_src_dur:.3f},"
         f"setpts={pts_mult:.2f}*(PTS-STARTPTS),"
         f"fps={style.fps},"
-        f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast}:brightness=-0.03,"
+        f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast}:brightness=-0.02,"
         f"tmix=frames=3:weights='1 2 4',"
-        f"gblur=sigma=3.0,"
+        f"gblur=sigma=2.6,"
         f"scale={pad_w}:{pad_h}:flags=bilinear,"
         f"crop={style.width}:{style.height}:"
         f"x='{amp}+{amp}*sin(2*PI*{freq}*t)*cos(2*PI*3.7*t)':"
-        f"y='{amp}+{amp}*cos(2*PI*{freq * 0.85}*t)',setsar=1[vpost];"
-        f"[vpre][vpost]concat=n=2:v=1:a=0[vbase];"
+        f"y='{amp}+{amp}*cos(2*PI*{freq * 0.85}*t)'"
+        f"{payoff_flash},setsar=1[vpost];"
+        f"[vpre][vpost]concat=n=2:v=1:a=0[vbase_raw];"
+        + bloom_stage
         + overlay_stage
     )
 
     # Audio inputs:
-    # 0: tracked_base
-    # 1: skull.png
-    # 2: whoosh.wav
-    # 3: boom.wav
-    # 4: ding.wav
-    # 5 (optional): bgm
+    # 0: tracked_base | 1: skull.png | 2: whoosh | 3: boom | 4: ding | 5: pop | 6: hit | 7: riser | 8 (opt): bgm
     inputs = [
         "-i", str(tracked_base),
         "-loop", "1", "-t", f"{total_out_dur:.3f}", "-i", str(skull_path),
         "-i", str(sfx_map["whoosh"]),
         "-i", str(sfx_map["boom"]),
         "-i", str(sfx_map["ding"]),
+        "-i", str(sfx_map["pop"]),
+        "-i", str(sfx_map["hit"]),
+        "-i", str(sfx_map["riser"]),
     ]
     if resolved_bgm:
         inputs.extend(["-stream_loop", "-1", "-i", str(resolved_bgm)])
 
-    # Original voice/audio stops cleanly at payoff hit (replaced by boom + phonk drop during 0.2x slowmo)
     a_parts = [
         f"[0:a]atrim=start=0:end={raw_payoff_rel:.3f},asetpts=PTS-STARTPTS,"
-        f"afade=t=out:st={max(0.0, raw_payoff_rel - 0.12):.3f}:d=0.12,apad=whole_dur={total_out_dur:.3f}[amain]"
+        f"afade=t=out:st={max(0.0, raw_payoff_rel - 0.10):.3f}:d=0.10,apad=whole_dur={total_out_dur:.3f}[amain]"
     ]
     mix_labels = ["[amain]"]
 
-    sfx_input_idx = {"whoosh": 2, "boom": 3, "ding": 4}
-    sfx_cnt = 0
-    for cue in clip.beat_cues:
-        t0 = float(cue["rel_sec"])
-        if t0 >= raw_payoff_rel - 0.15:
-            continue
-        in_i = sfx_input_idx.get(cue["sfx"], 3)
+    sfx_idx_map = {
+        "whoosh": 2,
+        "boom": 3,
+        "ding": 4,
+        "pop": 5,
+        "hit": 6,
+        "riser": 7,
+    }
+    sfx_events = _build_sfx_events(clip, captions, raw_payoff_rel, style.sfx_volume_db)
+    for i, (sfx_name, t0, gain_db) in enumerate(sfx_events):
+        in_i = sfx_idx_map.get(sfx_name, 3)
         delay_ms = max(0, int(round(t0 * 1000)))
-        lbl = f"[asfx{sfx_cnt}]"
-        sfx_cnt += 1
+        lbl = f"[asfx{i}]"
         a_parts.append(
             f"[{in_i}:a]aformat=channel_layouts=stereo:sample_rates=44100,"
-            f"volume={style.sfx_volume_db}dB,adelay={delay_ms}|{delay_ms}[asfx_d{sfx_cnt}];"
-            f"[asfx_d{sfx_cnt}]apad=whole_dur={total_out_dur:.3f}{lbl}"
+            f"volume={gain_db:.1f}dB,adelay={delay_ms}|{delay_ms},"
+            f"apad=whole_dur={total_out_dur:.3f}{lbl}"
         )
         mix_labels.append(lbl)
 
-    # Payoff impact boom right when 0.2x slow-mo begins
-    payoff_ms = max(0, int(round(raw_payoff_rel * 1000)))
-    a_parts.append(
-        f"[3:a]aformat=channel_layouts=stereo:sample_rates=44100,"
-        f"volume=0dB,adelay={payoff_ms}|{payoff_ms},apad=whole_dur={total_out_dur:.3f}[apayoff]"
-    )
-    mix_labels.append("[apayoff]")
-
     if resolved_bgm:
-        # Quiet -9.5 dB during buildup, boost to -4.5 dB on the slow-mo climax drop
         a_parts.append(
-            f"[5:a]atrim=start=0:end={total_out_dur:.3f},asetpts=PTS-STARTPTS,"
+            f"[8:a]atrim=start=0:end={total_out_dur:.3f},asetpts=PTS-STARTPTS,"
             f"aformat=channel_layouts=stereo:sample_rates=44100,"
-            f"volume='if(lt(t,{raw_payoff_rel:.3f}),pow(10,{style.bgm_volume_db}/20),pow(10,-4.5/20))':eval=frame[abgm]"
+            f"volume='if(lt(t,{raw_payoff_rel:.3f}),pow(10,{style.bgm_volume_db}/20),pow(10,-4.0/20))':eval=frame[abgm]"
         )
         mix_labels.append("[abgm]")
 
     mix_expr = (
         "".join(mix_labels)
         + f"amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
-        + f"loudnorm=I={style.target_lufs:.1f}:TP=-0.5:LRA=11,"
-        + "alimiter=limit=0.95[aout]"
+        + f"loudnorm=I={style.target_lufs:.1f}:TP=-0.3:LRA=10,"
+        + "alimiter=limit=0.97[aout]"
     )
     full_filter = v_graph + ";" + ";".join(a_parts) + ";" + mix_expr
 
@@ -337,5 +403,6 @@ def render_short_ffmpeg(
             if c.start_sec < raw_payoff_rel
         ],
         "beat_cues": clip.beat_cues,
+        "sfx_events_count": len(sfx_events),
         "payoff_text": payoff_text,
     }

@@ -126,16 +126,18 @@ export const SpeedShort: React.FC<SpeedTimelineProps> = ({
               <div
                 key={idx}
                 style={{
-                  fontFamily: "LEMON MILK, Liberation Sans, sans-serif",
+                  fontFamily: "Poppins, Montserrat, Liberation Sans, sans-serif",
                   fontWeight: 900,
-                  fontSize: 64,
+                  fontStyle: "italic",
+                  fontSize: 74,
+                  letterSpacing: 2.4,
                   textTransform: "uppercase",
                   textAlign: "center",
                   padding: "0 48px",
                   color: cap.color,
                   opacity: alpha,
                   transform: `scale(${pop})`,
-                  textShadow: `0 6px 14px rgba(0,0,0,0.9), 0 0 22px ${cap.color}99`,
+                  textShadow: `0 6px 22px rgba(0,0,0,0.95), 0 0 18px ${cap.color}, 0 0 38px ${cap.color}cc`,
                 }}
               >
                 {cap.text}

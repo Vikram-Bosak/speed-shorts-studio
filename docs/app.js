@@ -726,6 +726,13 @@ els.previewTabs.querySelectorAll(".tab").forEach((btn) => {
 // Init
 loadSettings();
 updatePreview();
+// Prefill video URL when opened from Speed Tracker ("⚡ Edit in Studio")
+const prefillUrl = new URLSearchParams(window.location.search).get("url");
+if (prefillUrl) {
+  els.youtubeUrl.value = prefillUrl;
+  els.youtubeUrl.dispatchEvent(new Event("input"));
+  els.youtubeUrl.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 if (els.ghRepo.value && els.ghToken.value) {
   verifyGithubConnection(true);
 }

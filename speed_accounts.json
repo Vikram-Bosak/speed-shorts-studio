@@ -1,0 +1,73 @@
+{
+  "timezone": "Asia/Kolkata",
+  "scan_interval_hours": 3,
+  "max_items_per_channel": 25,
+  "youtube_channels": [
+    {
+      "ref": "@IShowSpeed",
+      "channel_id": "UCWsDFcIhY2DBi3GB5uykGXA",
+      "label": "IShowSpeed",
+      "role": "Official Main",
+      "verified": true,
+      "tabs": ["videos", "shorts", "streams"]
+    },
+    {
+      "ref": "@LiveSpeedy",
+      "channel_id": "UC2bW_AY9BlbYLGJSXAbjS4Q",
+      "label": "Live Speedy",
+      "role": "Official 2nd / VODs",
+      "verified": true,
+      "tabs": ["videos", "shorts", "streams"]
+    },
+    {
+      "ref": "@speedyboykins7869",
+      "channel_id": "UCd09ztChTkJ9dlY6RLawSog",
+      "label": "Speedy Boykins",
+      "role": "Official Clips",
+      "verified": true,
+      "tabs": ["videos", "shorts"]
+    },
+    {
+      "ref": "@SpeedUniverse",
+      "channel_id": "UCOC64I7IV17EvSIZJ1HDfHw",
+      "label": "SpeedUniverse",
+      "role": "Featured Clips",
+      "verified": false,
+      "tabs": ["videos", "shorts"]
+    }
+  ],
+  "social_accounts": [
+    {
+      "id": "ig_ishowspeed",
+      "platform": "instagram",
+      "handle": "@ishowspeed",
+      "label": "Instagram",
+      "role": "Official IG",
+      "url": "https://www.instagram.com/ishowspeed/"
+    },
+    {
+      "id": "tt_ishowspeed",
+      "platform": "tiktok",
+      "handle": "@ishowspeed",
+      "label": "TikTok",
+      "role": "Official TikTok",
+      "url": "https://www.tiktok.com/@ishowspeed"
+    },
+    {
+      "id": "x_ishowspeedsui",
+      "platform": "x",
+      "handle": "@ishowspeedsui",
+      "label": "X / Twitter",
+      "role": "Official X",
+      "url": "https://x.com/ishowspeedsui"
+    },
+    {
+      "id": "twitch_ishowspeed",
+      "platform": "twitch",
+      "handle": "ishowspeed",
+      "label": "Twitch",
+      "role": "Official Twitch",
+      "url": "https://www.twitch.tv/ishowspeed"
+    }
+  ]
+}

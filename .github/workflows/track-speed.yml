@@ -1,0 +1,123 @@
+name: Track Official iShowSpeed Accounts
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      extra_accounts:
+        description: "Optional comma-separated extra YouTube @handles or URLs"
+        required: false
+        default: ""
+        type: string
+      skip_socials:
+        description: "Skip checking Instagram / TikTok / X / Twitch"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  scan-speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install yt-dlp for public TikTok check (lightweight)
+        run: pip install --quiet "yt-dlp>=2026.1.1"
+
+      - name: Run iShowSpeed multi-platform tracker
+        env:
+          EXTRA_ACCOUNTS: ${{ inputs.extra_accounts }}
+          SKIP_SOCIALS: ${{ inputs.skip_socials }}
+        run: |
+          ARGS=(
+            --config speed_accounts.json
+            --state data/speed_state.json
+            --dashboard-out docs/data/speed_dashboard.json
+            --extra-accounts "$EXTRA_ACCOUNTS"
+          )
+          if [ "$SKIP_SOCIALS" = "true" ]; then
+            ARGS+=(--skip-socials)
+          fi
+          python -m tracker.runner "${ARGS[@]}"
+
+      - name: Write Job Summary
+        if: always() && hashFiles('docs/data/speed_dashboard.json') != ''
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          dash = json.loads(Path("docs/data/speed_dashboard.json").read_text(encoding="utf-8"))
+          lines = [
+              f"## iShowSpeed Official Tracker ({dash.get('scanned_at_ist')})",
+              "",
+              "| Account | Platform | Status | Followers | Today | Total |",
+              "|---|---|---|---|---:|---:|",
+          ]
+          for acc in dash.get("accounts", []):
+              live = "🔴 LIVE " if acc.get("is_live") else ""
+              lines.append(
+                  f"| {live}{acc.get('handle')} | {acc.get('platform')} | {acc.get('sync_status')} | "
+                  f"{acc.get('followers_text')} | {acc.get('today_uploads_count', 0)} | {acc.get('total_tracked', 0)} |"
+              )
+          Path("tracker_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          EOF
+          cat tracker_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit updated Speed tracker data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/speed_state.json docs/data/speed_dashboard.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update iShowSpeed tracker dashboard [skip ci]"
+            git pull --rebase --autostash origin main
+            git push || (git pull --rebase --autostash origin main && git push)
+          fi
+
+      - name: Checkout latest preview MP4 (preserve Studio player)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: preview-media
+          path: docs/previews
+
+      - name: Clean git metadata from previews
+        run: rm -rf docs/previews/.git
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "docs"
+
+  deploy-pages:
+    needs: scan-speed
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Tracker & Studio to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iShowSpeed Official Tracker — YouTube · Instagram · TikTok · X · Twitch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tracker.css?v=20261223" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">LIVE 3H</span>
+        <div>
+          <h1>iShowSpeed Official Tracker</h1>
+          <p class="subtitle">Official YouTube Channels + Instagram · TikTok · X · Twitch — हर 3 घंटे में ऑटो-अपडेट &amp; 1-क्लिक Studio</p>
+        </div>
+      </div>
+
+      <nav class="nav-switch" aria-label="App Navigation">
+        <a class="nav-pill" href="index.html">🎬 Shorts Studio</a>
+        <a class="nav-pill active" href="tracker.html">📡 Speed Tracker</a>
+      </nav>
+
+      <div class="actions">
+        <button id="btnScanNow" class="btn btn-accent" type="button">🔄 Scan Now</button>
+        <button id="btnToggleSettings" class="btn btn-secondary" type="button">⚙️ Settings</button>
+      </div>
+    </header>
+
+    <!-- Live Now Banner (shown only when streaming) -->
+    <div id="liveBanner" class="card live-banner hidden"></div>
+
+    <!-- Settings Panel -->
+    <section id="settingsPanel" class="card hidden">
+      <div class="card-head">
+        <h2>GitHub Live Connection (Scan Now &amp; Permanent Mark Sync)</h2>
+        <span class="hint">Token सिर्फ़ आपके ब्राउज़र के localStorage में सेव होता है (Studio वाला PAT ऑटो-शेयर होता है)</span>
+      </div>
+      <div class="grid-3">
+        <label class="field">
+          <span>GitHub Repo (owner/repo)</span>
+          <input id="ghRepo" type="text" value="Vikram-Bosak/speed-shorts-studio" />
+        </label>
+        <label class="field">
+          <span>Branch</span>
+          <input id="ghBranch" type="text" value="main" />
+        </label>
+        <label class="field">
+          <span>GitHub PAT (repo + workflow scope)</span>
+          <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx" />
+        </label>
+      </div>
+      <div class="row-actions" style="margin-top:10px;">
+        <input id="extraAccountsIn" type="text" placeholder="Optional: नया YouTube @handle जोड़कर स्कैन करें (e.g. @ChannelName)" style="flex:1;min-width:240px;max-width:440px;" />
+        <label class="chk-inline">
+          <input id="skipSocialsChk" type="checkbox" />
+          <span>Skip Social Check (Fast Scan)</span>
+        </label>
+        <button id="btnSaveSettings" class="btn btn-primary" type="button">Save Settings</button>
+        <button id="btnRefreshData" class="btn btn-secondary" type="button">↻ Refresh Data</button>
+        <span id="settingsMsg" class="hint"></span>
+      </div>
+    </section>
+
+    <div id="scanBanner" class="card scan-banner hidden"></div>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Tracked Accounts</span>
+        <strong id="kpiAccounts" class="kpi-val">-</strong>
+        <span id="kpiAccountsSub" class="kpi-sub">YouTube + Socials</span>
+      </div>
+      <div class="kpi-card highlight">
+        <span class="kpi-label">Uploaded Today (<span id="kpiTodayLabel">-</span>)</span>
+        <strong id="kpiTodayCount" class="kpi-val">-</strong>
+        <span class="kpi-sub">आज के नए अपलोड (IST)</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Uploaded Yesterday</span>
+        <strong id="kpiYestCount" class="kpi-val">-</strong>
+        <span class="kpi-sub">पिछले दिन का कुल अपलोड</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Tracked Items</span>
+        <strong id="kpiTotalItems" class="kpi-val">-</strong>
+        <span id="kpiTypeBreakdown" class="kpi-sub">Shorts · Videos · Streams</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Last Scan &amp; Next Auto-Run</span>
+        <strong id="kpiLastScan" class="kpi-val small">-</strong>
+        <span id="kpiCountdown" class="kpi-sub">Auto-Scan Every 3 Hours</span>
+      </div>
+    </section>
+
+    <!-- Official Social Platforms Strip -->
+    <section class="card">
+      <div class="card-head">
+        <h2>1. Official Social Profiles (Instagram · TikTok · X · Twitch)</h2>
+        <span class="hint">सीधे ऑफिशियल प्रोफाइल खोलें या Reel / TikTok लिंक को Shorts Studio में पेस्ट करें</span>
+      </div>
+      <div id="socialStrip" class="social-strip"></div>
+    </section>
+
+    <!-- YouTube Channel Selector Cards -->
+    <section class="card">
+      <div class="card-head">
+        <h2>2. YouTube Channels Overview (चैनल चुनें)</h2>
+        <span class="hint">किसी भी कार्ड पर क्लिक करें — नीचे उसी चैनल के वीडियो/शॉर्ट्स/स्ट्रीम खुलेंगे</span>
+      </div>
+      <div id="channelCards" class="channel-cards"></div>
+    </section>
+
+    <!-- Daily Chart + Collapsible Date Matrix -->
+    <section class="card">
+      <div class="card-head">
+        <h2>3. Daily Upload Activity (किस दिन किस चैनल पर कितने वीडियो आए)</h2>
+        <button id="btnToggleMatrix" class="btn btn-secondary btn-sm" type="button">📅 Date Matrix Show/Hide</button>
+      </div>
+      <div id="dailyChart" class="daily-chart"></div>
+      <div id="dailyMatrixWrap" class="table-wrap hidden" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- Videos & Posts Table -->
+    <section class="card">
+      <div class="card-head">
+        <h2>4. Videos, Shorts, Streams &amp; Posts (<span id="activeAccountTitle">All Accounts</span>)</h2>
+        <div class="row-actions">
+          <span id="markedStats" class="hint"></span>
+          <span id="markDbStatus" class="hint"></span>
+          <span id="filteredCount" class="hint">0 items</span>
+          <button id="btnExportCsv" class="btn btn-secondary btn-sm" type="button">⬇️ Export CSV</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input id="searchInput" type="text" placeholder="🔍 टाइटल, कैटेगरी, कीवर्ड या चैनल सर्च करें..." />
+        <select id="dateFilter">
+          <option value="all">All Dates</option>
+          <option value="24h">Last 24 Hours</option>
+          <option value="today">Today (🇮🇳 IST)</option>
+          <option value="usa_today">Today (🇺🇸 EST)</option>
+          <option value="yesterday">Yesterday</option>
+        </select>
+        <select id="typeFilter">
+          <option value="all">All Types</option>
+          <option value="short">⚡ Shorts</option>
+          <option value="video">🎬 Videos</option>
+          <option value="stream">🔴 Live Streams</option>
+          <option value="tiktok">🎵 TikTok</option>
+        </select>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+        </select>
+        <select id="markFilter">
+          <option value="all">All Status</option>
+          <option value="unmarked">Pending</option>
+          <option value="yellow">🟡 Done</option>
+        </select>
+        <button id="btnResetFilters" class="btn btn-secondary btn-sm" type="button">Reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Done</th>
+              <th>Account &amp; Type</th>
+              <th>Upload Time (🇺🇸 USA / 🇮🇳 IST)</th>
+              <th>Video / Post &amp; Actions</th>
+              <th>Category</th>
+              <th>Hook / Clip Keywords (Copy)</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden">Copied!</div>
+  <script src="tracker.js?v=20261223"></script>
+</body>
+</html>

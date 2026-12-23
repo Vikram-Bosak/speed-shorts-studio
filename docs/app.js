@@ -35,6 +35,7 @@ const els = {
   maxSec: document.getElementById("maxSec"),
   payoffText: document.getElementById("payoffText"),
   watermarkText: document.getElementById("watermarkText"),
+  renderEngine: document.getElementById("renderEngine"),
 
   btnGenerate: document.getElementById("btnGenerate"),
   autoSyncExtCookies: document.getElementById("autoSyncExtCookies"),
@@ -774,6 +775,7 @@ async function triggerGeneration() {
       watermark_text: (els.watermarkText?.value || "").trim(),
       whisper_model: els.whisperModel.value,
       style_preset: els.stylePreset.value,
+      render_engine: els.renderEngine?.value || "ffmpeg",
     },
   };
 

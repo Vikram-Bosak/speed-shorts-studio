@@ -48,6 +48,11 @@ on:
         required: false
         default: "speed_hype"
         type: string
+      render_engine:
+        description: "Render engine (ffmpeg or hyperframes)"
+        required: false
+        default: "ffmpeg"
+        type: string
 
 permissions:
   contents: write
@@ -58,7 +63,7 @@ permissions:
 jobs:
   build-shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
 
     steps:
       - name: Checkout repository
@@ -88,6 +93,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install --upgrade "yt-dlp[default,curl-cffi]" bgutil-ytdlp-pot-provider
+
+      - name: Ensure HyperFrames headless Chromium (only when render_engine == hyperframes)
+        if: inputs.render_engine == 'hyperframes'
+        env:
+          HYPERFRAMES_NO_TELEMETRY: "1"
+        run: |
+          npx --yes hyperframes browser ensure
 
       - name: Download pre-fetched source from Local Bridge release (0 cookies)
         if: inputs.source_release_tag != ''
@@ -137,6 +149,7 @@ jobs:
           INPUT_PAYOFF: ${{ inputs.payoff_text }}
           INPUT_WATERMARK: ${{ inputs.watermark_text }}
           INPUT_STYLE: ${{ inputs.style_preset }}
+          INPUT_ENGINE: ${{ inputs.render_engine }}
         run: |
           ARGS=(
             --out-dir output
@@ -148,6 +161,7 @@ jobs:
             --payoff-text "$INPUT_PAYOFF"
             --watermark "$INPUT_WATERMARK"
             --style "$INPUT_STYLE"
+            --engine "${INPUT_ENGINE:-ffmpeg}"
           )
           if [ -n "$SOURCE_RELEASE_TAG" ]; then
             SRC_FILE=$(find bridge_src -maxdepth 1 -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" -o -name "*.mov" \) | head -n 1)

@@ -179,10 +179,20 @@
             </label>
           </div>
 
-          <label class="field" style="max-width:340px;">
-            <span>Watermark Handle (Optional — नीचे हल्का दिखेगा)</span>
-            <input id="watermarkText" type="text" placeholder="e.g. @YOURCHANNEL (खाली छोड़ें तो कोई watermark नहीं)" />
-          </label>
+          <div class="grid-2">
+            <label class="field">
+              <span>Watermark Handle (Optional — नीचे हल्का दिखेगा)</span>
+              <input id="watermarkText" type="text" placeholder="e.g. @YOURCHANNEL (खाली छोड़ें तो कोई watermark नहीं)" />
+            </label>
+            <label class="field">
+              <span>Render Engine (रेंडर इंजन चुनें)</span>
+              <select id="renderEngine">
+                <option value="ffmpeg" selected>FFmpeg Pro (Fast · Best for 5 Clips)</option>
+                <option value="hyperframes">HyperFrames (HTML+GSAP · Ultra CSS Glow)</option>
+              </select>
+              <small class="field-hint">HyperFrames में सबसे स्मूथ CSS नियॉन ग्लो मिलता है (1–2 क्लिप के लिए बेस्ट)</small>
+            </label>
+          </div>
 
           <div class="feature-pills">
             <span class="feature-pill">📐 3:4 Wider Format (1080×1440 @ 60fps)</span>
@@ -267,6 +277,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261223e"></script>
+  <script src="app.js?v=20261223f"></script>
 </body>
 </html>

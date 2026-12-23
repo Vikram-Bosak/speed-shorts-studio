@@ -21,6 +21,7 @@ from .highlight_finder import HighlightClip, extract_audio_rms, find_viral_clips
 from .live_logger import LiveActivityLogger
 from .presets import STYLE_PRESETS, get_style_preset
 from .renderer_ffmpeg import render_short_ffmpeg
+from .renderer_hyperframes import render_short_hyperframes
 from .tracker import track_subject_crop
 
 
@@ -38,6 +39,7 @@ def run_pipeline(
     flat_output: bool = False,
     info_json: Path | None = None,
     watermark: str = "",
+    render_engine: str = "ffmpeg",
 ) -> dict:
     """Process a YouTube URL or local video path into edited 3:4 (or 9:16) 60fps Shorts."""
     logger = LiveActivityLogger()
@@ -196,20 +198,35 @@ def run_pipeline(
             style=style,
         )
 
-        logger.log(f"Clip {idx_num}/{len(clips)}: FFmpeg rendering {style.width}x{style.height} @ {style.fps}fps...", force_flush=True)
+        engine_label = "HyperFrames (HTML+GSAP)" if render_engine == "hyperframes" else "FFmpeg Pro"
+        logger.log(f"Clip {idx_num}/{len(clips)}: {engine_label} rendering {style.width}x{style.height} @ {style.fps}fps...", force_flush=True)
         out_name = f"{project_id}_short_{idx_num:02d}.mp4" if flat_output else f"short_{idx_num:02d}.mp4"
         out_mp4 = target_out / out_name
-        meta = render_short_ffmpeg(
-            video_path=clip_video_path,
-            clip=local_clip,
-            crop_plan=crop_plan,
-            captions=captions,
-            work_dir=work_dir,
-            out_mp4=out_mp4,
-            style=style,
-            bgm_path=bgm,
-            payoff_text=payoff_text,
-        )
+        if render_engine == "hyperframes":
+            meta = render_short_hyperframes(
+                video_path=clip_video_path,
+                clip=local_clip,
+                crop_plan=crop_plan,
+                captions=captions,
+                work_dir=work_dir,
+                out_mp4=out_mp4,
+                style=style,
+                bgm_path=bgm,
+                payoff_text=payoff_text,
+                quality="draft",
+            )
+        else:
+            meta = render_short_ffmpeg(
+                video_path=clip_video_path,
+                clip=local_clip,
+                crop_plan=crop_plan,
+                captions=captions,
+                work_dir=work_dir,
+                out_mp4=out_mp4,
+                style=style,
+                bgm_path=bgm,
+                payoff_text=payoff_text,
+            )
         meta["filename"] = out_mp4.name
         meta["start_sec"] = orig_start
         meta["end_sec"] = orig_end
@@ -278,6 +295,12 @@ def main() -> None:
         help="Editing style preset",
     )
     parser.add_argument(
+        "--engine",
+        default="ffmpeg",
+        choices=("ffmpeg", "hyperframes"),
+        help="Render engine: ffmpeg (fast) or hyperframes (HTML+GSAP ultra glow)",
+    )
+    parser.add_argument(
         "--flat-output",
         action="store_true",
         help="Write MP4s and result.json directly into --out-dir (for GitHub Actions)",
@@ -304,6 +327,7 @@ def main() -> None:
         flat_output=args.flat_output,
         info_json=args.info_json,
         watermark=args.watermark,
+        render_engine=args.engine,
     )
 
 

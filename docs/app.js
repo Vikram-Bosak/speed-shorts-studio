@@ -102,7 +102,7 @@ window.addEventListener("message", (event) => {
   }
 });
 
-function syncCookiesViaExtension({ repo, token, openTab = false, focusTab = false }) {
+function syncCookiesViaExtension({ repo, token, openTab = false, focusTab = false, autoCloseTab = false }) {
   return new Promise((resolve) => {
     if (!extConnected) {
       resolve({ ok: false, error: "Chrome Extension इंस्टॉल/कनेक्ट नहीं है — ऊपर '🧩 Extension' से डाउनलोड करके लोड करें।" });
@@ -128,6 +128,7 @@ function syncCookiesViaExtension({ repo, token, openTab = false, focusTab = fals
         token,
         openTab,
         focusTab,
+        autoCloseTab,
       },
       "*"
     );
@@ -755,8 +756,8 @@ async function triggerGeneration() {
   if (vid && extConnected && els.autoSyncExtCookies?.checked) {
     els.btnGenerate.disabled = true;
     els.activeRunBox.className = "run-box";
-    els.activeRunBox.innerHTML = "🍪 Extension से ताज़ा YouTube Cookies ऑटो-सिंक हो रही हैं...";
-    const syncRes = await syncCookiesViaExtension({ repo, token, openTab: false });
+    els.activeRunBox.innerHTML = "🍪 YouTube से बिल्कुल ताज़ा Cookies रीफ्रेश व ऑटो-सिंक हो रही हैं...";
+    const syncRes = await syncCookiesViaExtension({ repo, token, openTab: true, focusTab: false, autoCloseTab: true });
     if (!syncRes?.ok) {
       els.activeRunBox.innerHTML = `⚠️ Cookie auto-sync skipped (${syncRes?.error || "error"}) — पिछली cookies से जारी रख रहे हैं...`;
     } else {

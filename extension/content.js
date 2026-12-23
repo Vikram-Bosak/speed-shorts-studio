@@ -33,6 +33,7 @@
           token: data.token || "",
           openTab: Boolean(data.openTab),
           focusTab: Boolean(data.focusTab),
+          autoCloseTab: Boolean(data.autoCloseTab),
         },
         (resp) => {
           const err = chrome.runtime.lastError;

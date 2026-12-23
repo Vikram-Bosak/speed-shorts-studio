@@ -133,9 +133,11 @@ async function handleSyncCookies(msg) {
   }
 
   let openedTabId = null;
+  let shouldCloseTab = false;
   if (msg.openTab) {
     const tab = await chrome.tabs.create({ url: "https://www.youtube.com/", active: Boolean(msg.focusTab) });
     openedTabId = tab.id;
+    shouldCloseTab = Boolean(msg.autoCloseTab);
     await waitForTabComplete(tab.id, 15000);
   }
 
@@ -149,6 +151,10 @@ async function handleSyncCookies(msg) {
         cookieInfo = candidate;
       }
     }
+  }
+
+  if (shouldCloseTab && openedTabId !== null) {
+    chrome.tabs.remove(openedTabId).catch(() => {});
   }
 
   if (cookieInfo.count < 3) {

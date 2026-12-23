@@ -83,12 +83,17 @@ def _run_ytdlp_with_fallbacks(
             strategies.append(("with cookies", url, True, None))
         strategies.extend(
             [
-                ("cookie-less + PO-Token", url, False, None),
+                (
+                    "cookie-less + PO-Token",
+                    url,
+                    False,
+                    ["--extractor-args", "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"],
+                ),
                 (
                     "tv + web_safari + mweb clients",
                     url,
                     False,
-                    ["--extractor-args", "youtube:player_client=tv,web_safari,mweb"],
+                    ["--extractor-args", "youtube:player_client=tv,web_safari,mweb;youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"],
                 ),
                 (
                     "android_vr + ios clients",

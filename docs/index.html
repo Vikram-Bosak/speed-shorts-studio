@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223" />
+  <link rel="stylesheet" href="styles.css?v=20261223c" />
 </head>
 <body>
   <div class="app-shell">
@@ -24,11 +24,35 @@
         <a class="nav-pill" href="tracker.html">📡 Speed Tracker</a>
       </nav>
       <div class="topbar-actions">
+        <button id="btnOpenExtSetup" class="btn btn-secondary" type="button">🧩 Extension</button>
         <button id="btnOpenCookiesSetup" class="btn btn-secondary" type="button">🍪 YT Cookies</button>
         <button id="btnToggleSetup" class="btn btn-secondary" type="button">⚙️ GitHub Connect</button>
         <span id="connBadge" class="pill-status offline">Not Connected</span>
       </div>
     </header>
+
+    <!-- 0-Cookie Chrome Extension & Local Bridge Download Panel -->
+    <section id="extDownloadPanel" class="card ext-panel hidden">
+      <div class="card-header">
+        <div>
+          <h2>🧩 0-Cookie Chrome Extension &amp; Local Bridge (1-Time Setup)</h2>
+          <span class="hint">एक बार डाउनलोड करके सेटअप करें — फिर कभी YouTube Cookies कॉपी नहीं करनी पड़ेंगी!</span>
+        </div>
+        <button id="btnCloseExtPanel" class="btn btn-secondary btn-sm" type="button">✕ Close</button>
+      </div>
+      <div class="grid-2">
+        <div class="dl-box">
+          <strong>1️⃣ Chrome Extension (Speed Shorts Sender)</strong>
+          <p class="hint">ZIP को extract करें → Chrome में <code>chrome://extensions/</code> खोलें → <strong>Developer mode</strong> ON करें → <strong>Load unpacked</strong> से फोल्डर चुनें।</p>
+          <a class="btn btn-accent" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Download Extension (.zip)</a>
+        </div>
+        <div class="dl-box">
+          <strong>2️⃣ Home PC Local Bridge (0 Cookies)</strong>
+          <p class="hint">ZIP को extract करें → Windows पर <code>start_bridge.bat</code> (Mac/Linux पर <code>start_bridge.sh</code>) डबल-क्लिक करें। Startup में शॉर्टकट डाल देने पर PC के साथ ऑटो-स्टार्ट होगा।</p>
+          <a class="btn btn-primary" href="downloads/speed-shorts-local-bridge.zip" download="speed-shorts-local-bridge.zip">⬇️ Download Local Bridge (.zip)</a>
+        </div>
+      </div>
+    </section>
 
     <!-- GitHub Connection Settings Panel -->
     <section id="setupPanel" class="card setup-card">
@@ -171,6 +195,8 @@
                 <option value="720" selected>720p</option>
                 <option value="1080">1080p</option>
               </select>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Extension</a>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="downloads/speed-shorts-local-bridge.zip" download="speed-shorts-local-bridge.zip">⬇️ Bridge</a>
             </div>
             <button id="btnGenerate" class="btn btn-accent btn-lg" type="button">
               🚀 Start Cloud Machine &amp; Edit Viral Shorts
@@ -234,6 +260,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261223b"></script>
+  <script src="app.js?v=20261223c"></script>
 </body>
 </html>

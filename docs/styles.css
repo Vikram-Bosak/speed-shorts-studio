@@ -203,6 +203,21 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; }
 .row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .status-msg { font-size: 12.5px; color: var(--muted); }
 .submit-bar { margin-top: 16px; }
+.ext-panel {
+  border-color: rgba(255, 159, 10, 0.45);
+  background: linear-gradient(155deg, rgba(255, 159, 10, 0.08), var(--card));
+}
+.dl-box {
+  background: #0d1119;
+  border: 1px solid #263147;
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dl-box p { margin: 0; line-height: 1.5; }
+.dl-box a.btn { align-self: flex-start; text-decoration: none; margin-top: 2px; }
 .bridge-row {
   display: flex;
   align-items: center;

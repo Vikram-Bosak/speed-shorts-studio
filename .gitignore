@@ -3,7 +3,7 @@ node_modules/
 __pycache__/
 *.pyc
 cookies.txt
-downloads/
+/downloads/
 output/
 analysis_output/
 ref_video.*

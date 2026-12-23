@@ -3,6 +3,9 @@ const LOCAL_BRIDGE_URL = "http://127.0.0.1:8787";
 
 const els = {
   setupPanel: document.getElementById("setupPanel"),
+  extDownloadPanel: document.getElementById("extDownloadPanel"),
+  btnOpenExtSetup: document.getElementById("btnOpenExtSetup"),
+  btnCloseExtPanel: document.getElementById("btnCloseExtPanel"),
   btnToggleSetup: document.getElementById("btnToggleSetup"),
   connBadge: document.getElementById("connBadge"),
   ghRepo: document.getElementById("ghRepo"),
@@ -770,6 +773,13 @@ async function triggerGeneration() {
 
 // Event Listeners
 els.btnToggleSetup.addEventListener("click", () => els.setupPanel.classList.toggle("hidden"));
+els.btnOpenExtSetup?.addEventListener("click", () => {
+  els.extDownloadPanel?.classList.toggle("hidden");
+  if (!els.extDownloadPanel?.classList.contains("hidden")) {
+    els.extDownloadPanel?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+els.btnCloseExtPanel?.addEventListener("click", () => els.extDownloadPanel?.classList.add("hidden"));
 els.btnOpenCookiesSetup?.addEventListener("click", openCookiesEditor);
 els.btnVerifyGh.addEventListener("click", () => verifyGithubConnection(false));
 els.btnSaveYtCookies?.addEventListener("click", saveYoutubeCookiesSecret);

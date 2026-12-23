@@ -7,16 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223c" />
+  <link rel="stylesheet" href="styles.css?v=20261223e" />
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">9:16</span>
+        <span class="brand-badge">3:4</span>
         <div>
           <h1>Speed Shorts Studio</h1>
-          <p class="subtitle">YouTube Long Video → GitHub Actions (Viral Peaks + Tracking + Glow Captions + 0.2x Payoff) → Player &amp; Download</p>
+          <p class="subtitle">deagzzzshorts 3:4 Style (1080×1440 @ 60fps) · Top 5 Viral Clips · Pink/Red/Green/B&amp;W Flashes · Mixed Glow Captions</p>
         </div>
       </div>
       <nav class="nav-switch" aria-label="App Navigation">
@@ -141,15 +141,17 @@
 
           <div class="grid-3">
             <label class="field">
-              <span>Number of Shorts: <strong id="topNVal">2</strong></span>
-              <input id="topN" type="range" min="1" max="5" step="1" value="2" />
-              <small class="field-hint">वीडियो से कितने बेस्ट वायरल Shorts निकाले जाएँ</small>
+              <span>Number of Shorts: <strong id="topNVal">5</strong></span>
+              <input id="topN" type="range" min="1" max="8" step="1" value="5" />
+              <small class="field-hint">हर वीडियो से 5 बेस्ट वायरल Shorts (default)</small>
             </label>
             <label class="field">
               <span>Editing Style Preset</span>
               <select id="stylePreset">
-                <option value="speed_hype" selected>speed_hype (IShowSpeed Viral · 0.2x Payoff)</option>
-                <option value="clean_viral">clean_viral (Fast Reaction · Punch Zooms)</option>
+                <option value="speed_hype" selected>speed_hype (3:4 1080×1440 · Hype + 0.25x Skull)</option>
+                <option value="deagzzz_wholesome">deagzzz_wholesome (3:4 · Green *W SPEED* Ending)</option>
+                <option value="clean_viral">clean_viral (3:4 · Fast Reaction + Punch Zooms)</option>
+                <option value="vertical_9_16">vertical_9_16 (Classic Tall 1080×1920)</option>
               </select>
             </label>
             <label class="field">
@@ -165,11 +167,11 @@
           <div class="grid-3">
             <label class="field">
               <span>Min Clip Length (sec)</span>
-              <input id="minSec" type="number" min="8" max="45" value="14" />
+              <input id="minSec" type="number" min="10" max="50" value="24" />
             </label>
             <label class="field">
               <span>Max Clip Length (sec)</span>
-              <input id="maxSec" type="number" min="12" max="58" value="30" />
+              <input id="maxSec" type="number" min="18" max="59" value="55" />
             </label>
             <label class="field">
               <span>Payoff Climax Caption</span>
@@ -177,12 +179,18 @@
             </label>
           </div>
 
+          <label class="field" style="max-width:340px;">
+            <span>Watermark Handle (Optional — नीचे हल्का दिखेगा)</span>
+            <input id="watermarkText" type="text" placeholder="e.g. @YOURCHANNEL (खाली छोड़ें तो कोई watermark नहीं)" />
+          </label>
+
           <div class="feature-pills">
-            <span class="feature-pill">🎯 OpenCV Face &amp; Motion 9:16 Tracking</span>
-            <span class="feature-pill">💬 Emotion Colorized Glow Captions</span>
-            <span class="feature-pill">⚡ Beat-Synced Yellow/Red/Green Flashes</span>
-            <span class="feature-pill">🎬 0.2x Slow-Mo + Berlin + Shake + 💀</span>
-            <span class="feature-pill">🔊 Boom / Ding / Whoosh SFX</span>
+            <span class="feature-pill">📐 3:4 Wider Format (1080×1440 @ 60fps)</span>
+            <span class="feature-pill">🎯 2-Face OpenCV Subject Tracking</span>
+            <span class="feature-pill">💬 Mixed White/Green/Red/Yellow Glow Captions</span>
+            <span class="feature-pill">⚡ Pink / Yellow / Red / Green + B&amp;W Flashes</span>
+            <span class="feature-pill">🎬 Slow-Mo Payoff + Berlin + Fade-Out</span>
+            <span class="feature-pill">🔊 -13.5 LUFS Punchy Audio + SFX</span>
           </div>
 
           <div class="submit-bar">
@@ -232,14 +240,15 @@
           </div>
 
           <div id="templateView">
-            <div class="phone-frame">
+            <div id="phoneFrame" class="phone-frame ratio-3-4">
               <div id="phoneScreen" class="phone-screen">
-                <div id="pvStageTag" class="pv-stage-tag">9:16 Face-Tracked Crop</div>
+                <div id="pvStageTag" class="pv-stage-tag">3:4 · 1080×1440 Face Track</div>
                 <div class="pv-center-box">
                   <div id="pvSkull" class="pv-skull hidden">💀</div>
-                  <div id="pvCaption" class="pv-caption" style="color:#00d4ff;">*KID DOES BACKFLIP*</div>
+                  <div id="pvCaption" class="pv-caption"><span style="color:#fff;">THAT'S A</span> <span style="color:#39ff14;">*GOOD*</span></div>
                 </div>
-                <div id="pvSubhint" class="pv-subhint">60fps · Glow Captions · Eased Tracking</div>
+                <div id="pvWatermark" class="pv-watermark hidden">@YOURCHANNEL</div>
+                <div id="pvSubhint" class="pv-subhint">60fps · Mixed Glow Captions · 3:4 Format</div>
               </div>
             </div>
             <p class="preview-caption">
@@ -258,6 +267,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261223d"></script>
+  <script src="app.js?v=20261223e"></script>
 </body>
 </html>

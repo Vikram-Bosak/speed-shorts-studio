@@ -109,9 +109,9 @@ def _find_pause_start(
     if e_idx <= s_idx:
         return round(earliest_t, 2)
 
-    # Prefer a quiet dip near ~16-22s before the payoff so setup + hook feel complete
+    # Prefer a quiet dip near ~30-36s before the payoff so setup + buildup + payoff form a complete story arc
     window = rms[s_idx : e_idx + 1]
-    sweet_t = max(earliest_t, peak_t - 20.0)
+    sweet_t = max(earliest_t, peak_t - 34.0)
     dist_penalty = np.abs((np.arange(s_idx, e_idx + 1) * bin_sec) - sweet_t) * 0.004
     best_local = int(np.argmin(_normalize(window) + dist_penalty))
     return round((s_idx + best_local) * bin_sec, 2)
@@ -120,9 +120,9 @@ def _find_pause_start(
 def find_viral_clips(
     media_path: Path,
     info: dict | None = None,
-    top_n: int = 2,
-    min_clip_sec: float = 12.0,
-    max_clip_sec: float = 34.0,
+    top_n: int = 5,
+    min_clip_sec: float = 24.0,
+    max_clip_sec: float = 55.0,
     bin_sec: float = 0.25,
 ) -> list[HighlightClip]:
     """Select top-N non-overlapping high-engagement clips with natural pause start/end."""
@@ -209,21 +209,22 @@ def _detect_beat_cues(
     payoff_sec: float,
     bin_sec: float,
 ) -> list[dict]:
-    """Pick up to 3 buildup beats before payoff for color-flash + SFX sync."""
+    """Pick up to 4 buildup beats before payoff for color-flash (pink/yellow/red/green) + SFX sync."""
     s_idx = int(start_sec / bin_sec)
     p_idx = max(s_idx + 1, int((payoff_sec - 1.0) / bin_sec))
     seg = rms[s_idx:p_idx]
-    if len(seg) < 6:
+    if len(seg) < 8:
         return []
 
-    thirds = np.array_split(np.arange(len(seg)), 3)
+    quarters = np.array_split(np.arange(len(seg)), 4)
     styles = [
-        ("yellow", "whoosh", "#FFE600"),
-        ("red", "boom", "#D02B2B"),
+        ("pink", "whoosh", "#FF3BD4"),
+        ("yellow", "ding", "#FFE600"),
+        ("red", "boom", "#FF2B2B"),
         ("green", "ding", "#39FF14"),
     ]
     cues: list[dict] = []
-    for zone, (label, sfx, color_hex) in zip(thirds, styles):
+    for zone, (label, sfx, color_hex) in zip(quarters, styles):
         if len(zone) == 0:
             continue
         local_idx = int(zone[int(np.argmax(seg[zone]))])
@@ -245,17 +246,17 @@ def _detect_zoom_cues(
     payoff_sec: float,
     bin_sec: float,
 ) -> list[float]:
-    """Pick up to 2 punch-in zoom moments during the buildup before payoff."""
+    """Pick up to 4 punch-in zoom moments during the buildup before payoff for brisk deagzzzshorts pacing."""
     s_idx = int((start_sec + 1.2) / bin_sec)
     p_idx = int((payoff_sec - 1.2) / bin_sec)
-    if p_idx - s_idx < 8:
+    if p_idx - s_idx < 12:
         return []
     seg = excitement[s_idx:p_idx]
-    halves = np.array_split(np.arange(len(seg)), 2)
+    quarters = np.array_split(np.arange(len(seg)), 4)
     out: list[float] = []
-    for half in halves:
-        if len(half) == 0:
+    for q in quarters:
+        if len(q) == 0:
             continue
-        best = int(half[int(np.argmax(seg[half]))])
+        best = int(q[int(np.argmax(seg[q]))])
         out.append(round((s_idx + best) * bin_sec - start_sec, 2))
     return out

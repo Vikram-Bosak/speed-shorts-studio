@@ -32,7 +32,7 @@ def track_subject_crop(
     video_path: Path,
     start_sec: float,
     end_sec: float,
-    target_aspect: float = 9.0 / 16.0,
+    target_aspect: float = 3.0 / 4.0,
     sample_fps: float = 5.0,
     ema_alpha: float = 0.16,
     zoom_bias: float = 1.05,

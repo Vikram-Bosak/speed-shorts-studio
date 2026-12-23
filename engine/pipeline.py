@@ -29,16 +29,17 @@ def run_pipeline(
     out_dir: Path | None = None,
     cookies: Path | None = None,
     bgm: Path | None = None,
-    top_n: int = 2,
-    min_sec: float = 12.0,
-    max_sec: float = 34.0,
+    top_n: int = 5,
+    min_sec: float = 24.0,
+    max_sec: float = 55.0,
     whisper_model: str = "base.en",
     payoff_text: str = "*BRO GOT HUMBLED*",
     style_name: str = "speed_hype",
     flat_output: bool = False,
     info_json: Path | None = None,
+    watermark: str = "",
 ) -> dict:
-    """Process a YouTube URL or local video path into edited 9:16 60fps Shorts."""
+    """Process a YouTube URL or local video path into edited 3:4 (or 9:16) 60fps Shorts."""
     logger = LiveActivityLogger()
     style = get_style_preset(
         style_name,
@@ -46,6 +47,7 @@ def run_pipeline(
         min_clip_sec=min_sec,
         max_clip_sec=max_sec,
         whisper_model=whisper_model,
+        watermark_text=watermark,
     )
 
     is_url = source.startswith(("http://", "https://"))
@@ -178,6 +180,7 @@ def run_pipeline(
             clip_video_path,
             local_clip.start_sec,
             local_clip.end_sec,
+            target_aspect=style.width / style.height,
             sample_fps=style.tracking_sample_fps,
             ema_alpha=style.tracking_ema_alpha,
             zoom_bias=style.crop_zoom_bias,
@@ -193,7 +196,7 @@ def run_pipeline(
             style=style,
         )
 
-        logger.log(f"Clip {idx_num}/{len(clips)}: FFmpeg rendering 1080x1920 @ 60fps...", force_flush=True)
+        logger.log(f"Clip {idx_num}/{len(clips)}: FFmpeg rendering {style.width}x{style.height} @ {style.fps}fps...", force_flush=True)
         out_name = f"{project_id}_short_{idx_num:02d}.mp4" if flat_output else f"short_{idx_num:02d}.mp4"
         out_mp4 = target_out / out_name
         meta = render_short_ffmpeg(
@@ -262,11 +265,12 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=None, help="Output directory")
     parser.add_argument("--cookies", type=Path, default=None, help="Path to YouTube cookies.txt")
     parser.add_argument("--bgm", type=Path, default=None, help="Optional phonk/BGM mp3/wav path")
-    parser.add_argument("--top-n", type=int, default=2, help="Number of Shorts to generate")
-    parser.add_argument("--min-sec", type=float, default=12.0, help="Minimum source clip length")
-    parser.add_argument("--max-sec", type=float, default=34.0, help="Maximum source clip length")
+    parser.add_argument("--top-n", type=int, default=5, help="Number of Shorts to generate (default 5)")
+    parser.add_argument("--min-sec", type=float, default=24.0, help="Minimum source clip length")
+    parser.add_argument("--max-sec", type=float, default=55.0, help="Maximum source clip length")
     parser.add_argument("--whisper-model", default="base.en", help="faster-whisper model name")
     parser.add_argument("--payoff-text", default="*BRO GOT HUMBLED*", help="Climax caption text")
+    parser.add_argument("--watermark", default="", help="Optional subtle bottom watermark @handle")
     parser.add_argument(
         "--style",
         default="speed_hype",
@@ -299,6 +303,7 @@ def main() -> None:
         style_name=args.style,
         flat_output=args.flat_output,
         info_json=args.info_json,
+        watermark=args.watermark,
     )
 
 

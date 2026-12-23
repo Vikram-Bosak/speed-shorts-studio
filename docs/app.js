@@ -34,6 +34,7 @@ const els = {
   minSec: document.getElementById("minSec"),
   maxSec: document.getElementById("maxSec"),
   payoffText: document.getElementById("payoffText"),
+  watermarkText: document.getElementById("watermarkText"),
 
   btnGenerate: document.getElementById("btnGenerate"),
   autoSyncExtCookies: document.getElementById("autoSyncExtCookies"),
@@ -52,10 +53,12 @@ const els = {
   playerMeta: document.getElementById("playerMeta"),
   playerActions: document.getElementById("playerActions"),
 
+  phoneFrame: document.getElementById("phoneFrame"),
   phoneScreen: document.getElementById("phoneScreen"),
   pvStageTag: document.getElementById("pvStageTag"),
   pvSkull: document.getElementById("pvSkull"),
   pvCaption: document.getElementById("pvCaption"),
+  pvWatermark: document.getElementById("pvWatermark"),
   pvSubhint: document.getElementById("pvSubhint"),
 };
 
@@ -229,27 +232,41 @@ function getGhHeaders() {
 }
 
 function updatePreview() {
+  const preset = els.stylePreset?.value || "speed_hype";
+  const isTall = preset === "vertical_9_16";
+  const isWholesome = preset === "deagzzz_wholesome" || preset === "clean_viral";
+  if (els.phoneFrame) {
+    els.phoneFrame.classList.toggle("ratio-9-16", isTall);
+  }
+  const wm = (els.watermarkText?.value || "").trim().toUpperCase();
+  if (els.pvWatermark) {
+    els.pvWatermark.textContent = wm || "@YOURCHANNEL";
+    els.pvWatermark.classList.toggle("hidden", !wm);
+  }
+
   els.phoneScreen.classList.remove("phase-flash", "phase-payoff");
   els.pvSkull.classList.add("hidden");
+  const ratioLabel = isTall ? "9:16 · 1080×1920" : "3:4 · 1080×1440";
 
   if (activePhase === "setup") {
-    els.pvStageTag.textContent = "9:16 Face-Tracked Crop";
-    els.pvCaption.textContent = "*KID DOES BACKFLIP*";
-    els.pvCaption.style.color = "#00d4ff";
-    els.pvSubhint.textContent = "60fps · Glow Captions · Eased Tracking";
+    els.pvStageTag.textContent = `${ratioLabel} Face Track`;
+    els.pvCaption.innerHTML = `<span style="color:#fff;">THAT'S A</span> <span style="color:#39ff14;">*GOOD*</span>`;
+    els.pvCaption.style.color = "#fff";
+    els.pvSubhint.textContent = "60fps · Mixed Glow Captions · 2-Face Framing";
   } else if (activePhase === "flash") {
     els.phoneScreen.classList.add("phase-flash");
-    els.pvStageTag.textContent = "Color Wash + Vine Boom";
-    els.pvCaption.textContent = "*ARE YOU SERIOUS RN?*";
-    els.pvCaption.style.color = "#ff2e2e";
-    els.pvSubhint.textContent = "Beat-Synced Red/Yellow/Green Opacity Pulse";
+    els.pvStageTag.textContent = "Pink / Red / B&W Flash";
+    els.pvCaption.innerHTML = `<span style="color:#ffe600;">WAIT</span> <span style="color:#ff2b2b;">*NO WAY!*</span>`;
+    els.pvCaption.style.color = "#ff2b2b";
+    els.pvSubhint.textContent = "Beat-Synced Color Wash + Punch Zooms";
   } else {
     els.phoneScreen.classList.add("phase-payoff");
-    els.pvSkull.classList.remove("hidden");
-    els.pvStageTag.textContent = "0.2x Slow-Mo + Berlin + Shake";
-    els.pvCaption.textContent = (els.payoffText.value || "*BRO GOT HUMBLED*").toUpperCase();
-    els.pvCaption.style.color = "#ff2e2e";
-    els.pvSubhint.textContent = "Oblique Blur + 3x Camera Shake + Boom Drop";
+    if (!isWholesome) els.pvSkull.classList.remove("hidden");
+    els.pvStageTag.textContent = isWholesome ? "0.4x Wholesome Payoff" : "0.25x Slow-Mo + Berlin + Fade";
+    const defaultTxt = isWholesome ? "*W SPEED*" : "*BRO GOT HUMBLED*";
+    els.pvCaption.textContent = (els.payoffText.value || defaultTxt).toUpperCase();
+    els.pvCaption.style.color = isWholesome ? "#39ff14" : "#ff2b2b";
+    els.pvSubhint.textContent = isWholesome ? "Green Glow + Soft Slow-Mo + Fade Out" : "Skull + Shake + Boom Drop + Fade Out";
   }
 }
 
@@ -750,10 +767,11 @@ async function triggerGeneration() {
     ref: branch,
     inputs: {
       youtube_url: ytUrl,
-      top_n: String(els.topN.value),
-      min_sec: String(els.minSec.value || "12"),
-      max_sec: String(els.maxSec.value || "34"),
+      top_n: String(els.topN.value || "5"),
+      min_sec: String(els.minSec.value || "24"),
+      max_sec: String(els.maxSec.value || "55"),
       payoff_text: els.payoffText.value.trim() || "*BRO GOT HUMBLED*",
+      watermark_text: (els.watermarkText?.value || "").trim(),
       whisper_model: els.whisperModel.value,
       style_preset: els.stylePreset.value,
     },
@@ -832,6 +850,8 @@ els.topN.addEventListener("input", () => {
   els.topNVal.textContent = els.topN.value;
 });
 els.payoffText.addEventListener("input", updatePreview);
+els.stylePreset?.addEventListener("change", updatePreview);
+els.watermarkText?.addEventListener("input", updatePreview);
 
 els.btnModePreview.addEventListener("click", () => setRightPanelMode("preview"));
 els.btnModePlayer.addEventListener("click", () => setRightPanelMode("player"));

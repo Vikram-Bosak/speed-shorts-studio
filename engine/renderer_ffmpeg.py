@@ -133,6 +133,7 @@ def render_short_ffmpeg(
     flash_filters = []
     if style.enable_color_flashes:
         flash_hex = {
+            "pink": "0xFF3BD4",
             "yellow": "0xFFE600",
             "red": "0xFF1E1E",
             "green": "0x2BFF14",
@@ -143,10 +144,17 @@ def render_short_ffmpeg(
                 continue
             col = flash_hex.get(cue["flash_color"], "0xFFFFFF")
             flash_filters.append(
-                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.34:t=fill:enable='between(t,{t0:.2f},{t0 + 0.13:.2f})'"
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.30:t=fill:enable='between(t,{t0:.2f},{t0 + 0.14:.2f})'"
             )
             flash_filters.append(
-                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.16:t=fill:enable='between(t,{t0 + 0.13:.2f},{t0 + 0.30:.2f})'"
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.14:t=fill:enable='between(t,{t0 + 0.14:.2f},{t0 + 0.32:.2f})'"
+            )
+    if style.enable_bw_flash and clip.beat_cues:
+        # Brief high-contrast B&W beat flash (seen in HZSh5WnLx6Y & NYjLwZT-ylM)
+        bw_t = float(clip.beat_cues[len(clip.beat_cues) // 2]["rel_sec"])
+        if 1.0 < bw_t < raw_payoff_rel - 0.8:
+            flash_filters.append(
+                f"eq=saturation=0.0:contrast=1.22:enable='between(t,{bw_t + 0.35:.2f},{bw_t + 0.85:.2f})'"
             )
     flash_chain = ("," + ",".join(flash_filters)) if flash_filters else ""
 
@@ -172,10 +180,24 @@ def render_short_ffmpeg(
     pad_h = style.height + amp * 2
     pts_mult = 1.0 / style.slowmo_factor
 
+    fade_out_dur = max(0.0, float(style.fade_out_sec))
+    fade_start = max(0.0, total_out_dur - fade_out_dur)
+    fade_chain = f",fade=t=out:st={fade_start:.3f}:d={fade_out_dur:.3f}" if fade_out_dur > 0.05 else ""
+    skull_y = int(style.height * 0.44) - 115
+
+    if style.show_skull:
+        overlay_stage = (
+            f"[1:v]scale=220:220[skull];"
+            f"[vbase][skull]overlay=(W-w)/2:{skull_y}:enable='between(t,{raw_payoff_rel:.3f},{total_out_dur:.3f})'[vskull];"
+            f"[vskull]{ass_filter}{fade_chain}[vout]"
+        )
+    else:
+        overlay_stage = f"[1:v]nullsink;[vbase]{ass_filter}{fade_chain}[vout]"
+
     # Video filter graph:
     # - [0:v] split into buildup [vpre] and climax slow-mo [vpost]
-    # - [vpost]: trim slowmo window -> 0.2x slowmo -> Berlin grade -> motion trail/blur -> scale+shake crop
-    # - concat -> beat color flashes -> skull overlay during payoff -> glowing ASS captions
+    # - [vpost]: trim slowmo window -> slowmo -> Berlin grade -> motion trail/blur -> scale+shake crop
+    # - concat -> optional skull overlay during payoff -> mixed-color glowing ASS captions -> fade out
     v_graph = (
         f"[0:v]split=2[vpre_in][vpost_in];"
         f"[vpre_in]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS"
@@ -185,15 +207,13 @@ def render_short_ffmpeg(
         f"fps={style.fps},"
         f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast}:brightness=-0.03,"
         f"tmix=frames=3:weights='1 2 4',"
-        f"gblur=sigma=3.2,"
+        f"gblur=sigma=3.0,"
         f"scale={pad_w}:{pad_h}:flags=bilinear,"
         f"crop={style.width}:{style.height}:"
         f"x='{amp}+{amp}*sin(2*PI*{freq}*t)*cos(2*PI*3.7*t)':"
         f"y='{amp}+{amp}*cos(2*PI*{freq * 0.85}*t)',setsar=1[vpost];"
         f"[vpre][vpost]concat=n=2:v=1:a=0[vbase];"
-        f"[1:v]scale=230:230[skull];"
-        f"[vbase][skull]overlay=(W-w)/2:(H/2)-245:enable='between(t,{raw_payoff_rel:.3f},{total_out_dur:.3f})'[vskull];"
-        f"[vskull]{ass_filter}[vout]"
+        + overlay_stage
     )
 
     # Audio inputs:
@@ -254,7 +274,12 @@ def render_short_ffmpeg(
         )
         mix_labels.append("[abgm]")
 
-    mix_expr = "".join(mix_labels) + f"amix=inputs={len(mix_labels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]"
+    mix_expr = (
+        "".join(mix_labels)
+        + f"amix=inputs={len(mix_labels)}:duration=first:normalize=0,"
+        + f"loudnorm=I={style.target_lufs:.1f}:TP=-0.5:LRA=11,"
+        + "alimiter=limit=0.95[aout]"
+    )
     full_filter = v_graph + ";" + ";".join(a_parts) + ";" + mix_expr
 
     subprocess.run(

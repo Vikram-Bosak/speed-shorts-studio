@@ -14,24 +14,29 @@ on:
         default: ""
         type: string
       top_n:
-        description: "Number of Shorts to generate (1-5)"
+        description: "Number of Shorts to generate (1-8)"
         required: false
-        default: "2"
+        default: "5"
         type: string
       min_sec:
         description: "Minimum source clip length (seconds)"
         required: false
-        default: "14"
+        default: "24"
         type: string
       max_sec:
         description: "Maximum source clip length (seconds)"
         required: false
-        default: "30"
+        default: "55"
         type: string
       payoff_text:
         description: "Climax caption text"
         required: false
         default: "*BRO GOT HUMBLED*"
+        type: string
+      watermark_text:
+        description: "Optional bottom-center watermark @handle"
+        required: false
+        default: ""
         type: string
       whisper_model:
         description: "faster-whisper model (tiny.en, base.en, small.en)"
@@ -39,7 +44,7 @@ on:
         default: "base.en"
         type: string
       style_preset:
-        description: "Editing style preset (speed_hype, clean_viral)"
+        description: "Editing style preset (speed_hype, deagzzz_wholesome, clean_viral, vertical_9_16)"
         required: false
         default: "speed_hype"
         type: string
@@ -53,7 +58,7 @@ permissions:
 jobs:
   build-shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -127,6 +132,7 @@ jobs:
           INPUT_MAX_SEC: ${{ inputs.max_sec }}
           INPUT_WHISPER: ${{ inputs.whisper_model }}
           INPUT_PAYOFF: ${{ inputs.payoff_text }}
+          INPUT_WATERMARK: ${{ inputs.watermark_text }}
           INPUT_STYLE: ${{ inputs.style_preset }}
         run: |
           ARGS=(
@@ -137,6 +143,7 @@ jobs:
             --max-sec "$INPUT_MAX_SEC"
             --whisper-model "$INPUT_WHISPER"
             --payoff-text "$INPUT_PAYOFF"
+            --watermark "$INPUT_WATERMARK"
             --style "$INPUT_STYLE"
           )
           if [ -n "$SOURCE_RELEASE_TAG" ]; then

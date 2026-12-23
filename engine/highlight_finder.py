@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,7 +12,7 @@ import numpy as np
 
 @dataclass
 class HighlightClip:
-    """A candidate Shorts segment with smart cut boundaries, payoff peak, and cues."""
+    """A candidate Shorts segment with smart cut boundaries, payoff peak, and synced cues."""
 
     index: int
     start_sec: float
@@ -20,6 +21,54 @@ class HighlightClip:
     score: float
     beat_cues: list[dict]
     zoom_cues: list[float] = field(default_factory=list)
+    scene_cuts: list[float] = field(default_factory=list)
+
+
+def detect_scene_cuts_ffmpeg(
+    video_path: Path,
+    start_sec: float,
+    end_sec: float,
+    threshold: float = 0.28,
+    min_gap_sec: float = 1.6,
+    max_cuts: int = 8,
+) -> list[float]:
+    """Detect REAL visual scene/camera cuts (relative seconds inside [start_sec, end_sec])."""
+    dur = max(0.5, end_sec - start_sec)
+    try:
+        proc = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "info",
+                "-ss",
+                f"{start_sec:.3f}",
+                "-t",
+                f"{dur:.3f}",
+                "-i",
+                str(video_path),
+                "-vf",
+                f"select='gt(scene,{threshold:.2f})',showinfo",
+                "-f",
+                "null",
+                "-",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=45,
+        )
+    except Exception:
+        return []
+
+    cuts: list[float] = []
+    for m in re.finditer(r"pts_time:([0-9.]+)", proc.stderr or ""):
+        t = round(float(m.group(1)), 3)
+        if t < 0.45 or t > dur - 0.8:
+            continue
+        if not cuts or (t - cuts[-1]) >= min_gap_sec:
+            cuts.append(t)
+        if len(cuts) >= max_cuts:
+            break
+    return cuts
 
 
 def extract_audio_features(
@@ -209,29 +258,39 @@ def _detect_beat_cues(
     payoff_sec: float,
     bin_sec: float,
 ) -> list[dict]:
-    """Pick up to 4 buildup beats before payoff for color-flash (pink/yellow/red/green) + SFX sync."""
-    s_idx = int(start_sec / bin_sec)
-    p_idx = max(s_idx + 1, int((payoff_sec - 1.0) / bin_sec))
+    """Detect up to 4 REAL sharp audio onset spikes (jumps in loudness, not steady talking)."""
+    s_idx = int((start_sec + 0.8) / bin_sec)
+    p_idx = max(s_idx + 1, int((payoff_sec - 1.4) / bin_sec))
     seg = rms[s_idx:p_idx]
     if len(seg) < 8:
         return []
 
-    quarters = np.array_split(np.arange(len(seg)), 4)
+    # Sharp positive onset delta finds screams, laughs, drops, claps & impacts!
+    onset = np.maximum(0.0, np.diff(seg, prepend=seg[0]))
+    score = 0.65 * _normalize(onset) + 0.35 * _normalize(seg)
+    order = np.argsort(score)[::-1]
+
+    picked_t: list[float] = []
+    min_gap = max(2.2, (payoff_sec - start_sec) / 6.5)
+    for idx in order:
+        if len(picked_t) >= 4:
+            break
+        t = round((s_idx + int(idx)) * bin_sec - start_sec, 2)
+        if all(abs(t - prev) >= min_gap for prev in picked_t):
+            picked_t.append(t)
+    picked_t.sort()
+
     styles = [
         ("pink", "whoosh", "#FF3BD4"),
-        ("yellow", "ding", "#FFE600"),
-        ("red", "boom", "#FF2B2B"),
-        ("green", "ding", "#39FF14"),
+        ("yellow", "shutter", "#FFD900"),
+        ("red", "boom", "#FF1E1E"),
+        ("green", "ding", "#2BFF1A"),
     ]
     cues: list[dict] = []
-    for zone, (label, sfx, color_hex) in zip(quarters, styles):
-        if len(zone) == 0:
-            continue
-        local_idx = int(zone[int(np.argmax(seg[zone]))])
-        abs_t = round((s_idx + local_idx) * bin_sec - start_sec, 2)
+    for t, (label, sfx, color_hex) in zip(picked_t, styles):
         cues.append(
             {
-                "rel_sec": max(0.3, abs_t),
+                "rel_sec": max(0.5, t),
                 "flash_color": label,
                 "color_hex": color_hex,
                 "sfx": sfx,
@@ -246,17 +305,22 @@ def _detect_zoom_cues(
     payoff_sec: float,
     bin_sec: float,
 ) -> list[float]:
-    """Pick up to 4 punch-in zoom moments during the buildup before payoff for brisk deagzzzshorts pacing."""
+    """Pick up to 4 sharp vocal-excitement spikes (min 2.4s apart) for synced punch-in zooms."""
     s_idx = int((start_sec + 1.2) / bin_sec)
-    p_idx = int((payoff_sec - 1.2) / bin_sec)
-    if p_idx - s_idx < 12:
+    p_idx = int((payoff_sec - 1.4) / bin_sec)
+    if p_idx - s_idx < 10:
         return []
     seg = excitement[s_idx:p_idx]
-    quarters = np.array_split(np.arange(len(seg)), 4)
+    onset = np.maximum(0.0, np.diff(seg, prepend=seg[0]))
+    score = 0.6 * _normalize(onset) + 0.4 * _normalize(seg)
+    order = np.argsort(score)[::-1]
+
     out: list[float] = []
-    for q in quarters:
-        if len(q) == 0:
-            continue
-        best = int(q[int(np.argmax(seg[q]))])
-        out.append(round((s_idx + best) * bin_sec - start_sec, 2))
+    for idx in order:
+        if len(out) >= 4:
+            break
+        t = round((s_idx + int(idx)) * bin_sec - start_sec, 2)
+        if all(abs(t - prev) >= 2.4 for prev in out):
+            out.append(t)
+    out.sort()
     return out

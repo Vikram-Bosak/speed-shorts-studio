@@ -1,12 +1,8 @@
-"""Punchy viral SFX & BGM resolution with rich synthesized fallback WAVs.
+"""Punchy viral SFX & BGM resolution with 8 synthesized WAVs + exact peak offsets.
 
-Generates 6 studio-grade WAVs if custom files aren't dropped in assets/sfx/:
-- boom.wav   : heavy layered Vine Boom (sub-bass pitch drop + punch saturation)
-- whoosh.wav : swept stereo-feel air swoosh for transitions & flashes
-- ding.wav   : bright metallic bell chime with harmonic shimmer
-- pop.wav    : snappy high-energy micro-click/pop for caption slams
-- hit.wav    : tight punchy thump for punch-in zooms & cuts
-- riser.wav  : 1.2s dramatic tension riser leading into the slow-mo climax
+Every SFX lists its exact peak offset (`SFX_PEAK_OFFSET_SEC`) so sound effects
+start early when needed (e.g. `whoosh` peaks at 0.21s, `riser` peaks at 1.25s)
+and land ON THE EXACT visual cut, flash, zoom, or climax frame!
 """
 
 from __future__ import annotations
@@ -17,6 +13,18 @@ import wave
 from pathlib import Path
 
 SAMPLE_RATE = 44100
+
+# Seconds from start of WAV until the sound's acoustic peak/impact!
+SFX_PEAK_OFFSET_SEC: dict[str, float] = {
+    "boom": 0.006,
+    "whoosh": 0.210,
+    "ding": 0.004,
+    "pop": 0.004,
+    "hit": 0.005,
+    "riser": 1.240,
+    "shutter": 0.012,
+    "subdrop": 0.018,
+}
 
 
 def _write_wav(path: Path, samples: list[float]) -> Path:
@@ -42,14 +50,12 @@ def _synth_boom(duration: float = 1.05) -> list[float]:
     rng = random.Random(7)
     for i in range(n):
         t = i / SAMPLE_RATE
-        # Heavy Vine-Boom style pitch drop 135Hz -> 32Hz
         freq = 103.0 * math.exp(-6.2 * t) + 32.0
         phase += 2.0 * math.pi * freq / SAMPLE_RATE
         sub_phase += 2.0 * math.pi * (freq * 0.52) / SAMPLE_RATE
         attack = min(1.0, t / 0.005)
         env = math.exp(-3.1 * t) * attack
         raw = 0.72 * math.sin(phase) + 0.36 * math.sin(sub_phase)
-        # Initial click transient for phone speaker punch
         if t < 0.035:
             raw += 0.25 * math.exp(-t / 0.008) * (rng.random() * 2.0 - 1.0)
         out.append(0.95 * math.tanh(2.8 * raw * env))
@@ -65,14 +71,12 @@ def _synth_whoosh(duration: float = 0.42) -> list[float]:
     for i in range(n):
         t = i / SAMPLE_RATE
         u = t / duration
-        # Swept bandpass approximation: low -> bright -> low
         cutoff = 0.04 + 0.48 * math.sin(math.pi * u) ** 1.2
         noise = rng.random() * 2.0 - 1.0
         lp += cutoff * (noise - lp)
         lp2 += (cutoff * 0.35) * (lp - lp2)
         band = lp - lp2
         env = math.sin(math.pi * u) ** 1.35
-        # Subtle tonal sweep layer
         sweep_tone = 0.14 * math.sin(2.0 * math.pi * (180.0 + 780.0 * u * u) * t)
         out.append(max(-1.0, min(1.0, (band * 2.4 + sweep_tone) * env)))
     return out
@@ -100,7 +104,6 @@ def _synth_pop(duration: float = 0.14) -> list[float]:
     phase = 0.0
     for i in range(n):
         t = i / SAMPLE_RATE
-        # Upward snappy bubble/caption pop 240Hz -> 690Hz
         freq = 240.0 + 450.0 * min(1.0, t / 0.04)
         phase += 2.0 * math.pi * freq / SAMPLE_RATE
         env = math.exp(-28.0 * t) * min(1.0, t / 0.002)
@@ -115,7 +118,6 @@ def _synth_hit(duration: float = 0.28) -> list[float]:
     out: list[float] = []
     for i in range(n):
         t = i / SAMPLE_RATE
-        # Tight chest-punch impact 190Hz -> 48Hz
         freq = 142.0 * math.exp(-18.0 * t) + 48.0
         phase += 2.0 * math.pi * freq / SAMPLE_RATE
         env = math.exp(-11.5 * t) * min(1.0, t / 0.002)
@@ -133,7 +135,6 @@ def _synth_riser(duration: float = 1.25) -> list[float]:
     for i in range(n):
         t = i / SAMPLE_RATE
         u = t / duration
-        # Smooth upward pitch + filtered noise crescendo into payoff
         freq = 120.0 * (2.0 ** (2.6 * u))
         phase += 2.0 * math.pi * freq / SAMPLE_RATE
         noise = rng.random() * 2.0 - 1.0
@@ -143,8 +144,37 @@ def _synth_riser(duration: float = 1.25) -> list[float]:
     return out
 
 
+def _synth_shutter(duration: float = 0.18) -> list[float]:
+    """Crisp camera flash/shutter click for white/yellow flash accents."""
+    n = int(SAMPLE_RATE * duration)
+    rng = random.Random(105)
+    out: list[float] = []
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        noise = rng.random() * 2.0 - 1.0
+        click1 = math.exp(-t / 0.004) * noise
+        click2 = math.exp(-abs(t - 0.055) / 0.006) * (noise * 0.7) if t >= 0.04 else 0.0
+        zing = 0.25 * math.sin(2.0 * math.pi * 2480.0 * t) * math.exp(-t / 0.045)
+        out.append(max(-1.0, min(1.0, (click1 + click2 + zing) * 0.85)))
+    return out
+
+
+def _synth_subdrop(duration: float = 1.15) -> list[float]:
+    """Deep cinematic 808 sub-drop for slow-mo climax/wholesome reveal."""
+    n = int(SAMPLE_RATE * duration)
+    phase = 0.0
+    out: list[float] = []
+    for i in range(n):
+        t = i / SAMPLE_RATE
+        freq = 92.0 * math.exp(-3.6 * t) + 28.0
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        env = math.exp(-2.3 * t) * min(1.0, t / 0.008)
+        out.append(0.92 * math.tanh(2.2 * math.sin(phase) * env))
+    return out
+
+
 def ensure_default_sfx(force_regen: bool = False) -> dict[str, Path]:
-    """Return paths to all 6 viral SFX WAVs (preferring user files in assets/sfx)."""
+    """Return paths to all 8 viral SFX WAVs (preferring user files in assets/sfx)."""
     from .config import SFX_DIR
 
     SFX_DIR.mkdir(parents=True, exist_ok=True)
@@ -155,6 +185,8 @@ def ensure_default_sfx(force_regen: bool = False) -> dict[str, Path]:
         "pop": (SFX_DIR / "pop.wav", _synth_pop),
         "hit": (SFX_DIR / "hit.wav", _synth_hit),
         "riser": (SFX_DIR / "riser.wav", _synth_riser),
+        "shutter": (SFX_DIR / "shutter.wav", _synth_shutter),
+        "subdrop": (SFX_DIR / "subdrop.wav", _synth_subdrop),
     }
     resolved: dict[str, Path] = {}
     for name, (default_path, synth_fn) in defaults.items():

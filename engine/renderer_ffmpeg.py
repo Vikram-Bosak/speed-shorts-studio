@@ -5,7 +5,7 @@ Includes:
 - Video clarity sharpen + rich color + TRUE soft highlight bloom/glow + subtle vignette
 - Opening white flash + pink/yellow/red/green beat washes + B&W flash + payoff white flash
 - 3-layer neon glow bold italic ASS captions + optional upright @HANDLE watermark
-- Full punchy 6-SFX timeline (whoosh, boom, ding, pop, hit, riser) synced to cuts/flashes/captions/payoff
+- Full punchy 8-SFX timeline (whoosh, boom, ding, pop, hit, riser, shutter, subdrop) peak-aligned to scene cuts/onsets/zooms/captions/payoff
 - Reference loudness normalization (-13.0 LUFS)
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 from .captions import CaptionChunk, write_ass_captions
 from .config import ASSETS_DIR, FONTS_DIR, EditStyleConfig
 from .highlight_finder import HighlightClip
-from .sfx_gen import ensure_default_sfx, find_bgm
+from .sfx_gen import SFX_PEAK_OFFSET_SEC, ensure_default_sfx, find_bgm
 from .tracker import CropPlan, build_ffmpeg_crop_expr
 
 
@@ -55,51 +55,74 @@ def _escape_filter_path(path: Path) -> str:
     return str(path).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
 
+def _aligned_sfx_start(sfx_name: str, target_peak_sec: float) -> float:
+    """Shift SFX start earlier by its acoustic peak offset so impact hits EXACTLY on frame!"""
+    offset = SFX_PEAK_OFFSET_SEC.get(sfx_name, 0.0)
+    return max(0.0, round(target_peak_sec - offset, 3))
+
+
 def _build_sfx_events(
     clip: HighlightClip,
     captions: list[CaptionChunk],
     raw_payoff_rel: float,
     base_db: float,
 ) -> list[tuple[str, float, float]]:
-    """Build dense, musical SFX hits matching the 17-25 hits/min measured across all 5 references."""
+    """Build tight, frame-synced multi-SFX hits locked to REAL cuts, flashes, zooms, captions & payoff."""
     events: list[tuple[str, float, float]] = []
+    used_peaks: list[float] = []
 
-    # 1. Opening hook energy
-    events.append(("whoosh", 0.04, base_db + 0.5))
-    events.append(("hit", 0.14, base_db - 1.5))
+    def can_place(peak_t: float, min_gap: float = 0.45) -> bool:
+        return all(abs(peak_t - p) >= min_gap for p in used_peaks)
 
-    # 2. Color-flash buildup cues
+    def add_sfx(name: str, peak_t: float, gain_db: float, min_gap: float = 0.45) -> None:
+        if peak_t < 0.0 or peak_t > raw_payoff_rel + 0.05:
+            return
+        if not can_place(peak_t, min_gap=min_gap):
+            return
+        used_peaks.append(peak_t)
+        events.append((name, _aligned_sfx_start(name, peak_t), gain_db))
+
+    # 1. Opening hook flash (peaks right at frame 0.08s)
+    add_sfx("shutter", 0.08, base_db - 0.5, min_gap=0.05)
+
+    # 2. REAL visual scene cuts -> whoosh peaks ON the exact cut frame!
+    scene_cuts = list(getattr(clip, "scene_cuts", []) or [])
+    for idx, ct in enumerate(scene_cuts[:6]):
+        if 0.6 <= ct < raw_payoff_rel - 1.3:
+            sfx_name = "whoosh" if idx % 2 == 0 else "hit"
+            add_sfx(sfx_name, float(ct), base_db - (0.5 if sfx_name == "whoosh" else 1.5), min_gap=0.85)
+
+    # 3. Audio-onset flash beats (exact flash frame = exact SFX peak!)
     for cue in clip.beat_cues:
         t0 = float(cue["rel_sec"])
-        if 0.35 <= t0 < raw_payoff_rel - 0.25:
+        if 0.5 <= t0 < raw_payoff_rel - 1.0:
             sfx_name = cue.get("sfx", "boom")
-            gain = base_db + (1.0 if sfx_name == "boom" else 0.0)
-            events.append((sfx_name, t0, gain))
+            gain = base_db + (1.0 if sfx_name == "boom" else -0.5)
+            add_sfx(sfx_name, t0, gain, min_gap=0.4)
 
-    # 3. Punch-in zoom cues -> tight impact hit + subtle swoosh
+    # 4. Punch-in zoom cues -> tight chest-punch hit ON the exact zoom frame
     for z in clip.zoom_cues:
         zt = float(z)
-        if 0.6 <= zt < raw_payoff_rel - 0.6:
-            events.append(("hit", zt, base_db - 0.5))
+        if 0.7 <= zt < raw_payoff_rel - 1.0:
+            add_sfx("hit", zt, base_db - 1.0, min_gap=0.45)
 
-    # 4. Rhythmic caption pop slams on hype/action/warn lines (min 2.6s spacing, max 6 pops)
-    last_pop = -10.0
+    # 5. Subtle caption pop clicks on key hype/action words (kept lighter so speech stays crystal clear)
     pop_count = 0
     for ch in captions:
-        if pop_count >= 6 or ch.start_sec >= raw_payoff_rel - 0.7:
+        if pop_count >= 5 or ch.start_sec >= raw_payoff_rel - 1.3:
             break
-        if ch.role in ("hype", "success", "action") and ch.start_sec - last_pop >= 2.6:
-            events.append(("pop", max(0.3, ch.start_sec), base_db - 2.0))
-            last_pop = ch.start_sec
+        if ch.role in ("hype", "success", "action") and can_place(ch.start_sec, min_gap=2.2):
+            add_sfx("pop", ch.start_sec, base_db - 4.5, min_gap=0.45)
             pop_count += 1
 
-    # 5. Pre-payoff dramatic tension riser (1.25s long, lands right on climax!)
-    riser_start = max(0.4, raw_payoff_rel - 1.25)
-    events.append(("riser", riser_start, base_db - 1.0))
+    # 6. Pre-payoff dramatic tension riser (peaks EXACTLY at raw_payoff_rel!)
+    events.append(("riser", _aligned_sfx_start("riser", raw_payoff_rel), base_db - 1.5))
 
-    # 6. Climax payoff drop (heavy Vine Boom!)
-    events.append(("boom", raw_payoff_rel, base_db + 2.0))
+    # 7. Climax slow-mo payoff impact (heavy Vine Boom + deep 808 subdrop layered!)
+    events.append(("boom", _aligned_sfx_start("boom", raw_payoff_rel), base_db + 1.5))
+    events.append(("subdrop", _aligned_sfx_start("subdrop", raw_payoff_rel + 0.04), base_db - 1.0))
 
+    events.sort(key=lambda e: e[1])
     return events
 
 
@@ -292,7 +315,7 @@ def render_short_ffmpeg(
     )
 
     # Audio inputs:
-    # 0: tracked_base | 1: skull.png | 2: whoosh | 3: boom | 4: ding | 5: pop | 6: hit | 7: riser | 8 (opt): bgm
+    # 0: tracked_base | 1: skull.png | 2: whoosh | 3: boom | 4: ding | 5: pop | 6: hit | 7: riser | 8: shutter | 9: subdrop | 10 (opt): bgm
     inputs = [
         "-i", str(tracked_base),
         "-loop", "1", "-t", f"{total_out_dur:.3f}", "-i", str(skull_path),
@@ -302,6 +325,8 @@ def render_short_ffmpeg(
         "-i", str(sfx_map["pop"]),
         "-i", str(sfx_map["hit"]),
         "-i", str(sfx_map["riser"]),
+        "-i", str(sfx_map["shutter"]),
+        "-i", str(sfx_map["subdrop"]),
     ]
     if resolved_bgm:
         inputs.extend(["-stream_loop", "-1", "-i", str(resolved_bgm)])
@@ -319,6 +344,8 @@ def render_short_ffmpeg(
         "pop": 5,
         "hit": 6,
         "riser": 7,
+        "shutter": 8,
+        "subdrop": 9,
     }
     sfx_events = _build_sfx_events(clip, captions, raw_payoff_rel, style.sfx_volume_db)
     for i, (sfx_name, t0, gain_db) in enumerate(sfx_events):
@@ -334,7 +361,7 @@ def render_short_ffmpeg(
 
     if resolved_bgm:
         a_parts.append(
-            f"[8:a]atrim=start=0:end={total_out_dur:.3f},asetpts=PTS-STARTPTS,"
+            f"[10:a]atrim=start=0:end={total_out_dur:.3f},asetpts=PTS-STARTPTS,"
             f"aformat=channel_layouts=stereo:sample_rates=44100,"
             f"volume='if(lt(t,{raw_payoff_rel:.3f}),pow(10,{style.bgm_volume_db}/20),pow(10,-4.0/20))':eval=frame[abgm]"
         )

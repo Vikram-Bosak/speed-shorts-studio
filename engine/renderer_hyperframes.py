@@ -7,7 +7,7 @@ with:
 - Real multi-pass CSS neon text-shadow glow on bold italic Poppins-BlackItalic.ttf
 - Per-word mixed emotion colors (white / neon green / glowing red / yellow) + *ACTION* pop
 - Smooth GSAP spring pop-in/out caption animations, punch-in zooms, camera shake & flashes
-- All 6 punchy SFX WAVs (whoosh, boom, ding, pop, hit, riser) as native <audio> clips
+- All 8 punchy SFX WAVs (whoosh, boom, ding, pop, hit, riser, shutter, subdrop) peak-aligned as native <audio> clips
 - Optional upright @HANDLE watermark & smooth fade-to-black ending
 
 Renders deterministically via `npx hyperframes render` (Chromium headless + FFmpeg).
@@ -260,7 +260,7 @@ def generate_hyperframes_project(
         else ""
     )
 
-    # Audio tags for all 6 viral SFX hits (exact duration + non-overlapping lanes -> 0 lint warnings)
+    # Audio tags for all 8 peak-aligned viral SFX hits (exact duration + non-overlapping lanes -> 0 lint warnings)
     import wave
 
     def _wav_dur(p: Path) -> float:

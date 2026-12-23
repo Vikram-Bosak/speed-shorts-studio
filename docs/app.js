@@ -233,10 +233,101 @@ function getGhHeaders() {
   return headers;
 }
 
+const STYLE_PREVIEW_META = {
+  auto_mix_5: {
+    label: "Auto Mix 5 (अलग-अलग स्टाइल)",
+    flashTag: "5 Unique Ref Styles + Flashes",
+    flashHtml: `<span style="color:#ff3bd4;">MIXED</span> <span style="color:#2bff1a;">*5 STYLES*</span>`,
+    flashSub: "Each Clip Gets a Distinct Ref Style + Peak SFX",
+    payoffTag: "Per-Clip Slow-Mo + Peak Drop",
+    payoffColor: "#2bff1a",
+    defaultPayoff: "*W SPEED*",
+    payoffSub: "8 Peak-Synced SFX (whoosh · boom · riser · subdrop)",
+    skull: true,
+  },
+  style_skull_aura: {
+    label: "Skull Aura (vZA0_Z4gzWA)",
+    flashTag: "Red Hype + B&W Flash",
+    flashHtml: `<span style="color:#ffe600;">WAIT</span> <span style="color:#ff1e1e;">*NO WAY!*</span>`,
+    flashSub: "Heavy Shake + Red Glow + Peak SFX",
+    payoffTag: "0.20x Slow-Mo + Skull + White Flash",
+    payoffColor: "#ff1e1e",
+    defaultPayoff: "*BRO GOT HUMBLED*",
+    payoffSub: "Skull + Berlin + Heavy Shake + Subdrop",
+    skull: true,
+  },
+  style_pink_neon: {
+    label: "Pink Neon (5coWlxtlWMQ)",
+    flashTag: "Pink / Yellow Neon Pop",
+    flashHtml: `<span style="color:#ff2a85;">BRO</span> <span style="color:#ffe600;">*SPED UP*</span>`,
+    flashSub: "High Saturation + Punch Zooms + Whoosh",
+    payoffTag: "0.33x Slow-Mo + Pink Glow",
+    payoffColor: "#ff2a85",
+    defaultPayoff: "*INSANE RUN*",
+    payoffSub: "Vibrant Glow + No Skull + Smooth Fade",
+    skull: false,
+  },
+  style_story_bw: {
+    label: "Story B&W (HZSh5WnLx6Y)",
+    flashTag: "Dramatic B&W Story Beats",
+    flashHtml: `<span style="color:#ffd900;">SO WE</span> <span style="color:#ffffff;">*HURRIED*</span>`,
+    flashSub: "Story Pacing + Golden/White Captions",
+    payoffTag: "0.35x Slow-Mo + Green Payoff",
+    payoffColor: "#2bff1a",
+    defaultPayoff: "*WE DID IT!*",
+    payoffSub: "No Skull + B&W Contrast + Crisp Audio",
+    skull: false,
+  },
+  style_warm_wholesome: {
+    label: "Warm Wholesome (eb2muH7yxqg)",
+    flashTag: "Warm Golden Fan Moment",
+    flashHtml: `<span style="color:#ffe600;">THAT'S</span> <span style="color:#2bff1a;">*WHOLESOME*</span>`,
+    flashSub: "Soft Bloom + Golden/Green Captions",
+    payoffTag: "0.40x Wholesome Payoff",
+    payoffColor: "#2bff1a",
+    defaultPayoff: "*W SPEED*",
+    payoffSub: "Green Glow + Soft Slow-Mo + Subdrop",
+    skull: false,
+  },
+  style_electro_flash: {
+    label: "Electro Flash (NYjLwZT-ylM)",
+    flashTag: "Pink / Cyan / Green Flash",
+    flashHtml: `<span style="color:#00f5ff;">LET'S</span> <span style="color:#ff3bd4;">*GOOO!*</span>`,
+    flashSub: "Club Energy + Snappy Zooms + Shutter SFX",
+    payoffTag: "0.30x Electric Payoff",
+    payoffColor: "#2bff1a",
+    defaultPayoff: "*PURE CHAOS*",
+    payoffSub: "Electric Glow + B&W Beat + Boom Drop",
+    skull: false,
+  },
+  clean_viral: {
+    label: "Clean Viral",
+    flashTag: "Fast Reaction + Punch Zooms",
+    flashHtml: `<span style="color:#ffffff;">HOLD</span> <span style="color:#2bff1a;">*ON!*</span>`,
+    flashSub: "No Color Flash · Pure Clean Pacing",
+    payoffTag: "0.50x Subtle Payoff",
+    payoffColor: "#2bff1a",
+    defaultPayoff: "*W CLIP*",
+    payoffSub: "Clean Grade + Soft Slow-Mo + Fade Out",
+    skull: false,
+  },
+  vertical_9_16: {
+    label: "Classic 9:16",
+    flashTag: "Pink / Red / B&W Flash",
+    flashHtml: `<span style="color:#ffe600;">WAIT</span> <span style="color:#ff1e1e;">*NO WAY!*</span>`,
+    flashSub: "Tall 9:16 + Beat-Synced Flashes",
+    payoffTag: "0.20x Slow-Mo + Skull",
+    payoffColor: "#ff1e1e",
+    defaultPayoff: "*BRO GOT HUMBLED*",
+    payoffSub: "Skull + Shake + Boom Drop + Fade Out",
+    skull: true,
+  },
+};
+
 function updatePreview() {
-  const preset = els.stylePreset?.value || "speed_hype";
+  const preset = els.stylePreset?.value || "auto_mix_5";
+  const meta = STYLE_PREVIEW_META[preset] || STYLE_PREVIEW_META.auto_mix_5;
   const isTall = preset === "vertical_9_16";
-  const isWholesome = preset === "deagzzz_wholesome" || preset === "clean_viral";
   if (els.phoneFrame) {
     els.phoneFrame.classList.toggle("ratio-9-16", isTall);
   }
@@ -251,24 +342,23 @@ function updatePreview() {
   const ratioLabel = isTall ? "9:16 · 1080×1920" : "3:4 · 1080×1440";
 
   if (activePhase === "setup") {
-    els.pvStageTag.textContent = `${ratioLabel} Face Track`;
-    els.pvCaption.innerHTML = `<span style="color:#fff;">THAT'S A</span> <span style="color:#39ff14;">*GOOD*</span>`;
+    els.pvStageTag.textContent = `${ratioLabel} · ${meta.label}`;
+    els.pvCaption.innerHTML = `<span style="color:#fff;">THAT'S A</span> <span style="color:#2bff1a;">*GOOD*</span>`;
     els.pvCaption.style.color = "#fff";
-    els.pvSubhint.textContent = "60fps · Mixed Glow Captions · 2-Face Framing";
+    els.pvSubhint.textContent = "60fps · Peak-Aligned 8 SFX · 2-Face Track";
   } else if (activePhase === "flash") {
     els.phoneScreen.classList.add("phase-flash");
-    els.pvStageTag.textContent = "Pink / Red / B&W Flash";
-    els.pvCaption.innerHTML = `<span style="color:#ffe600;">WAIT</span> <span style="color:#ff2b2b;">*NO WAY!*</span>`;
-    els.pvCaption.style.color = "#ff2b2b";
-    els.pvSubhint.textContent = "Beat-Synced Color Wash + Punch Zooms";
+    els.pvStageTag.textContent = meta.flashTag;
+    els.pvCaption.innerHTML = meta.flashHtml;
+    els.pvCaption.style.color = meta.payoffColor;
+    els.pvSubhint.textContent = meta.flashSub;
   } else {
     els.phoneScreen.classList.add("phase-payoff");
-    if (!isWholesome) els.pvSkull.classList.remove("hidden");
-    els.pvStageTag.textContent = isWholesome ? "0.4x Wholesome Payoff" : "0.25x Slow-Mo + Berlin + Fade";
-    const defaultTxt = isWholesome ? "*W SPEED*" : "*BRO GOT HUMBLED*";
-    els.pvCaption.textContent = (els.payoffText.value || defaultTxt).toUpperCase();
-    els.pvCaption.style.color = isWholesome ? "#39ff14" : "#ff2b2b";
-    els.pvSubhint.textContent = isWholesome ? "Green Glow + Soft Slow-Mo + Fade Out" : "Skull + Shake + Boom Drop + Fade Out";
+    if (meta.skull) els.pvSkull.classList.remove("hidden");
+    els.pvStageTag.textContent = meta.payoffTag;
+    els.pvCaption.textContent = (els.payoffText.value || meta.defaultPayoff).toUpperCase();
+    els.pvCaption.style.color = meta.payoffColor;
+    els.pvSubhint.textContent = meta.payoffSub;
   }
 }
 
@@ -408,11 +498,11 @@ function parseReleaseLiveLogs(bodyText) {
 function extractProgressPct(logsText, steps) {
   const t = logsText || "";
   if (t.includes("Render complete!")) return 96;
-  if (t.includes("FFmpeg rendering")) return 75;
+  if (t.includes("rendering ")) return 75;
   if (t.includes("transcribing word-level")) return 55;
   if (t.includes("tracking subject")) return 40;
   if (t.includes("Selected ")) return 30;
-  if (t.includes("Analyzing audio energy")) return 22;
+  if (t.includes("Analyzing audio")) return 22;
   if (t.includes("Downloaded:")) return 16;
   const doneCount = (steps || []).filter((s) => s.status === "completed").length;
   return Math.min(85, Math.max(8, doneCount * 10));
@@ -693,7 +783,12 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
     const assets = relInfo?.mp4Assets || [];
     const titleText = relInfo?.resultJson?.title || "";
     const clipsMeta = (relInfo?.resultJson?.clips || [])
-      .map((c) => `<div class="gh-step completed"><span><strong>Clip #${c.index}</strong> (${c.start_sec}s→${c.end_sec}s)</span><span class="hint">${c.duration_sec}s · ${c.captions_count} captions</span></div>`)
+      .map((c) => {
+        const styleTag = c.style ? ` · <span style="color:#ffd900;">${c.style}</span>` : "";
+        const sfxTag = typeof c.sfx_events_count === "number" ? ` · ${c.sfx_events_count} SFX` : "";
+        const cutTag = typeof c.scene_cuts_count === "number" ? ` · ${c.scene_cuts_count} cuts` : "";
+        return `<div class="gh-step completed"><span><strong>Clip #${c.index}</strong> (${c.start_sec}s→${c.end_sec}s)${styleTag}</span><span class="hint">${c.duration_sec}s · ${c.captions_count} captions${cutTag}${sfxTag}</span></div>`;
+      })
       .join("");
 
     const downloadLinks = assets

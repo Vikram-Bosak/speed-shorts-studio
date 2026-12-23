@@ -44,9 +44,9 @@ on:
         default: "base.en"
         type: string
       style_preset:
-        description: "Editing style preset (speed_hype, deagzzz_wholesome, clean_viral, vertical_9_16)"
+        description: "Editing style preset (auto_mix_5, style_skull_aura, style_pink_neon, style_story_bw, style_warm_wholesome, style_electro_flash, speed_hype, deagzzz_wholesome, clean_viral, vertical_9_16)"
         required: false
-        default: "speed_hype"
+        default: "auto_mix_5"
         type: string
       render_engine:
         description: "Render engine (ffmpeg or hyperframes)"
@@ -196,7 +196,10 @@ jobs:
               f"- **Clips Generated:** `{len(data.get('clips', []))}`",
           ]
           for c in data.get("clips", []):
-              lines.append(f"  - `{c['filename']}` ({c['duration_sec']}s, source {c['start_sec']}s-{c['end_sec']}s)")
+              st = c.get("style", data.get("style", ""))
+              cuts = c.get("scene_cuts_count", 0)
+              sfx = c.get("sfx_events_count", 0)
+              lines.append(f"  - `{c['filename']}` [{st}] ({c['duration_sec']}s, source {c['start_sec']}s-{c['end_sec']}s, cuts={cuts}, sfx={sfx})")
           Path("summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
           cat summary.md >> "$GITHUB_STEP_SUMMARY"

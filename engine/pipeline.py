@@ -17,9 +17,14 @@ from .downloader import (
     download_youtube_video,
     fetch_youtube_info,
 )
-from .highlight_finder import HighlightClip, extract_audio_rms, find_viral_clips
+from .highlight_finder import (
+    HighlightClip,
+    detect_scene_cuts_ffmpeg,
+    extract_audio_rms,
+    find_viral_clips,
+)
 from .live_logger import LiveActivityLogger
-from .presets import STYLE_PRESETS, get_style_preset
+from .presets import STYLE_PRESETS, get_style_preset, pick_clip_style_names
 from .renderer_ffmpeg import render_short_ffmpeg
 from .renderer_hyperframes import render_short_hyperframes
 from .tracker import track_subject_crop
@@ -35,7 +40,7 @@ def run_pipeline(
     max_sec: float = 55.0,
     whisper_model: str = "base.en",
     payoff_text: str = "*BRO GOT HUMBLED*",
-    style_name: str = "speed_hype",
+    style_name: str = "auto_mix_5",
     flat_output: bool = False,
     info_json: Path | None = None,
     watermark: str = "",
@@ -129,7 +134,7 @@ def run_pipeline(
     work_dir = target_out / "_work"
     target_out.mkdir(parents=True, exist_ok=True)
 
-    logger.log(f"Analyzing audio excitement & YouTube heatmap ({style.name})...", force_flush=True)
+    logger.log(f"Analyzing audio excitement & YouTube heatmap ({style_name})...", force_flush=True)
     rms_curve, _ = extract_audio_rms(scan_media_path, bin_sec=0.25)
     clips = find_viral_clips(
         scan_media_path,
@@ -141,12 +146,25 @@ def run_pipeline(
     if not clips:
         raise RuntimeError("No valid highlight clips found.")
 
-    logger.log(f"Selected {len(clips)} viral clip(s) for editing.", force_flush=True)
+    clip_style_names = pick_clip_style_names(style_name, len(clips), seed=project_id)
+    logger.log(
+        f"Selected {len(clips)} viral clip(s) | style plan: {', '.join(clip_style_names)}",
+        force_flush=True,
+    )
 
     results: list[dict] = []
     for clip in clips:
         idx_num = clip.index + 1
         orig_start, orig_end = clip.start_sec, clip.end_sec
+        clip_style_name = clip_style_names[clip.index]
+        clip_style = get_style_preset(
+            clip_style_name,
+            top_n_clips=top_n,
+            min_clip_sec=min_sec,
+            max_clip_sec=max_sec,
+            whisper_model=whisper_model,
+            watermark_text=watermark,
+        )
 
         if two_stage_sections:
             logger.log(
@@ -174,32 +192,45 @@ def run_pipeline(
             local_clip = clip
             local_rms = rms_curve
 
+        scene_cuts = detect_scene_cuts_ffmpeg(
+            clip_video_path,
+            local_clip.start_sec,
+            local_clip.end_sec,
+        )
+        local_clip = replace(local_clip, scene_cuts=scene_cuts)
+
         logger.log(
-            f"Clip {idx_num}/{len(clips)}: tracking subject ({orig_start:.1f}s -> {orig_end:.1f}s, payoff @ {clip.payoff_sec:.1f}s)...",
+            f"Clip {idx_num}/{len(clips)} [{clip_style.name}]: tracking subject ({orig_start:.1f}s -> {orig_end:.1f}s, payoff @ {clip.payoff_sec:.1f}s, scene_cuts={len(scene_cuts)})...",
             force_flush=True,
         )
         crop_plan = track_subject_crop(
             clip_video_path,
             local_clip.start_sec,
             local_clip.end_sec,
-            target_aspect=style.width / style.height,
-            sample_fps=style.tracking_sample_fps,
-            ema_alpha=style.tracking_ema_alpha,
-            zoom_bias=style.crop_zoom_bias,
+            target_aspect=clip_style.width / clip_style.height,
+            sample_fps=clip_style.tracking_sample_fps,
+            ema_alpha=clip_style.tracking_ema_alpha,
+            zoom_bias=clip_style.crop_zoom_bias,
         )
 
-        logger.log(f"Clip {idx_num}/{len(clips)}: transcribing word-level captions ({style.whisper_model})...", force_flush=True)
+        logger.log(
+            f"Clip {idx_num}/{len(clips)} [{clip_style.name}]: transcribing word-level captions ({clip_style.whisper_model})...",
+            force_flush=True,
+        )
         captions = transcribe_clip_captions(
             clip_video_path,
             local_clip.start_sec,
             local_clip.end_sec,
             rms_curve=local_rms,
             rms_bin_sec=0.25,
-            style=style,
+            style=clip_style,
         )
 
         engine_label = "HyperFrames (HTML+GSAP)" if render_engine == "hyperframes" else "FFmpeg Pro"
-        logger.log(f"Clip {idx_num}/{len(clips)}: {engine_label} rendering {style.width}x{style.height} @ {style.fps}fps...", force_flush=True)
+        logger.log(
+            f"Clip {idx_num}/{len(clips)} [{clip_style.name}]: {engine_label} rendering {clip_style.width}x{clip_style.height} @ {clip_style.fps}fps...",
+            force_flush=True,
+        )
         out_name = f"{project_id}_short_{idx_num:02d}.mp4" if flat_output else f"short_{idx_num:02d}.mp4"
         out_mp4 = target_out / out_name
         if render_engine == "hyperframes":
@@ -210,7 +241,7 @@ def run_pipeline(
                 captions=captions,
                 work_dir=work_dir,
                 out_mp4=out_mp4,
-                style=style,
+                style=clip_style,
                 bgm_path=bgm,
                 payoff_text=payoff_text,
                 quality="draft",
@@ -223,7 +254,7 @@ def run_pipeline(
                 captions=captions,
                 work_dir=work_dir,
                 out_mp4=out_mp4,
-                style=style,
+                style=clip_style,
                 bgm_path=bgm,
                 payoff_text=payoff_text,
             )
@@ -231,13 +262,17 @@ def run_pipeline(
         meta["start_sec"] = orig_start
         meta["end_sec"] = orig_end
         meta["score"] = clip.score
-        meta["style"] = style.name
+        meta["style"] = clip_style.name
+        meta["scene_cuts_count"] = len(scene_cuts)
 
         timeline_path = target_out / f"short_{idx_num:02d}_timeline.json"
         timeline_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
         meta["timeline_json"] = str(timeline_path)
         results.append(meta)
-        logger.log(f"Rendered {out_mp4.name} ({meta['duration_sec']}s)", force_flush=True)
+        logger.log(
+            f"Rendered {out_mp4.name} ({meta['duration_sec']}s, style={clip_style.name}, cuts={len(scene_cuts)}, sfx={meta.get('sfx_events_count', 0)})",
+            force_flush=True,
+        )
 
         if clip.index == 0:
             remotion_pub = ROOT_DIR / "remotion" / "public"
@@ -253,18 +288,21 @@ def run_pipeline(
         "status": "success",
         "video_id": project_id,
         "title": video_title,
-        "style": style.name,
+        "style": style_name,
         "output_filename": results[0]["filename"],
         "clips": [
             {
                 "index": i + 1,
                 "filename": r["filename"],
+                "style": r.get("style", style_name),
                 "duration_sec": r["duration_sec"],
                 "start_sec": r["start_sec"],
                 "end_sec": r["end_sec"],
                 "payoff_rel_sec": r["payoff_rel_sec"],
                 "score": r["score"],
                 "captions_count": len(r["captions"]),
+                "scene_cuts_count": r.get("scene_cuts_count", 0),
+                "sfx_events_count": r.get("sfx_events_count", 0),
             }
             for i, r in enumerate(results)
         ],
@@ -290,9 +328,9 @@ def main() -> None:
     parser.add_argument("--watermark", default="", help="Optional subtle bottom watermark @handle")
     parser.add_argument(
         "--style",
-        default="speed_hype",
+        default="auto_mix_5",
         choices=sorted(STYLE_PRESETS.keys()),
-        help="Editing style preset",
+        help="Editing style preset (default auto_mix_5 assigns a distinct style to each clip)",
     )
     parser.add_argument(
         "--engine",

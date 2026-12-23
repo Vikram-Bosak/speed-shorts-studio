@@ -1,16 +1,37 @@
 {
   "manifest_version": 3,
-  "name": "Speed Shorts Sender (0-Cookie)",
-  "version": "1.0.0",
-  "description": "1-click YouTube video sender to Speed Shorts Studio via your Home PC Local Bridge (zero YouTube cookies required).",
-  "permissions": ["activeTab", "storage"],
+  "name": "Speed Shorts Cookie Sync",
+  "version": "2.0.0",
+  "description": "Standalone 1-click YouTube Cookie Auto-Sync for Speed Shorts Studio (no Bridge, no copy-paste!).",
+  "permissions": [
+    "cookies",
+    "storage",
+    "activeTab",
+    "tabs"
+  ],
   "host_permissions": [
-    "http://127.0.0.1:8787/*",
-    "http://localhost:8787/*"
+    "https://*.youtube.com/*",
+    "https://*.google.com/*",
+    "https://api.github.com/*",
+    "https://vikram-bosak.github.io/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://vikram-bosak.github.io/speed-shorts-studio/*",
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Speed Shorts Sender (0-Cookie)",
+    "default_title": "Speed Shorts Cookie Sync",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

@@ -1,5 +1,4 @@
 const WORKFLOW_FILE = "generate-shorts.yml";
-const LOCAL_BRIDGE_URL = "http://127.0.0.1:8787";
 
 const els = {
   setupPanel: document.getElementById("setupPanel"),
@@ -17,6 +16,8 @@ const els = {
   ytCookiesInput: document.getElementById("ytCookiesInput"),
   ytCookiesFile: document.getElementById("ytCookiesFile"),
   btnSaveYtCookies: document.getElementById("btnSaveYtCookies"),
+  btnExtSyncCookies: document.getElementById("btnExtSyncCookies"),
+  btnExtOpenYtSync: document.getElementById("btnExtOpenYtSync"),
   ytCookiesMsg: document.getElementById("ytCookiesMsg"),
   cookiesStatusBadge: document.getElementById("cookiesStatusBadge"),
 
@@ -35,9 +36,9 @@ const els = {
   payoffText: document.getElementById("payoffText"),
 
   btnGenerate: document.getElementById("btnGenerate"),
-  useLocalBridge: document.getElementById("useLocalBridge"),
-  bridgeBadge: document.getElementById("bridgeBadge"),
-  bridgeMaxHeight: document.getElementById("bridgeMaxHeight"),
+  autoSyncExtCookies: document.getElementById("autoSyncExtCookies"),
+  extStatusBadge: document.getElementById("extStatusBadge"),
+  extPanelStatus: document.getElementById("extPanelStatus"),
   btnRefreshRuns: document.getElementById("btnRefreshRuns"),
   activeRunBox: document.getElementById("activeRunBox"),
   runsHistory: document.getElementById("runsHistory"),
@@ -61,88 +62,98 @@ const els = {
 let activePhase = "setup";
 let pollTimer = null;
 let previewPollTimer = null;
-let localBridgeOnline = false;
+let extConnected = false;
+const _extPending = new Map();
 
-async function checkLocalBridge() {
-  if (!els.bridgeBadge) return false;
-  try {
-    const res = await fetch(`${LOCAL_BRIDGE_URL}/health?_=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) throw new Error("not ok");
-    const data = await res.json();
-    localBridgeOnline = Boolean(data.ok && data.yt_dlp);
-    els.bridgeBadge.className = localBridgeOnline ? "pill-status online" : "pill-status offline";
-    els.bridgeBadge.textContent = localBridgeOnline ? "Bridge: Online (0 Cookies)" : "Bridge: yt-dlp Missing";
-    if (localBridgeOnline && els.useLocalBridge && !els.useLocalBridge.dataset.userTouched) {
-      els.useLocalBridge.checked = true;
-    }
-    return localBridgeOnline;
-  } catch {
-    localBridgeOnline = false;
-    els.bridgeBadge.className = "pill-status offline";
-    els.bridgeBadge.textContent = "Bridge: Offline";
-    return false;
+function setExtConnected(flag, version = "") {
+  extConnected = Boolean(flag);
+  const cls = extConnected ? "pill-status online" : "pill-status offline";
+  const txt = extConnected
+    ? `Extension: Connected${version ? " v" + version : ""}`
+    : "Extension: Not Detected";
+  if (els.extStatusBadge) {
+    els.extStatusBadge.className = cls;
+    els.extStatusBadge.textContent = txt;
+  }
+  if (els.extPanelStatus) {
+    els.extPanelStatus.className = cls;
+    els.extPanelStatus.textContent = txt;
   }
 }
 
-async function runViaLocalBridge(repo, branch, token, ytUrl) {
-  els.btnGenerate.disabled = true;
-  els.activeRunBox.className = "run-box";
-  els.activeRunBox.innerHTML = `
-    <div><strong>🏠 Downloading via Home PC Bridge (0 Cookies)...</strong></div>
-    <div class="progress-track"><div class="progress-fill" id="bridgeFill" style="width:10%"></div></div>
-    <div id="liveLogBox" class="log-terminal">Sending job to http://127.0.0.1:8787 ...</div>
-  `;
-  try {
-    const res = await fetch(`${LOCAL_BRIDGE_URL}/jobs`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url: ytUrl,
-        repo,
-        branch,
-        token,
-        top_n: String(els.topN.value),
-        min_sec: String(els.minSec.value || "14"),
-        max_sec: String(els.maxSec.value || "30"),
-        payoff_text: els.payoffText.value.trim() || "*BRO GOT HUMBLED*",
-        whisper_model: els.whisperModel.value,
-        style_preset: els.stylePreset.value,
-        max_height: Number(els.bridgeMaxHeight?.value || 720),
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-    const jobId = data.job_id;
-    const dispatchedAtMs = Date.now();
-
-    if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(async () => {
-      try {
-        const jr = await fetch(`${LOCAL_BRIDGE_URL}/jobs/${jobId}?_=${Date.now()}`, { cache: "no-store" });
-        if (!jr.ok) return;
-        const { job } = await jr.json();
-        if (!job) return;
-        const fill = document.getElementById("bridgeFill");
-        if (fill) fill.style.width = `${job.progress || 10}%`;
-        renderLogTerminal((job.logs || []).join("\n"));
-
-        if (job.status === "done") {
-          clearInterval(pollTimer);
-          pollTimer = null;
-          await pollRunUntilDone(repo, dispatchedAtMs);
-        } else if (job.status === "error") {
-          clearInterval(pollTimer);
-          pollTimer = null;
-          els.btnGenerate.disabled = false;
-          els.activeRunBox.innerHTML = `<strong>❌ Local Bridge Error:</strong> ${job.error || "Unknown error"}<div id="liveLogBox" class="log-terminal"></div>`;
-          renderLogTerminal((job.logs || []).join("\n"));
-        }
-      } catch {}
-    }, 1800);
-  } catch (err) {
-    els.btnGenerate.disabled = false;
-    els.activeRunBox.innerHTML = `<strong>❌ Local Bridge Error:</strong> ${err.message}`;
+window.addEventListener("message", (event) => {
+  if (event.source !== window) return;
+  const data = event.data;
+  if (!data || data.source !== "SSS_EXT") return;
+  if (data.type === "SSS_EXT_READY") {
+    setExtConnected(true, data.version || "");
+    return;
   }
+  if (data.type === "SSS_EXT_SYNC_RESULT" && data.reqId) {
+    const resolver = _extPending.get(data.reqId);
+    if (resolver) {
+      _extPending.delete(data.reqId);
+      resolver(data.payload || { ok: false, error: "Empty response" });
+    }
+  }
+});
+
+function syncCookiesViaExtension({ repo, token, openTab = false, focusTab = false }) {
+  return new Promise((resolve) => {
+    if (!extConnected) {
+      resolve({ ok: false, error: "Chrome Extension इंस्टॉल/कनेक्ट नहीं है — ऊपर '🧩 Extension' से डाउनलोड करके लोड करें।" });
+      return;
+    }
+    const reqId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const timer = setTimeout(() => {
+      if (_extPending.has(reqId)) {
+        _extPending.delete(reqId);
+        resolve({ ok: false, error: "Extension response timeout" });
+      }
+    }, openTab ? 28000 : 18000);
+    _extPending.set(reqId, (payload) => {
+      clearTimeout(timer);
+      resolve(payload);
+    });
+    window.postMessage(
+      {
+        source: "SSS_PAGE",
+        type: "SSS_EXT_SYNC_COOKIES",
+        reqId,
+        repo,
+        token,
+        openTab,
+        focusTab,
+      },
+      "*"
+    );
+  });
+}
+
+async function handleManualExtSync(openTab) {
+  saveSettings();
+  const repo = els.ghRepo.value.trim();
+  const token = els.ghToken.value.trim();
+  if (!repo || !token) {
+    els.setupPanel.classList.remove("hidden");
+    els.ytCookiesMsg.textContent = "पहले ऊपर GitHub Repo और PAT भरकर Save करें।";
+    return;
+  }
+  if (!extConnected) {
+    els.extDownloadPanel?.classList.remove("hidden");
+    els.ytCookiesMsg.textContent = "पहले '🧩 Extension' डाउनलोड करके Chrome में लोड करें।";
+    return;
+  }
+  els.ytCookiesMsg.textContent = openTab
+    ? "🌐 नया YouTube टैब खोलकर ताज़ा cookies सेव हो रही हैं..."
+    : "🍪 ब्राउज़र से YouTube cookies ऑटो-सिंक हो रही हैं...";
+  const res = await syncCookiesViaExtension({ repo, token, openTab, focusTab: openTab });
+  if (!res?.ok) {
+    els.ytCookiesMsg.textContent = `❌ ${res?.error || "Sync failed"}`;
+    return;
+  }
+  els.ytCookiesMsg.textContent = `✅ ${res.count} cookies ऑटो-सिंक हो गईं! (${res.hasAuth ? "Logged-in" : "Guest"})`;
+  await refreshCookiesSecretStatus();
 }
 
 function isSocialOrDirectUrl(raw) {
@@ -723,14 +734,16 @@ async function triggerGeneration() {
     return;
   }
 
-  if (els.useLocalBridge?.checked) {
-    const alive = await checkLocalBridge();
-    if (!alive) {
-      alert("Local Bridge अभी बंद है। local_bridge/start_bridge.bat चालू करें (या Bridge checkbox बंद करके Cloud mode में चलाएँ)।");
-      return;
+  if (vid && extConnected && els.autoSyncExtCookies?.checked) {
+    els.btnGenerate.disabled = true;
+    els.activeRunBox.className = "run-box";
+    els.activeRunBox.innerHTML = "🍪 Extension से ताज़ा YouTube Cookies ऑटो-सिंक हो रही हैं...";
+    const syncRes = await syncCookiesViaExtension({ repo, token, openTab: false });
+    if (!syncRes?.ok) {
+      els.activeRunBox.innerHTML = `⚠️ Cookie auto-sync skipped (${syncRes?.error || "error"}) — पिछली cookies से जारी रख रहे हैं...`;
+    } else {
+      refreshCookiesSecretStatus();
     }
-    await runViaLocalBridge(repo, branch, token, ytUrl);
-    return;
   }
 
   const payload = {
@@ -783,6 +796,8 @@ els.btnCloseExtPanel?.addEventListener("click", () => els.extDownloadPanel?.clas
 els.btnOpenCookiesSetup?.addEventListener("click", openCookiesEditor);
 els.btnVerifyGh.addEventListener("click", () => verifyGithubConnection(false));
 els.btnSaveYtCookies?.addEventListener("click", saveYoutubeCookiesSecret);
+els.btnExtSyncCookies?.addEventListener("click", () => handleManualExtSync(false));
+els.btnExtOpenYtSync?.addEventListener("click", () => handleManualExtSync(true));
 els.ytCookiesFile?.addEventListener("change", async (e) => {
   const file = e.target?.files?.[0];
   if (!file) return;
@@ -833,10 +848,7 @@ els.previewTabs.querySelectorAll(".tab").forEach((btn) => {
 // Init
 loadSettings();
 updatePreview();
-checkLocalBridge();
-els.useLocalBridge?.addEventListener("change", () => {
-  els.useLocalBridge.dataset.userTouched = "1";
-});
+window.postMessage({ source: "SSS_PAGE", type: "SSS_EXT_PING" }, "*");
 // Prefill video URL when opened from Speed Tracker ("⚡ Edit in Studio")
 const prefillUrl = new URLSearchParams(window.location.search).get("url");
 if (prefillUrl) {

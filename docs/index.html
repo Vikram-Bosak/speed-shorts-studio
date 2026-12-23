@@ -31,25 +31,25 @@
       </div>
     </header>
 
-    <!-- 0-Cookie Chrome Extension & Local Bridge Download Panel -->
+    <!-- Standalone Chrome Extension Download Panel (No Bridge Needed!) -->
     <section id="extDownloadPanel" class="card ext-panel hidden">
       <div class="card-header">
         <div>
-          <h2>🧩 0-Cookie Chrome Extension &amp; Local Bridge (1-Time Setup)</h2>
-          <span class="hint">एक बार डाउनलोड करके सेटअप करें — फिर कभी YouTube Cookies कॉपी नहीं करनी पड़ेंगी!</span>
+          <h2>🧩 Speed Shorts Cookie Sync Extension (1-Time Install · No Bridge!)</h2>
+          <span class="hint">सिर्फ़ 1 बार Chrome में लोड करें — फिर न कॉपी-पेस्ट करना पड़ेगा, न कोई Bridge चलाना पड़ेगा!</span>
         </div>
         <button id="btnCloseExtPanel" class="btn btn-secondary btn-sm" type="button">✕ Close</button>
       </div>
-      <div class="grid-2">
-        <div class="dl-box">
-          <strong>1️⃣ Chrome Extension (Speed Shorts Sender)</strong>
-          <p class="hint">ZIP को extract करें → Chrome में <code>chrome://extensions/</code> खोलें → <strong>Developer mode</strong> ON करें → <strong>Load unpacked</strong> से फोल्डर चुनें।</p>
-          <a class="btn btn-accent" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Download Extension (.zip)</a>
-        </div>
-        <div class="dl-box">
-          <strong>2️⃣ Home PC Local Bridge (0 Cookies)</strong>
-          <p class="hint">ZIP को extract करें → Windows पर <code>start_bridge.bat</code> (Mac/Linux पर <code>start_bridge.sh</code>) डबल-क्लिक करें। Startup में शॉर्टकट डाल देने पर PC के साथ ऑटो-स्टार्ट होगा।</p>
-          <a class="btn btn-primary" href="downloads/speed-shorts-local-bridge.zip" download="speed-shorts-local-bridge.zip">⬇️ Download Local Bridge (.zip)</a>
+      <div class="dl-box">
+        <strong>One-Time Chrome Install (1 मिनट)</strong>
+        <p class="hint">
+          1. नीचे से <code>speed-shorts-extension.zip</code> डाउनलोड करके extract करें।<br/>
+          2. Chrome में <code>chrome://extensions/</code> खोलें → <strong>Developer mode</strong> ON करें → <strong>Load unpacked</strong> से फोल्डर चुनें।<br/>
+          3. <strong>अलग (secondary) Google अकाउंट</strong> से YouTube लॉगिन रखें → बस इस पेज पर <strong>Start</strong> दबाते ही cookies अपने-आप GitHub Secret में सिंक हो जाएँगी!
+        </p>
+        <div class="row-actions" style="margin-top:4px;">
+          <a class="btn btn-accent" style="text-decoration:none;" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Download Chrome Extension (.zip)</a>
+          <span id="extPanelStatus" class="pill-status offline">Extension: Not Detected</span>
         </div>
       </div>
     </section>
@@ -93,6 +93,8 @@
           placeholder="# Netscape HTTP Cookie File&#10;.youtube.com&#9;TRUE&#9;/&#9;TRUE&#9;... (यहाँ cookies.txt पेस्ट करें या नीचे फाइल चुनें)"
         ></textarea>
         <div class="cookies-actions">
+          <button id="btnExtSyncCookies" class="btn btn-primary btn-sm" type="button">🍪 Auto-Sync from Chrome</button>
+          <button id="btnExtOpenYtSync" class="btn btn-secondary btn-sm" type="button">🌐 Open YouTube &amp; Auto-Sync</button>
           <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
             📄 Upload cookies.txt
             <input id="ytCookiesFile" type="file" accept=".txt,text/plain" class="hidden" />
@@ -186,22 +188,18 @@
           <div class="submit-bar">
             <div class="bridge-row">
               <label class="bridge-toggle">
-                <input id="useLocalBridge" type="checkbox" />
-                <span>🏠 Use Home PC Bridge (0 Cookies — recommended when PC is on)</span>
+                <input id="autoSyncExtCookies" type="checkbox" checked />
+                <span>🍪 Start से पहले Extension से ताज़ा YouTube Cookies ऑटो-सिंक करें (कोई कॉपी-पेस्ट नहीं!)</span>
               </label>
-              <span id="bridgeBadge" class="pill-status offline">Bridge: Offline</span>
-              <select id="bridgeMaxHeight" class="bridge-sel" title="Local download quality">
-                <option value="480">480p Fast</option>
-                <option value="720" selected>720p</option>
-                <option value="1080">1080p</option>
-              </select>
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Extension</a>
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="downloads/speed-shorts-local-bridge.zip" download="speed-shorts-local-bridge.zip">⬇️ Bridge</a>
+              <div class="row-actions">
+                <span id="extStatusBadge" class="pill-status offline">Extension: Not Detected</span>
+                <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Extension</a>
+              </div>
             </div>
             <button id="btnGenerate" class="btn btn-accent btn-lg" type="button">
               🚀 Start Cloud Machine &amp; Edit Viral Shorts
             </button>
-            <p class="submit-note">Bridge Online हो तो वीडियो आपके घर के IP से बिना कुकीज़ डाउनलोड होकर GitHub Actions में 60fps 9:16 एडिट होता है</p>
+            <p class="submit-note">Extension इंस्टॉल हो तो क्लिक करते ही ताज़ा cookies ऑटो-सिंक होकर GitHub Actions 60fps 9:16 एडिट रेंडर करेगा</p>
           </div>
         </div>
 
@@ -260,6 +258,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261223c"></script>
+  <script src="app.js?v=20261223d"></script>
 </body>
 </html>

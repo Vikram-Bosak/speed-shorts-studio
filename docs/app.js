@@ -762,12 +762,12 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
     els.btnGenerate.disabled = false;
 
     if (target.conclusion !== "success") {
-      const isContentUnavail = /content isn.t available/i.test(liveLogs || "");
+      const isContentUnavail = /content isn.t available|failed to extract any player response|no playable formats/i.test(liveLogs || "");
       const isBotOrCookieErr = /not a bot|cookies|sign in/i.test(liveLogs || "");
       const fixTipHtml = isContentUnavail
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
-            <strong>⚠️ YouTube Temporary IP Block:</strong> YouTube ने इस GitHub runner IP को अस्थायी रूप से ब्लॉक किया है (cookies खराब नहीं हैं)।<br/>
-            • बस दोबारा <strong>Start</strong> दबाएँ — नया runner IP मिलेगा और डाउनलोड चल जाएगा।
+            <strong>⚠️ YouTube Temporary Runner IP Block:</strong> YouTube ने इस GitHub runner IP पर challenge लगाया है (cookies ठीक हो सकती हैं)।<br/>
+            • दोबारा <strong>Start</strong> दबाएँ (नया IP मिलेगा + अब 1 ही API कॉल होता है), या 100% permanent 0-cookie ऑप्शन के लिए <strong>Google Drive / Direct .mp4</strong> लिंक दें।
           </div>`
         : isBotOrCookieErr
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">

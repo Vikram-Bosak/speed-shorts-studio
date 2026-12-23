@@ -129,9 +129,10 @@ jobs:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: |
           if [ -n "$YOUTUBE_COOKIES" ]; then
-            printf '%s\n' "$YOUTUBE_COOKIES" | tr -d '\r' > cookies.txt
-            chmod 600 cookies.txt
-            echo "cookies.txt written ($(wc -l < cookies.txt) lines)"
+            printf '%s\n' "$YOUTUBE_COOKIES" | tr -d '\r' > cookies.orig.txt
+            cp cookies.orig.txt cookies.txt
+            chmod 600 cookies.orig.txt cookies.txt
+            echo "cookies.orig.txt written ($(wc -l < cookies.orig.txt) lines)"
           else
             echo "YOUTUBE_COOKIES secret is empty"
           fi

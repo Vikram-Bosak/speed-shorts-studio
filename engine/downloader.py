@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 from typing import Callable
@@ -28,19 +29,43 @@ def find_yt_dlp() -> str:
     return found
 
 
+def _prepare_clean_cookie_copy(cookies_path: Path | None) -> Path | None:
+    """Copy cookies from an immutable original so a failed/challenged response never corrupts the jar."""
+    src = cookies_path or (ROOT_DIR / "cookies.txt")
+    orig = ROOT_DIR / "cookies.orig.txt"
+    if cookies_path is None and orig.exists():
+        src = orig
+    if not src.exists():
+        return None
+    tmp = Path(tempfile.gettempdir()) / "sss_yt_cookies_ro.txt"
+    shutil.copy2(src, tmp)
+    return tmp
+
+
+def inspect_cookies_file(cookies_path: Path | None = None) -> dict:
+    """Return safe diagnostic metadata (never cookie values) about cookies.txt."""
+    src = cookies_path or (ROOT_DIR / "cookies.orig.txt")
+    if not src.exists():
+        src = ROOT_DIR / "cookies.txt"
+    if not src.exists():
+        return {"exists": False, "lines": 0, "has_auth": False}
+    text = src.read_text(encoding="utf-8", errors="ignore")
+    lines = text.splitlines()
+    auth_names = ("SAPISID", "__Secure-1PSID", "__Secure-3PSID", "LOGIN_INFO", "\tSID\t")
+    has_auth = any(name in text for name in auth_names)
+    return {"exists": True, "lines": len(lines), "has_auth": has_auth}
+
+
 def _base_yt_dlp_args(
     cookies_path: Path | None = None,
     *,
     use_cookies: bool = True,
     extra_args: list[str] | None = None,
 ) -> list[str]:
-    cookies = cookies_path or (ROOT_DIR / "cookies.txt")
     cmd = [
         find_yt_dlp(),
         "--no-playlist",
         "--no-warnings",
-        "--sleep-requests",
-        "1",
         "--retries",
         "3",
         "--fragment-retries",
@@ -50,8 +75,10 @@ def _base_yt_dlp_args(
         "--remote-components",
         "ejs:github",
     ]
-    if use_cookies and not _COOKIES_INVALIDATED and cookies.exists():
-        cmd.extend(["--cookies", str(cookies)])
+    if use_cookies and not _COOKIES_INVALIDATED:
+        clean_copy = _prepare_clean_cookie_copy(cookies_path)
+        if clean_copy is not None:
+            cmd.extend(["--cookies", str(clean_copy)])
     if extra_args:
         cmd.extend(extra_args)
     return cmd
@@ -90,16 +117,16 @@ def _run_ytdlp_with_fallbacks(
             strategies.extend(
                 [
                     (
-                        "with cookies + PO-Token",
-                        url,
-                        True,
-                        ["--extractor-args", pot_arg],
-                    ),
-                    (
                         "with cookies + web_safari/tv/mweb",
                         url,
                         True,
                         ["--extractor-args", f"youtube:player_client=web_safari,tv,mweb;{pot_arg}"],
+                    ),
+                    (
+                        "with cookies + PO-Token",
+                        url,
+                        True,
+                        ["--extractor-args", pot_arg],
                     ),
                     ("with cookies (default)", url, True, None),
                 ]
@@ -161,6 +188,45 @@ def _run_ytdlp_with_fallbacks(
     raise RuntimeError(f"{label} failed across all strategies:\n" + "\n".join(errors))
 
 
+def _try_download_from_info_json(
+    info_json_path: Path | None,
+    tail_args: list[str],
+    *,
+    cookies_path: Path | None = None,
+    label: str = "yt-dlp",
+    log_fn: Callable[[str], None] | None = None,
+) -> bool:
+    """Fast path: reuse already-fetched signed googlevideo.com URLs from .info.json (0 YouTube API calls!)."""
+    if not info_json_path or not info_json_path.exists():
+        return False
+    for mode, use_cookies in (("cached info.json (0 API calls)", False), ("cached info.json + cookies", True)):
+        cmd = [
+            find_yt_dlp(),
+            "--no-playlist",
+            "--no-warnings",
+            "--retries",
+            "3",
+            "--fragment-retries",
+            "3",
+            "--load-info-json",
+            str(info_json_path),
+        ]
+        if use_cookies and not _COOKIES_INVALIDATED:
+            clean_copy = _prepare_clean_cookie_copy(cookies_path)
+            if clean_copy is None:
+                continue
+            cmd.extend(["--cookies", str(clean_copy)])
+        cmd.extend(tail_args)
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode == 0:
+            if log_fn:
+                log_fn(f"{label} succeeded via {mode}")
+            return True
+    if log_fn:
+        log_fn(f"{label}: cached info.json download failed, falling back to live URL fetch...")
+    return False
+
+
 def fetch_youtube_info(
     url: str,
     dest_dir: Path,
@@ -187,18 +253,27 @@ def download_audio_only(
     dest_dir: Path,
     video_id: str,
     cookies_path: Path | None = None,
+    info_json_path: Path | None = None,
     log_fn: Callable[[str], None] | None = None,
 ) -> Path:
     """Download lightweight audio-only stream for fast viral scanning on long VODs."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     out_tpl = str(dest_dir / f"{video_id}_audio.%(ext)s")
-    _run_ytdlp_with_fallbacks(
-        lambda u: ["-f", "ba[ext=m4a]/ba/b", "-o", out_tpl, u],
-        url,
+    tail = ["-f", "ba[ext=m4a]/ba/b", "-o", out_tpl]
+    if not _try_download_from_info_json(
+        info_json_path,
+        tail,
         cookies_path=cookies_path,
         label="yt-dlp audio scan",
         log_fn=log_fn,
-    )
+    ):
+        _run_ytdlp_with_fallbacks(
+            lambda u: [*tail, u],
+            url,
+            cookies_path=cookies_path,
+            label="yt-dlp audio scan",
+            log_fn=log_fn,
+        )
     matches = sorted(dest_dir.glob(f"{video_id}_audio.*"), key=lambda p: p.stat().st_mtime, reverse=True)
     if not matches:
         raise RuntimeError(f"Audio download failed for {video_id}")
@@ -212,33 +287,41 @@ def download_youtube_section(
     start_sec: float,
     end_sec: float,
     cookies_path: Path | None = None,
+    info_json_path: Path | None = None,
     max_height: int = 1080,
     log_fn: Callable[[str], None] | None = None,
 ) -> Path:
-    """Download ONLY [start_sec, end_sec] in 1080p MP4 using yt-dlp --download-sections."""
+    """Download ONLY [start_sec, end_sec] in 1080p MP4 using cached info.json (0 API calls) or fallback."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     out_path = dest_dir / f"{section_name}.mp4"
     if out_path.exists():
         out_path.unlink()
 
-    _run_ytdlp_with_fallbacks(
-        lambda u: [
-            "-f",
-            f"bv*[height<={max_height}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*+ba/b",
-            "--download-sections",
-            f"*{start_sec:.2f}-{end_sec:.2f}",
-            "--force-keyframes-at-cuts",
-            "--merge-output-format",
-            "mp4",
-            "-o",
-            str(dest_dir / f"{section_name}.%(ext)s"),
-            u,
-        ],
-        url,
+    tail = [
+        "-f",
+        f"bv*[height<={max_height}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*+ba/b",
+        "--download-sections",
+        f"*{start_sec:.2f}-{end_sec:.2f}",
+        "--force-keyframes-at-cuts",
+        "--merge-output-format",
+        "mp4",
+        "-o",
+        str(dest_dir / f"{section_name}.%(ext)s"),
+    ]
+    if not _try_download_from_info_json(
+        info_json_path,
+        tail,
         cookies_path=cookies_path,
         label=f"yt-dlp section {section_name}",
         log_fn=log_fn,
-    )
+    ):
+        _run_ytdlp_with_fallbacks(
+            lambda u: [*tail, u],
+            url,
+            cookies_path=cookies_path,
+            label=f"yt-dlp section {section_name}",
+            log_fn=log_fn,
+        )
     if out_path.exists():
         return out_path
     candidates = [p for p in dest_dir.glob(f"{section_name}.*") if p.suffix in {".mp4", ".mkv", ".webm"}]

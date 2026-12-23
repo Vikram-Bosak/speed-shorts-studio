@@ -16,6 +16,7 @@ from .downloader import (
     download_youtube_section,
     download_youtube_video,
     fetch_youtube_info,
+    inspect_cookies_file,
 )
 from .highlight_finder import (
     HighlightClip,
@@ -59,6 +60,7 @@ def run_pipeline(
 
     is_url = source.startswith(("http://", "https://"))
     two_stage_sections = False
+    cached_info_json_path: Path | None = None
     downloads_dir = ROOT_DIR / "downloads"
 
     if is_url:
@@ -94,7 +96,17 @@ def run_pipeline(
             video_title = info.get("title", project_id)
             logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
         else:
-            logger.log(f"Fetching YouTube metadata & heatmap: {source}", force_flush=True)
+            # Fail-fast pre-check: inspect cookies up front (safe metadata only, never values)
+            ck = inspect_cookies_file(cookies)
+            if ck["exists"]:
+                logger.log(
+                    f"Pre-check cookies.txt: {ck['lines']} lines, auth={'YES' if ck['has_auth'] else 'GUEST ONLY'}",
+                    force_flush=True,
+                )
+            else:
+                logger.log("Pre-check cookies.txt: NOT FOUND (cookie-less PO-Token mode)", force_flush=True)
+
+            logger.log(f"Fetching YouTube metadata & signed URLs ONCE: {source}", force_flush=True)
             try:
                 info = fetch_youtube_info(source, downloads_dir, cookies_path=cookies, log_fn=log_cb)
             except Exception as exc:
@@ -103,15 +115,25 @@ def run_pipeline(
             project_id = info.get("id", "youtube_video")
             video_title = info.get("title", project_id)
             duration = float(info.get("duration") or 0.0)
+            cached_info_json_path = downloads_dir / f"{project_id}.info.json"
+            if not info.get("formats"):
+                msg = "ERROR: YouTube returned metadata with no playable formats (temporary IP challenge)."
+                logger.log(msg, force_flush=True)
+                raise RuntimeError(msg)
 
             if duration > style.long_video_threshold_sec:
                 two_stage_sections = True
                 logger.log(
-                    f"Long video ({duration / 60:.1f} min) -> downloading lightweight audio for fast scan...",
+                    f"Long video ({duration / 60:.1f} min) -> downloading audio from cached info.json (0 extra API calls)...",
                     force_flush=True,
                 )
                 scan_media_path = download_audio_only(
-                    source, downloads_dir, project_id, cookies_path=cookies, log_fn=log_cb
+                    source,
+                    downloads_dir,
+                    project_id,
+                    cookies_path=cookies,
+                    info_json_path=cached_info_json_path,
+                    log_fn=log_cb,
                 )
                 logger.log(f"Downloaded audio scan: {scan_media_path.name}", force_flush=True)
             else:
@@ -146,27 +168,17 @@ def run_pipeline(
     if not clips:
         raise RuntimeError("No valid highlight clips found.")
 
-    # Log safe cookie file presence (never contents)
-    active_cookies = cookies or (ROOT_DIR / "cookies.txt")
-    if is_url:
-        if active_cookies.exists():
-            c_lines = len(active_cookies.read_text(encoding="utf-8", errors="ignore").splitlines())
-            logger.log(f"Loaded cookies.txt ({c_lines} lines)", force_flush=True)
-        else:
-            logger.log("No cookies.txt found — using cookie-less PO-Token mode", force_flush=True)
-
     clip_style_names = pick_clip_style_names(style_name, len(clips), seed=project_id)
     logger.log(
         f"Selected {len(clips)} viral clip(s) | style plan: {', '.join(clip_style_names)}",
         force_flush=True,
     )
 
-    # IMPORTANT: For long videos, batch-download ALL HD sections UP FRONT while cookies are fresh
-    # (instead of waiting 15+ min between Clip 1 and Clip 5 during HyperFrames rendering!).
+    # Pre-check already ran at start; now batch-download ALL HD sections from cached info.json (0 extra API calls!)
     prepared_clips: list[tuple[HighlightClip, Path, HighlightClip, object]] = []
     if two_stage_sections:
         logger.log(
-            f"Batch-downloading all {len(clips)} HD section(s) now while YouTube cookies are fresh...",
+            f"Batch-downloading all {len(clips)} HD section(s) from cached info.json (0 extra YouTube API calls)...",
             force_flush=True,
         )
         for clip in clips:
@@ -184,6 +196,7 @@ def run_pipeline(
                     orig_start,
                     orig_end,
                     cookies_path=cookies,
+                    info_json_path=cached_info_json_path,
                     log_fn=lambda m: logger.log(m, force_flush=True),
                 )
             except Exception as exc:

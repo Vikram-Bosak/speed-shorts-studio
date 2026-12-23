@@ -203,6 +203,34 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; }
 .row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .status-msg { font-size: 12.5px; color: var(--muted); }
 .submit-bar { margin-top: 16px; }
+.bridge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #0d1119;
+  border: 1px solid #253045;
+  font-size: 12px;
+}
+.bridge-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.bridge-sel {
+  background: #131823;
+  color: var(--text);
+  border: 1px solid #2b3549;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
 .submit-note { margin: 8px 0 0; text-align: center; font-size: 11.5px; color: var(--muted); }
 
 /* Right Column Preview Phone */

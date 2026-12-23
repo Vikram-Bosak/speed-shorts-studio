@@ -1,4 +1,5 @@
 const WORKFLOW_FILE = "generate-shorts.yml";
+const LOCAL_BRIDGE_URL = "http://127.0.0.1:8787";
 
 const els = {
   setupPanel: document.getElementById("setupPanel"),
@@ -31,6 +32,9 @@ const els = {
   payoffText: document.getElementById("payoffText"),
 
   btnGenerate: document.getElementById("btnGenerate"),
+  useLocalBridge: document.getElementById("useLocalBridge"),
+  bridgeBadge: document.getElementById("bridgeBadge"),
+  bridgeMaxHeight: document.getElementById("bridgeMaxHeight"),
   btnRefreshRuns: document.getElementById("btnRefreshRuns"),
   activeRunBox: document.getElementById("activeRunBox"),
   runsHistory: document.getElementById("runsHistory"),
@@ -54,6 +58,89 @@ const els = {
 let activePhase = "setup";
 let pollTimer = null;
 let previewPollTimer = null;
+let localBridgeOnline = false;
+
+async function checkLocalBridge() {
+  if (!els.bridgeBadge) return false;
+  try {
+    const res = await fetch(`${LOCAL_BRIDGE_URL}/health?_=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error("not ok");
+    const data = await res.json();
+    localBridgeOnline = Boolean(data.ok && data.yt_dlp);
+    els.bridgeBadge.className = localBridgeOnline ? "pill-status online" : "pill-status offline";
+    els.bridgeBadge.textContent = localBridgeOnline ? "Bridge: Online (0 Cookies)" : "Bridge: yt-dlp Missing";
+    if (localBridgeOnline && els.useLocalBridge && !els.useLocalBridge.dataset.userTouched) {
+      els.useLocalBridge.checked = true;
+    }
+    return localBridgeOnline;
+  } catch {
+    localBridgeOnline = false;
+    els.bridgeBadge.className = "pill-status offline";
+    els.bridgeBadge.textContent = "Bridge: Offline";
+    return false;
+  }
+}
+
+async function runViaLocalBridge(repo, branch, token, ytUrl) {
+  els.btnGenerate.disabled = true;
+  els.activeRunBox.className = "run-box";
+  els.activeRunBox.innerHTML = `
+    <div><strong>🏠 Downloading via Home PC Bridge (0 Cookies)...</strong></div>
+    <div class="progress-track"><div class="progress-fill" id="bridgeFill" style="width:10%"></div></div>
+    <div id="liveLogBox" class="log-terminal">Sending job to http://127.0.0.1:8787 ...</div>
+  `;
+  try {
+    const res = await fetch(`${LOCAL_BRIDGE_URL}/jobs`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: ytUrl,
+        repo,
+        branch,
+        token,
+        top_n: String(els.topN.value),
+        min_sec: String(els.minSec.value || "14"),
+        max_sec: String(els.maxSec.value || "30"),
+        payoff_text: els.payoffText.value.trim() || "*BRO GOT HUMBLED*",
+        whisper_model: els.whisperModel.value,
+        style_preset: els.stylePreset.value,
+        max_height: Number(els.bridgeMaxHeight?.value || 720),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    const jobId = data.job_id;
+    const dispatchedAtMs = Date.now();
+
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      try {
+        const jr = await fetch(`${LOCAL_BRIDGE_URL}/jobs/${jobId}?_=${Date.now()}`, { cache: "no-store" });
+        if (!jr.ok) return;
+        const { job } = await jr.json();
+        if (!job) return;
+        const fill = document.getElementById("bridgeFill");
+        if (fill) fill.style.width = `${job.progress || 10}%`;
+        renderLogTerminal((job.logs || []).join("\n"));
+
+        if (job.status === "done") {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          await pollRunUntilDone(repo, dispatchedAtMs);
+        } else if (job.status === "error") {
+          clearInterval(pollTimer);
+          pollTimer = null;
+          els.btnGenerate.disabled = false;
+          els.activeRunBox.innerHTML = `<strong>❌ Local Bridge Error:</strong> ${job.error || "Unknown error"}<div id="liveLogBox" class="log-terminal"></div>`;
+          renderLogTerminal((job.logs || []).join("\n"));
+        }
+      } catch {}
+    }, 1800);
+  } catch (err) {
+    els.btnGenerate.disabled = false;
+    els.activeRunBox.innerHTML = `<strong>❌ Local Bridge Error:</strong> ${err.message}`;
+  }
+}
 
 function isSocialOrDirectUrl(raw) {
   const s = (raw || "").trim();
@@ -633,6 +720,16 @@ async function triggerGeneration() {
     return;
   }
 
+  if (els.useLocalBridge?.checked) {
+    const alive = await checkLocalBridge();
+    if (!alive) {
+      alert("Local Bridge अभी बंद है। local_bridge/start_bridge.bat चालू करें (या Bridge checkbox बंद करके Cloud mode में चलाएँ)।");
+      return;
+    }
+    await runViaLocalBridge(repo, branch, token, ytUrl);
+    return;
+  }
+
   const payload = {
     ref: branch,
     inputs: {
@@ -726,6 +823,10 @@ els.previewTabs.querySelectorAll(".tab").forEach((btn) => {
 // Init
 loadSettings();
 updatePreview();
+checkLocalBridge();
+els.useLocalBridge?.addEventListener("change", () => {
+  els.useLocalBridge.dataset.userTouched = "1";
+});
 // Prefill video URL when opened from Speed Tracker ("⚡ Edit in Studio")
 const prefillUrl = new URLSearchParams(window.location.search).get("url");
 if (prefillUrl) {

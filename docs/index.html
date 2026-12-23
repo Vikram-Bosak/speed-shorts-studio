@@ -160,10 +160,22 @@
           </div>
 
           <div class="submit-bar">
+            <div class="bridge-row">
+              <label class="bridge-toggle">
+                <input id="useLocalBridge" type="checkbox" />
+                <span>🏠 Use Home PC Bridge (0 Cookies — recommended when PC is on)</span>
+              </label>
+              <span id="bridgeBadge" class="pill-status offline">Bridge: Offline</span>
+              <select id="bridgeMaxHeight" class="bridge-sel" title="Local download quality">
+                <option value="480">480p Fast</option>
+                <option value="720" selected>720p</option>
+                <option value="1080">1080p</option>
+              </select>
+            </div>
             <button id="btnGenerate" class="btn btn-accent btn-lg" type="button">
               🚀 Start Cloud Machine &amp; Edit Viral Shorts
             </button>
-            <p class="submit-note">क्लिक करते ही GitHub Actions वीडियो डाउनलोड करेगा → वायरल क्लिप्स निकालेगा → 60fps 9:16 एडिट रेंडर करेगा</p>
+            <p class="submit-note">Bridge Online हो तो वीडियो आपके घर के IP से बिना कुकीज़ डाउनलोड होकर GitHub Actions में 60fps 9:16 एडिट होता है</p>
           </div>
         </div>
 
@@ -222,6 +234,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261223"></script>
+  <script src="app.js?v=20261223b"></script>
 </body>
 </html>

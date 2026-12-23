@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speed Shorts Sender</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="brand">
+        <span class="badge">9:16</span>
+        <div>
+          <h1>Speed Shorts Sender</h1>
+          <div class="sub">0-Cookie Home Bridge</div>
+        </div>
+      </div>
+      <span id="bridgeBadge" class="pill off">Checking...</span>
+    </header>
+
+    <div id="thumbRow" class="thumb-row hidden">
+      <img id="thumbImg" alt="Video thumbnail" />
+      <div class="thumb-meta">
+        <strong id="vidLabel">YouTube Video</strong>
+        <span id="vidUrlPreview" class="hint"></span>
+      </div>
+    </div>
+
+    <label class="field">
+      <span>Video URL (auto-detected from active tab)</span>
+      <input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+    </label>
+
+    <div class="grid-2">
+      <label class="field">
+        <span>Shorts Count</span>
+        <select id="topN">
+          <option value="1">1 Short</option>
+          <option value="2" selected>2 Shorts</option>
+          <option value="3">3 Shorts</option>
+          <option value="4">4 Shorts</option>
+          <option value="5">5 Shorts</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Download Quality</span>
+        <select id="maxHeight">
+          <option value="480">480p (Fastest Upload)</option>
+          <option value="720" selected>720p (Recommended)</option>
+          <option value="1080">1080p (Best Quality)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid-2">
+      <label class="field">
+        <span>Style Preset</span>
+        <select id="stylePreset">
+          <option value="speed_hype" selected>speed_hype</option>
+          <option value="clean_viral">clean_viral</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Whisper Model</span>
+        <select id="whisperModel">
+          <option value="tiny.en">tiny.en</option>
+          <option value="base.en" selected>base.en</option>
+          <option value="small.en">small.en</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Payoff Climax Caption</span>
+      <input id="payoffText" type="text" value="*BRO GOT HUMBLED*" />
+    </label>
+
+    <button id="btnSend" class="btn btn-accent" type="button">
+      🚀 Download (0 Cookies) &amp; Edit in Cloud
+    </button>
+
+    <div id="statusBox" class="status-box hidden">
+      <div class="status-head">
+        <strong id="statusTitle">Working...</strong>
+        <span id="statusPct">0%</span>
+      </div>
+      <div class="track"><div id="statusFill" class="fill"></div></div>
+      <pre id="statusLogs" class="logs"></pre>
+      <div id="statusLinks" class="links"></div>
+    </div>
+
+    <details class="cfg">
+      <summary>⚙️ One-Time Settings (Repo &amp; GitHub PAT)</summary>
+      <div class="cfg-body">
+        <label class="field">
+          <span>GitHub Repo (owner/repo)</span>
+          <input id="ghRepo" type="text" value="Vikram-Bosak/speed-shorts-studio" />
+        </label>
+        <label class="field">
+          <span>Branch</span>
+          <input id="ghBranch" type="text" value="main" />
+        </label>
+        <label class="field">
+          <span>GitHub PAT (repo + workflow) — optional if in .env</span>
+          <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx" />
+        </label>
+        <button id="btnSaveCfg" class="btn btn-secondary" type="button">Save Settings</button>
+        <span id="cfgMsg" class="hint"></span>
+      </div>
+    </details>
+
+    <footer class="foot">
+      <a href="https://vikram-bosak.github.io/speed-shorts-studio/" target="_blank" rel="noopener">🎬 Open Studio</a>
+      <a href="https://vikram-bosak.github.io/speed-shorts-studio/tracker.html" target="_blank" rel="noopener">📡 Speed Tracker</a>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

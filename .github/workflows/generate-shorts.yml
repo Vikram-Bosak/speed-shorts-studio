@@ -4,8 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       youtube_url:
-        description: "YouTube video URL to extract and edit Shorts from"
-        required: true
+        description: "YouTube video URL (leave blank or informational when using Local Bridge source_release_tag)"
+        required: false
+        default: ""
+        type: string
+      source_release_tag:
+        description: "Optional GitHub Release tag uploaded by Local Bridge (0-cookie home download)"
+        required: false
+        default: ""
         type: string
       top_n:
         description: "Number of Shorts to generate (1-5)"
@@ -75,7 +81,18 @@ jobs:
           pip install -r requirements.txt
           pip install --upgrade "yt-dlp[default,curl-cffi]" bgutil-ytdlp-pot-provider
 
+      - name: Download pre-fetched source from Local Bridge release (0 cookies)
+        if: inputs.source_release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
+        run: |
+          mkdir -p bridge_src
+          gh release download "$SOURCE_RELEASE_TAG" --dir bridge_src --clobber
+          ls -lh bridge_src
+
       - name: Start YouTube PO-Token provider (bgutil)
+        if: inputs.source_release_tag == ''
         run: |
           docker run --name bgutil-provider -d --init -p 4416:4416 brainicism/bgutil-ytdlp-pot-provider || true
           for i in $(seq 1 15); do
@@ -87,6 +104,7 @@ jobs:
           done
 
       - name: Write YouTube cookies from Secret (if configured)
+        if: inputs.source_release_tag == ''
         env:
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: |
@@ -95,23 +113,50 @@ jobs:
             chmod 600 cookies.txt
           fi
 
-      - name: Download YouTube video, detect highlights & render Shorts
+      - name: Detect highlights & render Viral Shorts
         env:
           PYTHONUNBUFFERED: "1"
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          INPUT_URL: ${{ inputs.youtube_url }}
+          SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
+          INPUT_TOP_N: ${{ inputs.top_n }}
+          INPUT_MIN_SEC: ${{ inputs.min_sec }}
+          INPUT_MAX_SEC: ${{ inputs.max_sec }}
+          INPUT_WHISPER: ${{ inputs.whisper_model }}
+          INPUT_PAYOFF: ${{ inputs.payoff_text }}
+          INPUT_STYLE: ${{ inputs.style_preset }}
         run: |
-          python -m engine.pipeline "${{ inputs.youtube_url }}" \
-            --out-dir output \
-            --flat-output \
-            --top-n "${{ inputs.top_n }}" \
-            --min-sec "${{ inputs.min_sec }}" \
-            --max-sec "${{ inputs.max_sec }}" \
-            --whisper-model "${{ inputs.whisper_model }}" \
-            --payoff-text "${{ inputs.payoff_text }}" \
-            --style "${{ inputs.style_preset }}"
+          ARGS=(
+            --out-dir output
+            --flat-output
+            --top-n "$INPUT_TOP_N"
+            --min-sec "$INPUT_MIN_SEC"
+            --max-sec "$INPUT_MAX_SEC"
+            --whisper-model "$INPUT_WHISPER"
+            --payoff-text "$INPUT_PAYOFF"
+            --style "$INPUT_STYLE"
+          )
+          if [ -n "$SOURCE_RELEASE_TAG" ]; then
+            SRC_FILE=$(find bridge_src -maxdepth 1 -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" -o -name "*.mov" \) | head -n 1)
+            if [ -z "$SRC_FILE" ]; then
+              echo "ERROR: No video file found in bridge_src for tag $SOURCE_RELEASE_TAG"
+              exit 1
+            fi
+            if [ -f "bridge_src/source.info.json" ]; then
+              ARGS+=(--info-json "bridge_src/source.info.json")
+            fi
+            echo "Using 0-cookie Local Bridge source: $SRC_FILE"
+            python -m engine.pipeline "$SRC_FILE" "${ARGS[@]}"
+          else
+            if [ -z "$INPUT_URL" ]; then
+              echo "ERROR: Provide either youtube_url or source_release_tag"
+              exit 1
+            fi
+            python -m engine.pipeline "$INPUT_URL" "${ARGS[@]}"
+          fi
 
       - name: Write Job Summary
         if: always() && hashFiles('output/result.json') != ''
@@ -182,6 +227,17 @@ jobs:
           git add .
           git commit -m "Preview MP4 for run ${{ github.run_id }}"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" preview-media:preview-media
+
+      - name: Cleanup temporary Local Bridge source release
+        if: success() && inputs.source_release_tag != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RELEASE_TAG: ${{ inputs.source_release_tag }}
+        run: |
+          if [[ "$SOURCE_RELEASE_TAG" == src-* ]]; then
+            gh release delete "$SOURCE_RELEASE_TAG" --yes --cleanup-tag || true
+          fi
 
   deploy-preview:
     needs: build-shorts

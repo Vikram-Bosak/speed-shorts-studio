@@ -11,3 +11,5 @@ sample_input.mp4
 remotion/public/clip.mp4
 remotion/public/timeline.json
 .remotion/
+local_bridge/.env
+local_bridge/tmp/

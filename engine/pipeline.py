@@ -36,6 +36,7 @@ def run_pipeline(
     payoff_text: str = "*BRO GOT HUMBLED*",
     style_name: str = "speed_hype",
     flat_output: bool = False,
+    info_json: Path | None = None,
 ) -> dict:
     """Process a YouTube URL or local video path into edited 9:16 60fps Shorts."""
     logger = LiveActivityLogger()
@@ -114,9 +115,9 @@ def run_pipeline(
         scan_media_path = Path(source).resolve()
         if not scan_media_path.exists():
             raise FileNotFoundError(f"Video file not found: {scan_media_path}")
-        info_candidate = scan_media_path.with_suffix(".info.json")
+        info_candidate = Path(info_json).resolve() if info_json else scan_media_path.with_suffix(".info.json")
         info = json.loads(info_candidate.read_text(encoding="utf-8")) if info_candidate.exists() else {}
-        project_id = scan_media_path.stem
+        project_id = info.get("id") or scan_media_path.stem
         video_title = info.get("title", project_id)
 
     base_out = out_dir or OUTPUT_DIR
@@ -277,6 +278,12 @@ def main() -> None:
         action="store_true",
         help="Write MP4s and result.json directly into --out-dir (for GitHub Actions)",
     )
+    parser.add_argument(
+        "--info-json",
+        type=Path,
+        default=None,
+        help="Optional yt-dlp .info.json (heatmap, title, id) for local source MP4",
+    )
     args = parser.parse_args()
 
     run_pipeline(
@@ -291,6 +298,7 @@ def main() -> None:
         payoff_text=args.payoff_text,
         style_name=args.style,
         flat_output=args.flat_output,
+        info_json=args.info_json,
     )
 
 

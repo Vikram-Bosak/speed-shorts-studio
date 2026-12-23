@@ -39,6 +39,12 @@ def _base_yt_dlp_args(
         find_yt_dlp(),
         "--no-playlist",
         "--no-warnings",
+        "--sleep-requests",
+        "1",
+        "--retries",
+        "3",
+        "--fragment-retries",
+        "3",
         "--js-runtimes",
         f"node:{NODE_BIN}",
         "--remote-components",
@@ -79,21 +85,38 @@ def _run_ytdlp_with_fallbacks(
         reel_url = re.sub(r"instagram\.com/(?:p|reels)/", "instagram.com/reel/", url)
         strategies.append(("instagram /reel/ + chrome", reel_url, False, ["--impersonate", "chrome"]))
     else:
+        pot_arg = "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"
         if has_usable_cookies:
-            strategies.append(("with cookies", url, True, None))
+            strategies.extend(
+                [
+                    (
+                        "with cookies + PO-Token",
+                        url,
+                        True,
+                        ["--extractor-args", pot_arg],
+                    ),
+                    (
+                        "with cookies + web_safari/tv/mweb",
+                        url,
+                        True,
+                        ["--extractor-args", f"youtube:player_client=web_safari,tv,mweb;{pot_arg}"],
+                    ),
+                    ("with cookies (default)", url, True, None),
+                ]
+            )
         strategies.extend(
             [
                 (
                     "cookie-less + PO-Token",
                     url,
                     False,
-                    ["--extractor-args", "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"],
+                    ["--extractor-args", pot_arg],
                 ),
                 (
                     "tv + web_safari + mweb clients",
                     url,
                     False,
-                    ["--extractor-args", "youtube:player_client=tv,web_safari,mweb;youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"],
+                    ["--extractor-args", f"youtube:player_client=tv,web_safari,mweb;{pot_arg}"],
                 ),
                 (
                     "android_vr + ios clients",
@@ -105,6 +128,8 @@ def _run_ytdlp_with_fallbacks(
         )
 
     errors: list[str] = []
+    cookie_attempts = sum(1 for _, _, uc, _ in strategies if uc)
+    cookie_failures = 0
     for idx, (strat_name, target_url, use_cookies, extra_args) in enumerate(strategies, start=1):
         cmd = [
             *_base_yt_dlp_args(cookies, use_cookies=use_cookies, extra_args=extra_args),
@@ -118,15 +143,17 @@ def _run_ytdlp_with_fallbacks(
 
         err_txt = (proc.stderr or proc.stdout or "").strip()
         low = err_txt.lower()
-        if use_cookies and (
-            "no longer valid" in low
-            or "sign in to confirm" in low
-            or "cookies" in low
-            or "bot" in low
-        ):
-            _COOKIES_INVALIDATED = True
-            if log_fn:
-                log_fn(f"YouTube cookies expired/rejected; switching to cookie-less mode ({label})...")
+        if use_cookies:
+            cookie_failures += 1
+            if cookie_failures >= cookie_attempts and (
+                "no longer valid" in low
+                or "sign in to confirm" in low
+                or "cookies" in low
+                or "bot" in low
+            ):
+                _COOKIES_INVALIDATED = True
+                if log_fn:
+                    log_fn(f"All cookie strategies rejected; switching to cookie-less mode ({label})...")
 
         last_lines = [ln.strip() for ln in err_txt.splitlines() if ln.strip()][-3:]
         errors.append(f"[{strat_name}] " + " | ".join(last_lines))

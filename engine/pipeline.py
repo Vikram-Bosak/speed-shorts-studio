@@ -146,14 +146,69 @@ def run_pipeline(
     if not clips:
         raise RuntimeError("No valid highlight clips found.")
 
+    # Log safe cookie file presence (never contents)
+    active_cookies = cookies or (ROOT_DIR / "cookies.txt")
+    if is_url:
+        if active_cookies.exists():
+            c_lines = len(active_cookies.read_text(encoding="utf-8", errors="ignore").splitlines())
+            logger.log(f"Loaded cookies.txt ({c_lines} lines)", force_flush=True)
+        else:
+            logger.log("No cookies.txt found — using cookie-less PO-Token mode", force_flush=True)
+
     clip_style_names = pick_clip_style_names(style_name, len(clips), seed=project_id)
     logger.log(
         f"Selected {len(clips)} viral clip(s) | style plan: {', '.join(clip_style_names)}",
         force_flush=True,
     )
 
+    # IMPORTANT: For long videos, batch-download ALL HD sections UP FRONT while cookies are fresh
+    # (instead of waiting 15+ min between Clip 1 and Clip 5 during HyperFrames rendering!).
+    prepared_clips: list[tuple[HighlightClip, Path, HighlightClip, object]] = []
+    if two_stage_sections:
+        logger.log(
+            f"Batch-downloading all {len(clips)} HD section(s) now while YouTube cookies are fresh...",
+            force_flush=True,
+        )
+        for clip in clips:
+            idx_num = clip.index + 1
+            orig_start, orig_end = clip.start_sec, clip.end_sec
+            logger.log(
+                f"Section {idx_num}/{len(clips)}: downloading HD {orig_start:.1f}s -> {orig_end:.1f}s...",
+                force_flush=True,
+            )
+            try:
+                clip_video_path = download_youtube_section(
+                    source,
+                    downloads_dir,
+                    f"{project_id}_sec_{idx_num:02d}",
+                    orig_start,
+                    orig_end,
+                    cookies_path=cookies,
+                    log_fn=lambda m: logger.log(m, force_flush=True),
+                )
+            except Exception as exc:
+                if prepared_clips:
+                    logger.log(
+                        f"WARNING: Section {idx_num}/{len(clips)} failed ({str(exc).splitlines()[0]}); continuing with {len(prepared_clips)} downloaded clip(s).",
+                        force_flush=True,
+                    )
+                    continue
+                logger.log(f"ERROR: {exc}", force_flush=True)
+                raise
+            local_clip: HighlightClip = replace(
+                clip,
+                start_sec=0.0,
+                end_sec=round(orig_end - orig_start, 2),
+                payoff_sec=round(clip.payoff_sec - orig_start, 2),
+            )
+            local_rms, _ = extract_audio_rms(clip_video_path, bin_sec=0.25)
+            prepared_clips.append((clip, clip_video_path, local_clip, local_rms))
+    else:
+        for clip in clips:
+            prepared_clips.append((clip, scan_media_path, clip, rms_curve))
+
     results: list[dict] = []
-    for clip in clips:
+    for clip, clip_video_path, local_clip, local_rms in prepared_clips:
         idx_num = clip.index + 1
         orig_start, orig_end = clip.start_sec, clip.end_sec
         clip_style_name = clip_style_names[clip.index]
@@ -165,32 +220,6 @@ def run_pipeline(
             whisper_model=whisper_model,
             watermark_text=watermark,
         )
-
-        if two_stage_sections:
-            logger.log(
-                f"Clip {idx_num}/{len(clips)}: downloading HD section {orig_start:.1f}s -> {orig_end:.1f}s...",
-                force_flush=True,
-            )
-            clip_video_path = download_youtube_section(
-                source,
-                downloads_dir,
-                f"{project_id}_sec_{idx_num:02d}",
-                orig_start,
-                orig_end,
-                cookies_path=cookies,
-                log_fn=lambda m: logger.log(m, force_flush=True),
-            )
-            local_clip: HighlightClip = replace(
-                clip,
-                start_sec=0.0,
-                end_sec=round(orig_end - orig_start, 2),
-                payoff_sec=round(clip.payoff_sec - orig_start, 2),
-            )
-            local_rms, _ = extract_audio_rms(clip_video_path, bin_sec=0.25)
-        else:
-            clip_video_path = scan_media_path
-            local_clip = clip
-            local_rms = rms_curve
 
         scene_cuts = detect_scene_cuts_ffmpeg(
             clip_video_path,

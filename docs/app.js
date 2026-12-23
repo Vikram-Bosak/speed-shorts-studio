@@ -135,7 +135,7 @@ function syncCookiesViaExtension({ repo, token, openTab = false, focusTab = fals
   });
 }
 
-async function handleManualExtSync(openTab) {
+async function handleManualExtSync(openTab, focusTab = false) {
   saveSettings();
   const repo = els.ghRepo.value.trim();
   const token = els.ghToken.value.trim();
@@ -152,7 +152,13 @@ async function handleManualExtSync(openTab) {
   els.ytCookiesMsg.textContent = openTab
     ? "🌐 नया YouTube टैब खोलकर ताज़ा cookies सेव हो रही हैं..."
     : "🍪 ब्राउज़र से YouTube cookies ऑटो-सिंक हो रही हैं...";
-  const res = await syncCookiesViaExtension({ repo, token, openTab, focusTab: openTab });
+  const res = await syncCookiesViaExtension({
+    repo,
+    token,
+    openTab,
+    focusTab: Boolean(openTab && focusTab),
+    autoCloseTab: Boolean(openTab && !focusTab),
+  });
   if (!res?.ok) {
     els.ytCookiesMsg.textContent = `❌ ${res?.error || "Sync failed"}`;
     return;
@@ -756,12 +762,18 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
     els.btnGenerate.disabled = false;
 
     if (target.conclusion !== "success") {
+      const isContentUnavail = /content isn.t available/i.test(liveLogs || "");
       const isBotOrCookieErr = /not a bot|cookies|sign in/i.test(liveLogs || "");
-      const fixTipHtml = isBotOrCookieErr
+      const fixTipHtml = isContentUnavail
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
-            <strong>⚠️ YouTube Cookies Expired / Bot Check:</strong> GitHub Actions IP पर चलने के लिए ताज़ा <code>YOUTUBE_COOKIES</code> ज़रूरी हैं।<br/>
-            • <strong>तुरंत यहीं फिक्स करें:</strong> Chrome <strong>Incognito</strong> टैब में YouTube खोलकर कुकीज़ कॉपी करें, नीचे बटन दबाकर सीधे इसी पेज में सेव करें, और फिर Incognito टैब बंद कर दें:<br/>
-            <button type="button" id="btnFixCookiesInline" class="btn btn-accent btn-sm" style="margin-top:6px;">🍪 यहीं से YOUTUBE_COOKIES अपडेट करें</button>
+            <strong>⚠️ YouTube Temporary IP Block:</strong> YouTube ने इस GitHub runner IP को अस्थायी रूप से ब्लॉक किया है (cookies खराब नहीं हैं)।<br/>
+            • बस दोबारा <strong>Start</strong> दबाएँ — नया runner IP मिलेगा और डाउनलोड चल जाएगा।
+          </div>`
+        : isBotOrCookieErr
+        ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
+            <strong>⚠️ YouTube Bot / Cookie Rotation Check:</strong> अगर Chrome में उसी YouTube अकाउंट का टैब खुला हो, तो Google बीच में cookie rotate कर देता है।<br/>
+            • <strong>टिप:</strong> अलग (secondary) Google अकाउंट यूज़ करें, और HyperFrames की जगह 5 क्लिप के लिए <strong>FFmpeg Pro</strong> चुनें या दोबारा Start करें।<br/>
+            <button type="button" id="btnFixCookiesInline" class="btn btn-accent btn-sm" style="margin-top:6px;">🍪 YOUTUBE_COOKIES अपडेट करें</button>
           </div>`
         : "";
       els.activeRunBox.className = "run-box";
@@ -912,8 +924,8 @@ els.btnCloseExtPanel?.addEventListener("click", () => els.extDownloadPanel?.clas
 els.btnOpenCookiesSetup?.addEventListener("click", openCookiesEditor);
 els.btnVerifyGh.addEventListener("click", () => verifyGithubConnection(false));
 els.btnSaveYtCookies?.addEventListener("click", saveYoutubeCookiesSecret);
-els.btnExtSyncCookies?.addEventListener("click", () => handleManualExtSync(false));
-els.btnExtOpenYtSync?.addEventListener("click", () => handleManualExtSync(true));
+els.btnExtSyncCookies?.addEventListener("click", () => handleManualExtSync(true));
+els.btnExtOpenYtSync?.addEventListener("click", () => handleManualExtSync(true, true));
 els.ytCookiesFile?.addEventListener("change", async (e) => {
   const file = e.target?.files?.[0];
   if (!file) return;

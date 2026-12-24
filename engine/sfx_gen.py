@@ -205,14 +205,7 @@ def ensure_default_sfx(force_regen: bool = False) -> dict[str, Path]:
 
 
 def find_bgm(explicit_bgm: Path | None = None) -> Path | None:
-    """Return user-provided BGM or first audio file found in assets/bgm."""
-    from .config import BGM_DIR
-
+    """BGM disabled by default: return only an explicitly passed file (no random auto music)."""
     if explicit_bgm and explicit_bgm.exists():
         return explicit_bgm
-    BGM_DIR.mkdir(parents=True, exist_ok=True)
-    tracks = sorted(
-        p for p in BGM_DIR.iterdir()
-        if p.is_file() and p.suffix.lower() in {".mp3", ".wav", ".m4a", ".ogg"}
-    )
-    return tracks[0] if tracks else None
+    return None

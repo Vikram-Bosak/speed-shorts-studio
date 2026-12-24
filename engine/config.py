@@ -52,33 +52,33 @@ class EditStyleConfig:
     color_warn: str = "#FFD900"     # bright golden yellow (SO WE HAVE TO HURRY, WAIT)
     color_pink: str = "#FF3BD4"     # magenta/pink flash wash
 
-    # Video grading & Glow/Bloom (clean natural base; color accents appear only in brief windows)
-    enable_video_glow: bool = True
-    video_glow_opacity: float = 0.13
-    video_sharpen: float = 0.85
-    video_contrast: float = 1.08
-    video_saturation: float = 1.08
-    enable_vignette: bool = True
+    # Video grading (100% natural original colors — ZERO color tints, flashes, glow wash, or vignette)
+    enable_video_glow: bool = False
+    video_glow_opacity: float = 0.0
+    video_sharpen: float = 0.45
+    video_contrast: float = 1.0
+    video_saturation: float = 1.0
+    enable_vignette: bool = False
 
-    # Visual triggers & Payoff
-    enable_color_flashes: bool = True
-    enable_bw_flash: bool = True
-    enable_payoff_white_flash: bool = True
+    # Visual triggers & Payoff (clean Zoom-In / Zoom-Out + face focus only; NO color/B&W/white flashes)
+    enable_color_flashes: bool = False
+    enable_bw_flash: bool = False
+    enable_payoff_white_flash: bool = False
     enable_punch_zooms: bool = True
-    slowmo_factor: float = 0.25  # 0.25x speed = 4x duration
+    slowmo_factor: float = 0.35
     slowmo_source_window_sec: float = 1.0
-    shake_strength_px: int = 16
-    shake_freq_hz: float = 20.0
-    berlin_saturation: float = 0.38
-    berlin_contrast: float = 1.18
-    show_skull: bool = True
-    payoff_color: str = "red"  # "red" | "green"
-    fade_out_sec: float = 0.45
+    shake_strength_px: int = 8
+    shake_freq_hz: float = 16.0
+    berlin_saturation: float = 1.0
+    berlin_contrast: float = 1.0
+    show_skull: bool = False
+    payoff_color: str = "green"  # "red" | "green"
+    fade_out_sec: float = 0.35
 
-    # Audio mixing (reference: 17-25 punchy hits/min, -13.2 to -14.2 dB mean loudness)
-    bgm_volume_db: float = -9.5
+    # Audio mixing (original voice + SFX ONLY; zero background music)
+    bgm_volume_db: float = -60.0
     sfx_volume_db: float = -0.5
-    target_lufs: float = -13.0
+    target_lufs: float = -13.5
 
     # Clip selection (5 viral clips per video, longer story arc)
     min_clip_sec: float = 24.0

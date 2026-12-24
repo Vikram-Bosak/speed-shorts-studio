@@ -103,19 +103,21 @@ def _prepare_graded_segments(
         check=True,
     )
 
-    # Buildup: sharpen + rich contrast/saturation + soft highlight bloom/glow + subtle vignette
+    # Buildup: natural original video colors (NO tint, NO color glow wash, NO vignette!)
     buildup_mp4 = assets_dir / "buildup.mp4"
-    grade = (
-        f"unsharp=5:5:{style.video_sharpen:.2f}:5:5:0.0,"
-        f"eq=contrast={style.video_contrast:.2f}:saturation={style.video_saturation:.2f}:brightness=0.015"
-    )
+    grade_parts = []
+    if style.video_sharpen > 0.05:
+        grade_parts.append(f"unsharp=5:5:{style.video_sharpen:.2f}:5:5:0.0")
+    if abs(style.video_contrast - 1.0) > 0.01 or abs(style.video_saturation - 1.0) > 0.01:
+        grade_parts.append(f"eq=contrast={style.video_contrast:.2f}:saturation={style.video_saturation:.2f}")
     if style.enable_vignette:
-        grade += ",vignette=angle=PI/4.6"
+        grade_parts.append("vignette=angle=PI/4.6")
+    grade = ("," + ",".join(grade_parts)) if grade_parts else ""
 
     if style.enable_video_glow:
         glow_op = max(0.05, min(0.45, float(style.video_glow_opacity)))
         b_filter = (
-            f"[0:v]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS,{grade},split=2[gm][gs];"
+            f"[0:v]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS{grade},split=2[gm][gs];"
             f"[gs]eq=brightness=-0.16:contrast=1.45,gblur=sigma=18[gb];"
             f"[gm][gb]blend=all_mode=screen:all_opacity={glow_op:.2f},setsar=1[vout];"
             f"[0:a]atrim=start=0:end={raw_payoff_rel:.3f},asetpts=PTS-STARTPTS,"
@@ -123,7 +125,7 @@ def _prepare_graded_segments(
         )
     else:
         b_filter = (
-            f"[0:v]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS,{grade},setsar=1[vout];"
+            f"[0:v]trim=start=0:end={raw_payoff_rel:.3f},setpts=PTS-STARTPTS{grade},setsar=1[vout];"
             f"[0:a]atrim=start=0:end={raw_payoff_rel:.3f},asetpts=PTS-STARTPTS,"
             f"afade=t=out:st={max(0.0, raw_payoff_rel - 0.10):.3f}:d=0.10[aout]"
         )
@@ -140,14 +142,17 @@ def _prepare_graded_segments(
         check=True,
     )
 
-    # Payoff slow-mo segment: Berlin desaturated grade + motion trail + subtle blur (muted; SFX boom plays separately)
+    # Payoff slow-mo segment: keep 100% natural original color (NO gray/black desaturated wash, NO blur!)
     payoff_mp4 = assets_dir / "payoff.mp4"
     pts_mult = 1.0 / style.slowmo_factor
+    p_grade = (
+        f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast},"
+        if (abs(style.berlin_saturation - 1.0) > 0.01 or abs(style.berlin_contrast - 1.0) > 0.01)
+        else ""
+    )
     p_vf = (
         f"trim=start={raw_payoff_rel:.3f}:end={raw_payoff_rel + slowmo_src_dur:.3f},"
-        f"setpts={pts_mult:.2f}*(PTS-STARTPTS),fps={style.fps},"
-        f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast}:brightness=-0.02,"
-        f"tmix=frames=3:weights='1 2 4',gblur=sigma=2.4,setsar=1"
+        f"setpts={pts_mult:.2f}*(PTS-STARTPTS),fps={style.fps},{p_grade}setsar=1"
     )
     subprocess.run(
         [
@@ -303,13 +308,10 @@ def generate_hyperframes_project(
             f'      <audio id="bgm-track" src="{bgm_rel}" data-start="0" data-duration="{total_out_dur:.3f}" data-volume="{bgm_vol}" data-track-index="{12 + len(lane_ends)}"></audio>'
         )
 
-    # Brief, isolated color-accent windows (2–4s max each, never tinting the whole video!)
-    flash_list = [
-        {"t": 0.0, "color": "#FFFFFF", "peak": 0.38, "in_dur": 0.0, "dur": 0.22},
-    ]
+    # NO color, white, or B&W flash overlays unless explicitly enabled in style
+    flash_list: list[dict] = []
     if style.enable_color_flashes:
         hex_map = {"pink": "#FF3BD4", "yellow": "#FFD900", "red": "#FF1E1E", "green": "#2BFF1A"}
-        # Pick at most 2 well-spaced moments so most of the video stays clean natural color
         picked_cues = [
             cue for cue in clip.beat_cues
             if 2.2 <= float(cue["rel_sec"]) < raw_payoff_rel - 3.5

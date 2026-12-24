@@ -200,12 +200,8 @@ def render_short_ffmpeg(
         check=True,
     )
 
-    # Step 2: Brief 2-3s color-accent windows (NOT whole video!) + opening white flash + B&W beat
-    flash_filters = [
-        # Crisp opening hook white flash (0.20s)
-        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.38:t=fill:enable='between(t,0.00,0.09)'",
-        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.15:t=fill:enable='between(t,0.09,0.20)'",
-    ]
+    # Step 2: ZERO color/white/B&W flashes unless explicitly enabled in style
+    flash_filters: list[str] = []
     if style.enable_color_flashes:
         flash_hex = {
             "pink": "0xFF3BD4",
@@ -213,7 +209,6 @@ def render_short_ffmpeg(
             "red": "0xFF1E1E",
             "green": "0x2BFF1A",
         }
-        # Only 2 brief 2-3s color-accent moments in the middle so the rest stays clean natural video!
         picked_cues = [
             c for c in clip.beat_cues
             if 2.2 <= float(c["rel_sec"]) < raw_payoff_rel - 3.5
@@ -233,7 +228,7 @@ def render_short_ffmpeg(
             flash_filters.append(
                 f"eq=saturation=0.0:contrast=1.22:enable='between(t,{bw_t + 0.35:.2f},{bw_t + 1.85:.2f})'"
             )
-    flash_chain = "," + ",".join(flash_filters)
+    flash_chain = ("," + ",".join(flash_filters)) if flash_filters else ""
 
     # Smooth dynamic camera Zoom-In / Zoom-Out breathing + speaker-focus punch-in zooms!
     zoom_chain = ""
@@ -253,11 +248,10 @@ def render_short_ffmpeg(
             f"crop={style.width}:{style.height}:'(iw-{style.width})/2':'(ih-{style.height})*0.38'"
         )
 
-    # Video clarity + rich grade + vignette (matches sharp vibrant look in all 5 HD frames)
-    grade_chain = (
-        f",unsharp=5:5:{style.video_sharpen:.2f}:5:5:0.0,"
-        f"eq=contrast={style.video_contrast:.2f}:saturation={style.video_saturation:.2f}:brightness=0.015"
-    )
+    # Natural clean video (subtle sharpness only — NO color tint or vignette!)
+    grade_chain = f",unsharp=5:5:{style.video_sharpen:.2f}:5:5:0.0" if style.video_sharpen > 0.05 else ""
+    if abs(style.video_contrast - 1.0) > 0.01 or abs(style.video_saturation - 1.0) > 0.01:
+        grade_chain += f",eq=contrast={style.video_contrast:.2f}:saturation={style.video_saturation:.2f}"
     if style.enable_vignette:
         grade_chain += ",vignette=angle=PI/4.6"
 
@@ -310,10 +304,8 @@ def render_short_ffmpeg(
         f"[vpost_in]trim=start={raw_payoff_rel:.3f}:end={raw_payoff_rel + slowmo_src_dur:.3f},"
         f"setpts={pts_mult:.2f}*(PTS-STARTPTS),"
         f"fps={style.fps},"
-        f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast}:brightness=-0.02,"
-        f"tmix=frames=3:weights='1 2 4',"
-        f"gblur=sigma=2.6,"
-        f"scale={pad_w}:{pad_h}:flags=bilinear,"
+        + (f"eq=saturation={style.berlin_saturation}:contrast={style.berlin_contrast}," if (abs(style.berlin_saturation - 1.0) > 0.01 or abs(style.berlin_contrast - 1.0) > 0.01) else "")
+        + f"scale={pad_w}:{pad_h}:flags=bilinear,"
         f"crop={style.width}:{style.height}:"
         f"x='{amp}+{amp}*sin(2*PI*{freq}*t)*cos(2*PI*3.7*t)':"
         f"y='{amp}+{amp}*cos(2*PI*{freq * 0.85}*t)'"

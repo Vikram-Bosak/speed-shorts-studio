@@ -86,6 +86,55 @@ def verify_folder_access(access_token: str, folder_id: str) -> dict:
     return data
 
 
+def ensure_drive_folder(access_token: str, folder_name: str, parent_id: str = "") -> dict:
+    """Find an existing non-trashed Drive folder by name, or create a new dedicated one."""
+    safe_name = folder_name.replace("'", "\\'")
+    q = f"mimeType='application/vnd.google-apps.folder' and name='{safe_name}' and trashed=false"
+    if parent_id:
+        q += f" and '{parent_id}' in parents"
+    search_url = (
+        "https://www.googleapis.com/drive/v3/files?"
+        + urllib.parse.urlencode(
+            {
+                "q": q,
+                "fields": "files(id,name,webViewLink)",
+                "pageSize": "5",
+                "supportsAllDrives": "true",
+                "includeItemsFromAllDrives": "true",
+            }
+        )
+    )
+    req = urllib.request.Request(search_url, headers={"Authorization": f"Bearer {access_token}"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        files = json.loads(resp.read().decode("utf-8")).get("files", [])
+    if files:
+        f = files[0]
+        if f.get("id") and not f.get("webViewLink"):
+            f["webViewLink"] = f"https://drive.google.com/drive/folders/{f['id']}"
+        return f
+
+    meta: dict[str, object] = {
+        "name": folder_name,
+        "mimeType": "application/vnd.google-apps.folder",
+    }
+    if parent_id:
+        meta["parents"] = [parent_id]
+    create_req = urllib.request.Request(
+        "https://www.googleapis.com/drive/v3/files?fields=id,name,webViewLink&supportsAllDrives=true",
+        data=json.dumps(meta).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json; charset=UTF-8",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(create_req, timeout=30) as resp:
+        f = json.loads(resp.read().decode("utf-8"))
+    if f.get("id") and not f.get("webViewLink"):
+        f["webViewLink"] = f"https://drive.google.com/drive/folders/{f['id']}"
+    return f
+
+
 def _start_resumable_session(
     access_token: str,
     remote_name: str,
@@ -205,6 +254,11 @@ def main() -> None:
         action="store_true",
         help="Verify OAuth credentials & target folder access without uploading files",
     )
+    parser.add_argument(
+        "--ensure-folder",
+        default="",
+        help="Find or create a dedicated Google Drive folder by name and print its ID/link",
+    )
     args = parser.parse_args()
 
     client_id = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
@@ -222,6 +276,11 @@ def main() -> None:
         raise SystemExit(1)
 
     access_token = get_access_token(client_id, client_secret, refresh_token)
+
+    if args.ensure_folder:
+        folder = ensure_drive_folder(access_token, args.ensure_folder.strip(), parent_id=folder_id)
+        print(json.dumps(folder, indent=2))
+        return
 
     if args.test_only:
         info = verify_folder_access(access_token, folder_id)

@@ -16,6 +16,8 @@ const els = {
   driveRefreshToken: document.getElementById("driveRefreshToken"),
   btnSaveDrive: document.getElementById("btnSaveDrive"),
   btnTestDrive: document.getElementById("btnTestDrive"),
+  linkDriveFolderPanel: document.getElementById("linkDriveFolderPanel"),
+  linkDriveFolderInline: document.getElementById("linkDriveFolderInline"),
   driveMsg: document.getElementById("driveMsg"),
   autoUploadDrive: document.getElementById("autoUploadDrive"),
   btnOpenExtSetup: document.getElementById("btnOpenExtSetup"),
@@ -516,6 +518,31 @@ function openDrivePanel() {
   els.drivePanel?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function extractDriveFolderId(raw) {
+  const s = (raw || "").trim();
+  if (!s) return "";
+  const m1 = s.match(/\/folders\/([a-zA-Z0-9_-]{10,})/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  if (m2) return m2[1];
+  return /^[a-zA-Z0-9_-]{10,}$/.test(s) ? s : "";
+}
+
+function updateDriveFolderLinks() {
+  const fid = extractDriveFolderId(els.driveFolderId?.value || "");
+  const href = fid ? `https://drive.google.com/drive/folders/${fid}` : "";
+  [els.linkDriveFolderPanel, els.linkDriveFolderInline].forEach((el) => {
+    if (!el) return;
+    if (href) {
+      el.href = href;
+      el.classList.remove("hidden");
+    } else {
+      el.href = "#";
+      el.classList.add("hidden");
+    }
+  });
+}
+
 function setDriveBadges(online, labelText) {
   const cls = online ? "pill-status online" : "pill-status offline";
   if (els.driveStatusBadge) {
@@ -526,6 +553,7 @@ function setDriveBadges(online, labelText) {
     els.driveInlineBadge.className = cls;
     els.driveInlineBadge.textContent = labelText;
   }
+  updateDriveFolderLinks();
 }
 
 async function encryptAndSaveSecret(repo, secretName, plainValue, pkCache = null) {
@@ -1266,7 +1294,11 @@ els.btnConfigureDriveInline?.addEventListener("click", openDrivePanel);
 els.btnSaveDrive?.addEventListener("click", saveDriveSecrets);
 els.btnTestDrive?.addEventListener("click", testDriveConnection);
 els.autoUploadDrive?.addEventListener("change", saveSettings);
-els.driveFolderId?.addEventListener("change", saveSettings);
+els.driveFolderId?.addEventListener("input", updateDriveFolderLinks);
+els.driveFolderId?.addEventListener("change", () => {
+  saveSettings();
+  updateDriveFolderLinks();
+});
 els.btnOpenExtSetup?.addEventListener("click", () => {
   els.extDownloadPanel?.classList.toggle("hidden");
   if (!els.extDownloadPanel?.classList.contains("hidden")) {
@@ -1330,6 +1362,7 @@ els.previewTabs.querySelectorAll(".tab").forEach((btn) => {
 
 // Init
 loadSettings();
+updateDriveFolderLinks();
 updatePreview();
 window.postMessage({ source: "SSS_PAGE", type: "SSS_EXT_PING" }, "*");
 // Prefill video URL when opened from Speed Tracker ("⚡ Edit in Studio")

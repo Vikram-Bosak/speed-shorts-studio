@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224a" />
+  <link rel="stylesheet" href="styles.css?v=20261224b" />
 </head>
 <body>
   <div class="app-shell">
@@ -292,7 +292,10 @@
         <div class="card">
           <div class="card-header">
             <h2>4. Live Activity Logs &amp; Output</h2>
-            <button id="btnRefreshRuns" class="btn btn-secondary btn-sm" type="button">↻ Refresh Runs</button>
+            <div class="row-actions">
+              <a id="linkDriveFolderHeader" class="btn btn-secondary btn-sm" href="https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La" target="_blank" rel="noopener" style="text-decoration:none;">📂 Drive Folder ↗</a>
+              <button id="btnRefreshRuns" class="btn btn-secondary btn-sm" type="button">↻ Refresh Runs</button>
+            </div>
           </div>
           <div id="activeRunBox" class="run-box empty">
             अभी कोई जॉब चालू नहीं है। YouTube लिंक डालकर "Start Cloud Machine &amp; Edit Viral Shorts" दबाएँ—यहाँ रियल-टाइम लॉग्स दिखेंगे।
@@ -337,6 +340,10 @@
             <video id="outputVideoPlayer" class="output-player" controls playsinline preload="metadata"></video>
             <div id="playerMeta" class="preview-caption">रन पूरा होने पर या History में "▶ Play" दबाने पर वीडियो यहाँ प्ले होगा।</div>
             <div id="playerActions" class="output-links" style="justify-content:center;"></div>
+            <div class="drive-folder-bar">
+              <span>📁 Folder: <strong>IShowSpeed Shorts Studio</strong></span>
+              <a id="linkDriveFolderPlayer" href="https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La" target="_blank" rel="noopener">📂 Open Folder ↗</a>
+            </div>
           </div>
         </div>
       </aside>
@@ -344,6 +351,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261224c"></script>
+  <script src="app.js?v=20261224d"></script>
 </body>
 </html>

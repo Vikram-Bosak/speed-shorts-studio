@@ -19,6 +19,8 @@ const els = {
   btnTestDrive: document.getElementById("btnTestDrive"),
   linkDriveFolderPanel: document.getElementById("linkDriveFolderPanel"),
   linkDriveFolderInline: document.getElementById("linkDriveFolderInline"),
+  linkDriveFolderHeader: document.getElementById("linkDriveFolderHeader"),
+  linkDriveFolderPlayer: document.getElementById("linkDriveFolderPlayer"),
   driveMsg: document.getElementById("driveMsg"),
   autoUploadDrive: document.getElementById("autoUploadDrive"),
   btnOpenExtSetup: document.getElementById("btnOpenExtSetup"),
@@ -529,10 +531,20 @@ function extractDriveFolderId(raw) {
   return /^[a-zA-Z0-9_-]{10,}$/.test(s) ? s : "";
 }
 
-function updateDriveFolderLinks() {
+function getActiveDriveFolderUrl(overrideUrl = "") {
+  if (overrideUrl) return overrideUrl;
   const fid = extractDriveFolderId(els.driveFolderId?.value || "") || DEFAULT_DRIVE_FOLDER_ID;
-  const href = fid ? `https://drive.google.com/drive/folders/${fid}` : "";
-  [els.linkDriveFolderPanel, els.linkDriveFolderInline].forEach((el) => {
+  return fid ? `https://drive.google.com/drive/folders/${fid}` : "";
+}
+
+function updateDriveFolderLinks() {
+  const href = getActiveDriveFolderUrl();
+  [
+    els.linkDriveFolderPanel,
+    els.linkDriveFolderInline,
+    els.linkDriveFolderHeader,
+    els.linkDriveFolderPlayer,
+  ].forEach((el) => {
     if (!el) return;
     if (href) {
       el.href = href;
@@ -1160,6 +1172,10 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
       })
       .join("");
     const anyMissingDrive = assets.some((a) => !dLinks[a.name]);
+    const folderUrl = getActiveDriveFolderUrl(relInfo?.resultJson?.drive_folder_url || "");
+    const folderLabel = folderUrl.includes(DEFAULT_DRIVE_FOLDER_ID)
+      ? "IShowSpeed Shorts Studio"
+      : "Google Drive Folder";
 
     els.activeRunBox.className = "run-box";
     els.activeRunBox.innerHTML = `
@@ -1177,6 +1193,7 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
         ${downloadLinks}
         <a class="link-gh" href="${target.html_url}" target="_blank" rel="noopener">GitHub Run ↗</a>
       </div>
+      ${folderUrl ? `<div class="drive-folder-bar"><span>📁 Google Drive Folder: <strong>${folderLabel}</strong></span><a href="${folderUrl}" target="_blank" rel="noopener">📂 Open Folder ↗</a></div>` : ""}
     `;
     els.activeRunBox.querySelectorAll(".js-upload-drive").forEach((btn) => {
       btn.addEventListener("click", () => uploadReleaseClipToDrive(btn.dataset.run, btn.dataset.file, btn, false));

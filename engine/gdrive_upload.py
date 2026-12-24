@@ -223,8 +223,12 @@ def upload_video_resumable(
     raise RuntimeError(f"Drive upload ended unexpectedly without final response for {name}")
 
 
-def update_result_json_with_drive_links(result_json_path: Path, uploaded: list[dict]) -> None:
-    """Attach drive_file_id and drive_url onto matching clips in result.json."""
+def update_result_json_with_drive_links(
+    result_json_path: Path,
+    uploaded: list[dict],
+    folder_id: str = "",
+) -> None:
+    """Attach drive_file_id, drive_url, and folder link onto matching clips in result.json."""
     if not result_json_path.exists() or not uploaded:
         return
     data = json.loads(result_json_path.read_text(encoding="utf-8"))
@@ -235,6 +239,9 @@ def update_result_json_with_drive_links(result_json_path: Path, uploaded: list[d
             c["drive_file_id"] = hit["id"]
             c["drive_url"] = hit["webViewLink"]
     data["drive_links"] = {u["filename"]: u["webViewLink"] for u in uploaded}
+    if folder_id:
+        data["drive_folder_id"] = folder_id
+        data["drive_folder_url"] = f"https://drive.google.com/drive/folders/{folder_id}"
     result_json_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
@@ -312,7 +319,7 @@ def main() -> None:
         print(f"[gdrive] Uploaded {p.name} -> {item['webViewLink']}")
 
     if args.result_json:
-        update_result_json_with_drive_links(args.result_json, uploaded)
+        update_result_json_with_drive_links(args.result_json, uploaded, folder_id=folder_id)
 
     if args.out_json:
         args.out_json.parent.mkdir(parents=True, exist_ok=True)

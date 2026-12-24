@@ -40,7 +40,7 @@ def run_pipeline(
     min_sec: float = 24.0,
     max_sec: float = 55.0,
     whisper_model: str = "base.en",
-    payoff_text: str = "*BRO GOT HUMBLED*",
+    payoff_text: str = "",
     style_name: str = "auto_mix_5",
     flat_output: bool = False,
     info_json: Path | None = None,
@@ -366,7 +366,7 @@ def main() -> None:
     parser.add_argument("--min-sec", type=float, default=24.0, help="Minimum source clip length")
     parser.add_argument("--max-sec", type=float, default=55.0, help="Maximum source clip length")
     parser.add_argument("--whisper-model", default="base.en", help="faster-whisper model name")
-    parser.add_argument("--payoff-text", default="*BRO GOT HUMBLED*", help="Climax caption text")
+    parser.add_argument("--payoff-text", default="", help="Optional climax caption text (empty = none)")
     parser.add_argument("--watermark", default="", help="Optional subtle bottom watermark @handle")
     parser.add_argument(
         "--style",

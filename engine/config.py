@@ -27,9 +27,9 @@ class EditStyleConfig:
     height: int = 1440
     fps: int = 60
 
-    # Framing & tracking
-    crop_zoom_bias: float = 1.05
-    tracking_ema_alpha: float = 0.14
+    # Framing & tracking (tighter focus on speaking face)
+    crop_zoom_bias: float = 1.12
+    tracking_ema_alpha: float = 0.22
     tracking_sample_fps: float = 6.0
 
     # Captions: bold italic + 3-layer true neon glow centered at Y=50-51%
@@ -52,12 +52,12 @@ class EditStyleConfig:
     color_warn: str = "#FFD900"     # bright golden yellow (SO WE HAVE TO HURRY, WAIT)
     color_pink: str = "#FF3BD4"     # magenta/pink flash wash
 
-    # Video grading & Glow/Bloom (verified from full-res HD frames)
+    # Video grading & Glow/Bloom (clean natural base; color accents appear only in brief windows)
     enable_video_glow: bool = True
-    video_glow_opacity: float = 0.22
+    video_glow_opacity: float = 0.13
     video_sharpen: float = 0.85
-    video_contrast: float = 1.14
-    video_saturation: float = 1.22
+    video_contrast: float = 1.08
+    video_saturation: float = 1.08
     enable_vignette: bool = True
 
     # Visual triggers & Payoff

@@ -172,7 +172,7 @@ def generate_hyperframes_project(
     captions: list[CaptionChunk],
     style: EditStyleConfig,
     bgm_path: Path | None = None,
-    payoff_text: str = "*BRO GOT HUMBLED*",
+    payoff_text: str = "",
 ) -> dict:
     """Build a complete HyperFrames HTML+CSS+GSAP project matching deagzzzshorts style."""
     if project_dir.exists():
@@ -242,10 +242,16 @@ def generate_hyperframes_project(
         )
         cap_js_items.append({"id": cid, "start": round(ch.start_sec, 3), "end": round(end_t, 3)})
 
-    # Payoff title & optional skull
+    # Optional payoff title (ONLY shown when user explicitly sets payoff_text!) & optional skull
+    clean_payoff = (payoff_text or "").strip()
     payoff_hex = style.color_success if style.payoff_color == "green" else style.color_hype
-    payoff_inner = _build_word_spans(payoff_text or "*W SPEED*", payoff_hex, style, force_single=True)
     payoff_top_pct = 58 if style.show_skull else 51
+    payoff_html = (
+        f'    <div id="payoff-title" class="clip" data-start="{raw_payoff_rel:.3f}" data-duration="{slowmo_out_dur:.3f}" data-track-index="5">'
+        f'{_build_word_spans(clean_payoff, payoff_hex, style, force_single=True)}</div>'
+        if clean_payoff
+        else ""
+    )
     skull_html = (
         f'      <img id="payoff-skull" class="clip payoff-skull" src="assets/skull.png" alt="skull" '
         f'data-start="{raw_payoff_rel:.3f}" data-duration="{slowmo_out_dur:.3f}" data-track-index="5" />'
@@ -297,23 +303,31 @@ def generate_hyperframes_project(
             f'      <audio id="bgm-track" src="{bgm_rel}" data-start="0" data-duration="{total_out_dur:.3f}" data-volume="{bgm_vol}" data-track-index="{12 + len(lane_ends)}"></audio>'
         )
 
-    # Flash & zoom schedule JSON embedded deterministically into GSAP script
+    # Brief, isolated color-accent windows (2–4s max each, never tinting the whole video!)
     flash_list = [
-        {"t": 0.0, "color": "#FFFFFF", "peak": 0.50, "dur": 0.24},
+        {"t": 0.0, "color": "#FFFFFF", "peak": 0.38, "in_dur": 0.0, "dur": 0.22},
     ]
     if style.enable_color_flashes:
         hex_map = {"pink": "#FF3BD4", "yellow": "#FFD900", "red": "#FF1E1E", "green": "#2BFF1A"}
-        for cue in clip.beat_cues:
+        # Pick at most 2 well-spaced moments so most of the video stays clean natural color
+        picked_cues = [
+            cue for cue in clip.beat_cues
+            if 2.2 <= float(cue["rel_sec"]) < raw_payoff_rel - 3.5
+        ]
+        if len(picked_cues) > 2:
+            picked_cues = [picked_cues[0], picked_cues[-1]]
+        for cue in picked_cues:
             t0 = float(cue["rel_sec"])
-            if 0.3 <= t0 < raw_payoff_rel - 0.2:
-                flash_list.append({
-                    "t": round(t0, 3),
-                    "color": hex_map.get(cue.get("flash_color", ""), "#FFFFFF"),
-                    "peak": 0.28,
-                    "dur": 0.30,
-                })
+            win_dur = round(min(3.0, max(1.8, (raw_payoff_rel - t0) * 0.45)), 2)
+            flash_list.append({
+                "t": round(t0, 3),
+                "color": hex_map.get(cue.get("flash_color", ""), "#FF3BD4"),
+                "peak": 0.17,
+                "in_dur": 0.25,
+                "dur": win_dur,
+            })
     if style.enable_payoff_white_flash:
-        flash_list.append({"t": round(raw_payoff_rel, 3), "color": "#FFFFFF", "peak": 0.72, "dur": 0.32})
+        flash_list.append({"t": round(raw_payoff_rel, 3), "color": "#FFFFFF", "peak": 0.55, "in_dur": 0.0, "dur": 0.28})
 
     zoom_list = [round(float(z), 3) for z in clip.zoom_cues if 0.5 <= z < raw_payoff_rel - 0.6] if style.enable_punch_zooms else []
     bw_time = round(float(clip.beat_cues[len(clip.beat_cues) // 2]["rel_sec"]) + 0.35, 3) if (style.enable_bw_flash and clip.beat_cues) else None
@@ -353,7 +367,7 @@ def generate_hyperframes_project(
     #stage {{
       position: absolute;
       inset: 0;
-      transform-origin: 50% 50%;
+      transform-origin: 50% 38%;
       z-index: 1;
     }}
     #stage video {{
@@ -476,7 +490,7 @@ def generate_hyperframes_project(
 
 {chr(10).join(cap_nodes)}
 {skull_html}
-    <div id="payoff-title" class="clip" data-start="{raw_payoff_rel:.3f}" data-duration="{slowmo_out_dur:.3f}" data-track-index="5">{payoff_inner}</div>
+{payoff_html}
 {watermark_html}
     <div id="fade-out" data-layout-allow-overlap></div>
 
@@ -497,22 +511,51 @@ def generate_hyperframes_project(
 
     const tl = gsap.timeline({{ paused: true }});
 
-    // Color & white flashes
+    // CRITICAL: Keep #flash-layer and #bw-layer strictly hidden (opacity 0) except during brief windows!
+    // (Prevents GSAP immediateRender:true from leaking a color tint across the entire video.)
+    tl.set("#flash-layer", {{ opacity: 0 }}, 0);
+    tl.set("#bw-layer", {{ opacity: 0 }}, 0);
+
     FLASHES.forEach((f) => {{
-      tl.set("#flash-layer", {{ backgroundColor: f.color }}, f.t);
-      tl.fromTo("#flash-layer", {{ opacity: f.peak }}, {{ opacity: 0, duration: f.dur, ease: "power2.out" }}, f.t);
+      const endT = f.t + f.dur;
+      tl.set("#flash-layer", {{ backgroundColor: f.color, opacity: 0 }}, Math.max(0, f.t - 0.01));
+      if (f.in_dur > 0.02) {{
+        tl.to("#flash-layer", {{ opacity: f.peak, duration: f.in_dur, ease: "power2.out", immediateRender: false }}, f.t);
+        tl.to("#flash-layer", {{ opacity: 0, duration: Math.max(0.2, f.dur - f.in_dur), ease: "power2.inOut", immediateRender: false }}, f.t + f.in_dur);
+      }} else {{
+        tl.fromTo(
+          "#flash-layer",
+          {{ opacity: f.peak }},
+          {{ opacity: 0, duration: f.dur, ease: "power2.out", immediateRender: false }},
+          f.t
+        );
+      }}
+      tl.set("#flash-layer", {{ opacity: 0 }}, endT + 0.01);
     }});
 
-    // Brief B&W pop beat
-    if (BW_TIME !== null && BW_TIME > 0.8 && BW_TIME < PAYOFF_T - 0.8) {{
+    // Brief B&W pop beat (2.0s story beat)
+    if (BW_TIME !== null && BW_TIME > 1.2 && BW_TIME < PAYOFF_T - 2.2) {{
       tl.set("#bw-layer", {{ opacity: 1 }}, BW_TIME);
-      tl.set("#bw-layer", {{ opacity: 0 }}, BW_TIME + 0.52);
+      tl.set("#bw-layer", {{ opacity: 0 }}, BW_TIME + 1.4);
     }}
 
-    // Punch-in zoom hits during buildup
+    // Dynamic speaker-focus camera animation: smooth zoom-in / zoom-out breathing + punch-in focus hits!
+    const breathStep = 2.8;
+    let bt = 0.0;
+    let bi = 0;
+    while (bt < PAYOFF_T - 0.5) {{
+      const nextBt = Math.min(PAYOFF_T - 0.2, bt + breathStep);
+      const targetScale = bi % 2 === 0 ? 1.09 : 1.01;
+      const driftX = bi % 2 === 0 ? -8 : 8;
+      tl.to("#stage", {{ scale: targetScale, x: driftX, duration: Math.max(0.4, nextBt - bt), ease: "sine.inOut" }}, bt);
+      bt = nextBt;
+      bi += 1;
+    }}
+
+    // Punch-in focus zooms on speaking excitement spikes
     ZOOMS.forEach((zt) => {{
-      tl.to("#stage", {{ scale: 1.13, duration: 0.08, ease: "power3.out" }}, zt);
-      tl.to("#stage", {{ scale: 1.0, duration: 0.36, ease: "power2.inOut" }}, zt + 0.14);
+      tl.to("#stage", {{ scale: 1.20, y: -14, duration: 0.22, ease: "power3.out" }}, zt);
+      tl.to("#stage", {{ scale: 1.03, y: 0, duration: 0.65, ease: "power2.inOut" }}, zt + 0.72);
     }});
 
     // Kinetic spring-pop captions
@@ -521,7 +564,7 @@ def generate_hyperframes_project(
       tl.fromTo(
         sel,
         {{ opacity: 0, scale: 0.86 }},
-        {{ opacity: 1, scale: 1.06, duration: 0.10, ease: "back.out(2.2)" }},
+        {{ opacity: 1, scale: 1.06, duration: 0.10, ease: "back.out(2.2)", immediateRender: false }},
         c.start
       );
       tl.to(sel, {{ scale: 1.0, duration: 0.10, ease: "power2.out" }}, c.start + 0.10);
@@ -529,25 +572,31 @@ def generate_hyperframes_project(
       tl.set(sel, {{ opacity: 0 }}, c.end);
     }});
 
-    // Deterministic climax camera shake during slow-mo payoff
+    // Deterministic climax slow zoom-in + camera shake during slow-mo payoff
     const shakeStep = 0.05;
     let st = PAYOFF_T;
     let si = 0;
+    const paySpan = Math.max(0.5, TOTAL_T - PAYOFF_T);
     while (st < TOTAL_T - 0.06) {{
+      const prog = Math.min(1.0, (st - PAYOFF_T) / paySpan);
       const sx = Math.round(Math.sin(si * 2.1) * Math.cos(si * 0.7) * SHAKE_AMP);
       const sy = Math.round(Math.cos(si * 1.9) * SHAKE_AMP * 0.85);
-      tl.to("#stage", {{ x: sx, y: sy, scale: 1.06, duration: shakeStep, ease: "none" }}, st);
+      const ps = +(1.07 + prog * 0.10).toFixed(3);
+      tl.to("#stage", {{ x: sx, y: sy, scale: ps, duration: shakeStep, ease: "none" }}, st);
       st += shakeStep;
       si += 1;
     }}
 
-    // Skull & glowing payoff title entrance
+    // Optional skull & optional payoff title entrance (omitted when payoff_text is blank!)
     const skullEl = document.getElementById("payoff-skull");
     if (skullEl) {{
-      tl.fromTo("#payoff-skull", {{ opacity: 0, scale: 0.7 }}, {{ opacity: 1, scale: 1.0, duration: 0.16, ease: "back.out(2.0)" }}, PAYOFF_T);
+      tl.fromTo("#payoff-skull", {{ opacity: 0, scale: 0.7 }}, {{ opacity: 1, scale: 1.0, duration: 0.16, ease: "back.out(2.0)", immediateRender: false }}, PAYOFF_T);
     }}
-    tl.fromTo("#payoff-title", {{ opacity: 0, scale: 0.84 }}, {{ opacity: 1, scale: 1.06, duration: 0.18, ease: "back.out(2.2)" }}, PAYOFF_T);
-    tl.to("#payoff-title", {{ scale: 1.0, duration: 0.18, ease: "power2.out" }}, PAYOFF_T + 0.18);
+    const payoffEl = document.getElementById("payoff-title");
+    if (payoffEl) {{
+      tl.fromTo("#payoff-title", {{ opacity: 0, scale: 0.84 }}, {{ opacity: 1, scale: 1.06, duration: 0.18, ease: "back.out(2.2)", immediateRender: false }}, PAYOFF_T);
+      tl.to("#payoff-title", {{ scale: 1.0, duration: 0.18, ease: "power2.out" }}, PAYOFF_T + 0.18);
+    }}
 
     // Smooth fade to black ending
     if (FADE_DUR > 0.05) {{
@@ -595,7 +644,7 @@ def render_short_hyperframes(
     out_mp4: Path,
     style: EditStyleConfig,
     bgm_path: Path | None = None,
-    payoff_text: str = "*BRO GOT HUMBLED*",
+    payoff_text: str = "",
     quality: str = "looks",
 ) -> dict:
     """Build HyperFrames project and render final deterministic MP4 via `npx hyperframes render`."""

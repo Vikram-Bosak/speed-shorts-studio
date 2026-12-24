@@ -135,7 +135,7 @@ def render_short_ffmpeg(
     out_mp4: Path,
     style: EditStyleConfig,
     bgm_path: Path | None = None,
-    payoff_text: str = "*BRO GOT HUMBLED*",
+    payoff_text: str = "",
 ) -> dict:
     """Render a 1080x1440 (3:4) 60fps viral Short matching analyzed deagzzzshorts edits."""
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -200,11 +200,11 @@ def render_short_ffmpeg(
         check=True,
     )
 
-    # Step 2: Color flashes + opening white flash + B&W flash + punch zooms + clarity/sharpen + highlight glow/bloom
+    # Step 2: Brief 2-3s color-accent windows (NOT whole video!) + opening white flash + B&W beat
     flash_filters = [
-        # Crisp opening hook white flash (seen on viral edits)
-        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.42:t=fill:enable='between(t,0.00,0.10)'",
-        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.18:t=fill:enable='between(t,0.10,0.22)'",
+        # Crisp opening hook white flash (0.20s)
+        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.38:t=fill:enable='between(t,0.00,0.09)'",
+        "drawbox=x=0:y=0:w=iw:h=ih:color=0xFFFFFF@0.15:t=fill:enable='between(t,0.09,0.20)'",
     ]
     if style.enable_color_flashes:
         flash_hex = {
@@ -213,36 +213,45 @@ def render_short_ffmpeg(
             "red": "0xFF1E1E",
             "green": "0x2BFF1A",
         }
-        for cue in clip.beat_cues:
+        # Only 2 brief 2-3s color-accent moments in the middle so the rest stays clean natural video!
+        picked_cues = [
+            c for c in clip.beat_cues
+            if 2.2 <= float(c["rel_sec"]) < raw_payoff_rel - 3.5
+        ]
+        if len(picked_cues) > 2:
+            picked_cues = [picked_cues[0], picked_cues[-1]]
+        for cue in picked_cues:
             t0 = float(cue["rel_sec"])
-            if t0 >= raw_payoff_rel - 0.15:
-                continue
-            col = flash_hex.get(cue["flash_color"], "0xFFFFFF")
+            win_dur = min(3.0, max(1.8, (raw_payoff_rel - t0) * 0.45))
+            col = flash_hex.get(cue["flash_color"], "0xFF3BD4")
             flash_filters.append(
-                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.24:t=fill:enable='between(t,{t0:.2f},{t0 + 0.14:.2f})'"
-            )
-            flash_filters.append(
-                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.10:t=fill:enable='between(t,{t0 + 0.14:.2f},{t0 + 0.30:.2f})'"
+                f"drawbox=x=0:y=0:w=iw:h=ih:color={col}@0.16:t=fill:enable='between(t,{t0:.2f},{t0 + win_dur:.2f})'"
             )
     if style.enable_bw_flash and clip.beat_cues:
         bw_t = float(clip.beat_cues[len(clip.beat_cues) // 2]["rel_sec"])
-        if 1.0 < bw_t < raw_payoff_rel - 0.8:
+        if 1.5 < bw_t < raw_payoff_rel - 2.2:
             flash_filters.append(
-                f"eq=saturation=0.0:contrast=1.24:enable='between(t,{bw_t + 0.35:.2f},{bw_t + 0.88:.2f})'"
+                f"eq=saturation=0.0:contrast=1.22:enable='between(t,{bw_t + 0.35:.2f},{bw_t + 1.85:.2f})'"
             )
     flash_chain = "," + ",".join(flash_filters)
 
+    # Smooth dynamic camera Zoom-In / Zoom-Out breathing + speaker-focus punch-in zooms!
     zoom_chain = ""
-    if style.enable_punch_zooms and clip.zoom_cues:
-        valid_zooms = [z for z in clip.zoom_cues if 0.5 <= z < raw_payoff_rel - 0.6]
-        if valid_zooms:
-            cond = "+".join(f"between(t,{z:.2f},{z + 0.45:.2f})" for z in valid_zooms)
-            zw = f"if(gt({cond},0),{int(style.width * 1.13)},{style.width})"
-            zh = f"if(gt({cond},0),{int(style.height * 1.13)},{style.height})"
-            zoom_chain = (
-                f",scale=w='{zw}':h='{zh}':eval=frame:flags=bilinear,"
-                f"crop={style.width}:{style.height}:(iw-{style.width})/2:(ih-{style.height})/2"
-            )
+    if style.enable_punch_zooms:
+        valid_zooms = [z for z in clip.zoom_cues if 0.8 <= z < raw_payoff_rel - 1.0]
+        # Continuous smooth breathing zoom (1.04 <-> 1.085) + smooth bump (+0.13) on speaking spikes
+        bump_terms = [
+            f"0.13*between(t,{z:.2f},{z + 1.15:.2f})*sin(PI*(t-{z:.2f})/1.15)"
+            for z in valid_zooms
+        ]
+        zoom_expr = "1.045+0.04*sin(2*PI*t/6.0)" + (("+" + "+".join(bump_terms)) if bump_terms else "")
+        zw = f"max({style.width},trunc(({style.width}*({zoom_expr}))/2)*2)"
+        zh = f"max({style.height},trunc(({style.height}*({zoom_expr}))/2)*2)"
+        # Crop biased toward upper-center (0.38) so zooms push right onto the speaking face!
+        zoom_chain = (
+            f",scale=w='{zw}':h='{zh}':eval=frame:flags=bilinear,"
+            f"crop={style.width}:{style.height}:'(iw-{style.width})/2':'(ih-{style.height})*0.38'"
+        )
 
     # Video clarity + rich grade + vignette (matches sharp vibrant look in all 5 HD frames)
     grade_chain = (

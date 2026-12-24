@@ -223,7 +223,7 @@ def write_ass_captions(
     out_path: Path,
     style: EditStyleConfig,
     payoff_rel_sec: float | None = None,
-    payoff_text: str = "*BRO GOT HUMBLED*",
+    payoff_text: str = "",
     slowmo_duration_sec: float = 0.0,
 ) -> Path:
     """Write 3-layer TRUE Neon Glow Bold Italic ASS subtitles matching full-HD reference frames."""
@@ -239,7 +239,7 @@ def write_ass_captions(
     wm_size = max(26, int(style.width * 0.032))
     payoff_size = int(style.font_size_ass * 1.12)
     payoff_hex = style.color_success if style.payoff_color == "green" else style.color_hype
-    safe_payoff = (payoff_text or "*W SPEED*").replace("{", "").replace("}", "")
+    safe_payoff = (payoff_text or "").strip().replace("{", "").replace("}", "")
 
     # 3 stacked styles for true CapCut neon glow (Shadow Halo + Neon Glow Aura + Crisp Core)
     header = f"""[Script Info]
@@ -285,7 +285,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         lines.append(f"Dialogue: 1,{s_t},{e_t},CapGlow,,0,0,0,,{{{common_anim}\\blur11}}{glow_txt}")
         lines.append(f"Dialogue: 2,{s_t},{e_t},CapCore,,0,0,0,,{{{common_anim}}}{core_txt}")
 
-    if payoff_rel_sec is not None and slowmo_duration_sec > 0.2:
+    if safe_payoff and payoff_rel_sec is not None and slowmo_duration_sec > 0.2:
         p_s = _fmt_ass_time(payoff_rel_sec)
         p_e = _fmt_ass_time(payoff_rel_sec + slowmo_duration_sec)
         py = int(style.height * (0.58 if style.show_skull else 0.52))

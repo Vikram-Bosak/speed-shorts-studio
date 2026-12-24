@@ -29,9 +29,9 @@ on:
         default: "55"
         type: string
       payoff_text:
-        description: "Climax caption text"
+        description: "Optional climax caption text (leave empty for no ending text)"
         required: false
-        default: "*BRO GOT HUMBLED*"
+        default: ""
         type: string
       watermark_text:
         description: "Optional bottom-center watermark @handle"

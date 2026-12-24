@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261223e" />
+  <link rel="stylesheet" href="styles.css?v=20261224a" />
 </head>
 <body>
   <div class="app-shell">
@@ -24,12 +24,63 @@
         <a class="nav-pill" href="tracker.html">📡 Speed Tracker</a>
       </nav>
       <div class="topbar-actions">
+        <button id="btnOpenDriveSetup" class="btn btn-secondary" type="button">☁️ Drive</button>
         <button id="btnOpenExtSetup" class="btn btn-secondary" type="button">🧩 Extension</button>
         <button id="btnOpenCookiesSetup" class="btn btn-secondary" type="button">🍪 YT Cookies</button>
         <button id="btnToggleSetup" class="btn btn-secondary" type="button">⚙️ GitHub Connect</button>
         <span id="connBadge" class="pill-status offline">Not Connected</span>
       </div>
     </header>
+
+    <!-- Google Drive Folder Auto-Save & Upload Panel -->
+    <section id="drivePanel" class="card drive-panel hidden">
+      <div class="card-header">
+        <div>
+          <h2>☁️ Google Drive Link (Auto-Save + 1-Click Upload Button)</h2>
+          <span class="hint">एक बार लिंक करें — फिर हर वीडियो अपने-आप आपके IShowSpeed Google Drive फोल्डर में सेव होगा, और हर डाउनलोड बटन के पास <strong>⬆️ Drive</strong> बटन मिलेगा!</span>
+        </div>
+        <div class="row-actions">
+          <span id="driveStatusBadge" class="pill-status offline">Drive: Not Configured</span>
+          <button id="btnCloseDrivePanel" class="btn btn-secondary btn-sm" type="button">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Google Drive Folder Link या Folder ID</span>
+          <input id="driveFolderId" type="text" placeholder="https://drive.google.com/drive/folders/1AbCdEf..." />
+          <small class="field-hint">Google Drive में अपने IShowSpeed फोल्डर को खोलकर ऊपर का URL पेस्ट करें (या सिर्फ़ Folder ID)</small>
+        </label>
+        <label class="field">
+          <span>OAuth Client ID (<code>GDRIVE_CLIENT_ID</code>)</span>
+          <input id="driveClientId" type="password" placeholder="xxxx.apps.googleusercontent.com" />
+        </label>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          <span>OAuth Client Secret (<code>GDRIVE_CLIENT_SECRET</code>)</span>
+          <input id="driveClientSecret" type="password" placeholder="GOCSPX-xxxxxxxx" />
+        </label>
+        <label class="field">
+          <span>OAuth Refresh Token (<code>GDRIVE_REFRESH_TOKEN</code>)</span>
+          <input id="driveRefreshToken" type="password" placeholder="1//04xxxxxxxx..." />
+        </label>
+      </div>
+      <div class="row-actions">
+        <button id="btnSaveDrive" class="btn btn-accent" type="button">🔒 Encrypt &amp; Save Google Drive</button>
+        <button id="btnTestDrive" class="btn btn-secondary" type="button">🧪 Test Drive Connection</button>
+        <span id="driveMsg" class="status-msg"></span>
+      </div>
+      <div class="dl-box" style="margin-top:12px;">
+        <strong>One-Time Setup (फ्री पर्सनल Gmail Drive पर भी चलता है)</strong>
+        <p class="hint">
+          1. <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener" style="color:#60a5fa;">Google Cloud Console</a> में नया प्रोजेक्ट बनाकर <strong>Google Drive API</strong> ON करें।<br/>
+          2. <strong>OAuth Client ID</strong> (Web application) बनाएँ और Authorized redirect URI में <code>https://developers.google.com/oauthplayground</code> जोड़ें।<br/>
+          3. <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noopener" style="color:#60a5fa;">OAuth 2.0 Playground</a> → Settings (⚙️) → <em>Use your own OAuth credentials</em> में Client ID &amp; Secret भरें → Scope <code>https://www.googleapis.com/auth/drive</code> चुनकर Refresh Token कॉपी करें।<br/>
+          4. ऊपर तीनों वैल्यू + अपने IShowSpeed फोल्डर का URL डालकर <strong>Encrypt &amp; Save Google Drive</strong> दबाएँ (सभी वैल्यू सीधे GitHub Encrypted Secrets में सुरक्षित सेव होती हैं)।
+        </p>
+      </div>
+    </section>
 
     <!-- Standalone Chrome Extension Download Panel (No Bridge Needed!) -->
     <section id="extDownloadPanel" class="card ext-panel hidden">
@@ -218,6 +269,16 @@
                 <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="downloads/speed-shorts-extension.zip" download="speed-shorts-extension.zip">⬇️ Extension</a>
               </div>
             </div>
+            <div class="bridge-row">
+              <label class="bridge-toggle">
+                <input id="autoUploadDrive" type="checkbox" checked />
+                <span>☁️ वीडियो बनने के बाद अपने-आप <strong>Google Drive</strong> फोल्डर में सेव करें</span>
+              </label>
+              <div class="row-actions">
+                <span id="driveInlineBadge" class="pill-status offline">Drive: Not Configured</span>
+                <button id="btnConfigureDriveInline" class="btn btn-secondary btn-sm" type="button">☁️ Setup</button>
+              </div>
+            </div>
             <button id="btnGenerate" class="btn btn-accent btn-lg" type="button">
               🚀 Start Cloud Machine &amp; Edit Viral Shorts
             </button>
@@ -281,6 +342,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261223j"></script>
+  <script src="app.js?v=20261224a"></script>
 </body>
 </html>

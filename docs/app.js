@@ -1,8 +1,23 @@
 const WORKFLOW_FILE = "generate-shorts.yml";
+const DRIVE_WORKFLOW_FILE = "upload-to-drive.yml";
 
 const els = {
   setupPanel: document.getElementById("setupPanel"),
   extDownloadPanel: document.getElementById("extDownloadPanel"),
+  drivePanel: document.getElementById("drivePanel"),
+  btnOpenDriveSetup: document.getElementById("btnOpenDriveSetup"),
+  btnCloseDrivePanel: document.getElementById("btnCloseDrivePanel"),
+  btnConfigureDriveInline: document.getElementById("btnConfigureDriveInline"),
+  driveStatusBadge: document.getElementById("driveStatusBadge"),
+  driveInlineBadge: document.getElementById("driveInlineBadge"),
+  driveFolderId: document.getElementById("driveFolderId"),
+  driveClientId: document.getElementById("driveClientId"),
+  driveClientSecret: document.getElementById("driveClientSecret"),
+  driveRefreshToken: document.getElementById("driveRefreshToken"),
+  btnSaveDrive: document.getElementById("btnSaveDrive"),
+  btnTestDrive: document.getElementById("btnTestDrive"),
+  driveMsg: document.getElementById("driveMsg"),
+  autoUploadDrive: document.getElementById("autoUploadDrive"),
   btnOpenExtSetup: document.getElementById("btnOpenExtSetup"),
   btnCloseExtPanel: document.getElementById("btnCloseExtPanel"),
   btnToggleSetup: document.getElementById("btnToggleSetup"),
@@ -218,9 +233,15 @@ function loadSettings() {
   const savedRepo = localStorage.getItem("sss_repo") || guessRepoFromPagesUrl();
   const savedBranch = localStorage.getItem("sss_branch") || "main";
   const savedToken = localStorage.getItem("sss_token") || "";
+  const savedDriveFolder = localStorage.getItem("sss_drive_folder") || "";
+  const savedAutoDrive = localStorage.getItem("sss_auto_drive");
   els.ghRepo.value = savedRepo;
   els.ghBranch.value = savedBranch;
   els.ghToken.value = savedToken;
+  if (els.driveFolderId) els.driveFolderId.value = savedDriveFolder;
+  if (els.autoUploadDrive && savedAutoDrive !== null) {
+    els.autoUploadDrive.checked = savedAutoDrive === "true";
+  }
   if (savedRepo && savedToken) {
     els.setupPanel.classList.add("hidden");
   }
@@ -230,6 +251,12 @@ function saveSettings() {
   localStorage.setItem("sss_repo", els.ghRepo.value.trim());
   localStorage.setItem("sss_branch", els.ghBranch.value.trim() || "main");
   localStorage.setItem("sss_token", els.ghToken.value.trim());
+  if (els.driveFolderId) {
+    localStorage.setItem("sss_drive_folder", els.driveFolderId.value.trim());
+  }
+  if (els.autoUploadDrive) {
+    localStorage.setItem("sss_auto_drive", String(Boolean(els.autoUploadDrive.checked)));
+  }
 }
 
 function getGhHeaders() {
@@ -390,7 +417,7 @@ async function verifyGithubConnection(silent = false) {
       els.ghCheckMsg.textContent = "✓ Workflow मिला और GitHub कनेक्ट हो गया!";
       els.setupPanel.classList.add("hidden");
     }
-    await Promise.all([fetchRecentRuns(), refreshCookiesSecretStatus()]);
+    await Promise.all([fetchRecentRuns(), refreshCookiesSecretStatus(), refreshDriveSecretStatus()]);
     return true;
   } catch (err) {
     els.connBadge.className = "pill-status offline";
@@ -484,6 +511,247 @@ function openCookiesEditor() {
   setTimeout(() => els.ytCookiesInput?.focus(), 250);
 }
 
+function openDrivePanel() {
+  els.drivePanel?.classList.remove("hidden");
+  els.drivePanel?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function setDriveBadges(online, labelText) {
+  const cls = online ? "pill-status online" : "pill-status offline";
+  if (els.driveStatusBadge) {
+    els.driveStatusBadge.className = cls;
+    els.driveStatusBadge.textContent = labelText;
+  }
+  if (els.driveInlineBadge) {
+    els.driveInlineBadge.className = cls;
+    els.driveInlineBadge.textContent = labelText;
+  }
+}
+
+async function encryptAndSaveSecret(repo, secretName, plainValue, pkCache = null) {
+  let pkData = pkCache;
+  if (!pkData) {
+    const pkRes = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/public-key`, {
+      headers: getGhHeaders(),
+      cache: "no-store",
+    });
+    if (!pkRes.ok) throw new Error(`Public key HTTP ${pkRes.status}`);
+    pkData = await pkRes.json();
+  }
+  const encryptedValue = window.ghSealSecret(pkData.key, plainValue);
+  const putRes = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/${secretName}`, {
+    method: "PUT",
+    headers: { ...getGhHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify({ encrypted_value: encryptedValue, key_id: pkData.key_id }),
+  });
+  if (!putRes.ok) {
+    const txt = await putRes.text().catch(() => "");
+    throw new Error(`${secretName} HTTP ${putRes.status}: ${txt.slice(0, 100)}`);
+  }
+  return pkData;
+}
+
+async function refreshDriveSecretStatus() {
+  const repo = els.ghRepo.value.trim();
+  const token = els.ghToken.value.trim();
+  if (!repo || !token) return;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/actions/secrets/GDRIVE_REFRESH_TOKEN?_=${Date.now()}`, {
+      headers: getGhHeaders(),
+      cache: "no-store",
+    });
+    if (res.status === 404) {
+      setDriveBadges(false, "Drive: Not Configured");
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setDriveBadges(true, "Drive: Connected");
+  } catch {
+    setDriveBadges(false, "Drive: Check Needed");
+  }
+}
+
+async function saveDriveSecrets() {
+  saveSettings();
+  const repo = els.ghRepo.value.trim();
+  const token = els.ghToken.value.trim();
+  const folder = (els.driveFolderId?.value || "").trim();
+  const clientId = (els.driveClientId?.value || "").trim();
+  const clientSecret = (els.driveClientSecret?.value || "").trim();
+  const refreshToken = (els.driveRefreshToken?.value || "").trim();
+
+  if (!repo || !token) {
+    els.setupPanel.classList.remove("hidden");
+    els.driveMsg.textContent = "पहले ऊपर GitHub Repo और PAT भरकर Save करें।";
+    return;
+  }
+  if (!folder && (!clientId || !clientSecret || !refreshToken)) {
+    els.driveMsg.textContent = "कम से कम Folder Link या तीनों OAuth values भरें।";
+    return;
+  }
+  if (typeof window.ghSealSecret !== "function") {
+    els.driveMsg.textContent = "❌ Encryption library लोड नहीं हुई — पेज रिफ्रेश करें।";
+    return;
+  }
+
+  els.btnSaveDrive.disabled = true;
+  els.driveMsg.textContent = "🔐 Encrypting & saving Google Drive secrets...";
+  try {
+    let pkData = null;
+    if (folder) pkData = await encryptAndSaveSecret(repo, "GDRIVE_FOLDER_ID", folder, pkData);
+    if (clientId) pkData = await encryptAndSaveSecret(repo, "GDRIVE_CLIENT_ID", clientId, pkData);
+    if (clientSecret) pkData = await encryptAndSaveSecret(repo, "GDRIVE_CLIENT_SECRET", clientSecret, pkData);
+    if (refreshToken) pkData = await encryptAndSaveSecret(repo, "GDRIVE_REFRESH_TOKEN", refreshToken, pkData);
+
+    if (els.driveClientId) els.driveClientId.value = "";
+    if (els.driveClientSecret) els.driveClientSecret.value = "";
+    if (els.driveRefreshToken) els.driveRefreshToken.value = "";
+    els.driveMsg.textContent = "✅ Google Drive सेव हो गया! अब 'Test Drive Connection' दबाकर जांचें।";
+    await refreshDriveSecretStatus();
+  } catch (err) {
+    els.driveMsg.textContent = `❌ Failed: ${err.message}`;
+  } finally {
+    els.btnSaveDrive.disabled = false;
+  }
+}
+
+async function waitForDriveWorkflow(repo, dispatchedAtMs) {
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${repo}/actions/workflows/${DRIVE_WORKFLOW_FILE}/runs?per_page=5&_=${Date.now()}`,
+        { headers: getGhHeaders(), cache: "no-store" }
+      );
+      if (!res.ok) continue;
+      const data = await res.json();
+      const target = (data.workflow_runs || []).find(
+        (r) => new Date(r.created_at).getTime() >= dispatchedAtMs - 15000
+      );
+      if (target && target.status === "completed") {
+        return target;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+async function testDriveConnection() {
+  saveSettings();
+  const repo = els.ghRepo.value.trim();
+  const branch = els.ghBranch.value.trim() || "main";
+  const token = els.ghToken.value.trim();
+  if (!repo || !token) {
+    els.driveMsg.textContent = "पहले GitHub Connect करें।";
+    return;
+  }
+  els.btnTestDrive.disabled = true;
+  els.driveMsg.textContent = "⏳ Google Drive कनेक्शन टेस्ट हो रहा है (~15–25s)...";
+  const dispatchedAtMs = Date.now();
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/${DRIVE_WORKFLOW_FILE}/dispatches`,
+      {
+        method: "POST",
+        headers: { ...getGhHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ref: branch,
+          inputs: {
+            test_only: "true",
+            drive_folder_id: (els.driveFolderId?.value || "").trim(),
+          },
+        }),
+      }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const run = await waitForDriveWorkflow(repo, dispatchedAtMs);
+    if (!run) {
+      els.driveMsg.textContent = "⏳ टेस्ट अभी चल रहा है — GitHub Actions में देखें।";
+    } else if (run.conclusion === "success") {
+      els.driveMsg.textContent = "✅ Google Drive कनेक्शन और फोल्डर एक्सेस 100% सही है!";
+      setDriveBadges(true, "Drive: Connected");
+    } else {
+      els.driveMsg.innerHTML = `❌ Drive टेस्ट फेल हुआ — <a href="${run.html_url}" target="_blank" rel="noopener" style="color:#60a5fa;">लॉग देखें ↗</a>`;
+    }
+  } catch (err) {
+    els.driveMsg.textContent = `❌ Test failed: ${err.message}`;
+  } finally {
+    els.btnTestDrive.disabled = false;
+  }
+}
+
+async function uploadReleaseClipToDrive(runId, filename, btnEl, allClips = false) {
+  const repo = els.ghRepo.value.trim();
+  const branch = els.ghBranch.value.trim() || "main";
+  const token = els.ghToken.value.trim();
+  if (!repo || !token) {
+    openDrivePanel();
+    return;
+  }
+  const origLabel = btnEl.textContent;
+  btnEl.disabled = true;
+  btnEl.textContent = "⏳ Uploading...";
+  const dispatchedAtMs = Date.now();
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/${DRIVE_WORKFLOW_FILE}/dispatches`,
+      {
+        method: "POST",
+        headers: { ...getGhHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ref: branch,
+          inputs: {
+            release_tag: `run-${runId}`,
+            filename: allClips ? "" : filename,
+            drive_folder_id: (els.driveFolderId?.value || "").trim(),
+            test_only: "false",
+          },
+        }),
+      }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const run = await waitForDriveWorkflow(repo, dispatchedAtMs);
+    if (!run || run.conclusion !== "success") {
+      btnEl.disabled = false;
+      btnEl.textContent = origLabel;
+      if (run) {
+        alert(`Google Drive अपलोड फेल हुआ। Drive सेटअप जांचें (${run.html_url})`);
+      }
+      return;
+    }
+    const updatedRel = await fetchReleaseForRun(repo, runId);
+    const driveUrl = !allClips ? updatedRel?.driveLinks?.[filename] : "";
+    if (driveUrl) {
+      const a = document.createElement("a");
+      a.className = "btn-drive done" + (btnEl.classList.contains("sm") ? " sm" : "");
+      a.href = driveUrl;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "📂 Drive ↗";
+      btnEl.replaceWith(a);
+    } else {
+      btnEl.textContent = "✅ Saved to Drive!";
+      btnEl.classList.add("done");
+      fetchRecentRuns();
+    }
+  } catch (err) {
+    btnEl.disabled = false;
+    btnEl.textContent = origLabel;
+    alert(`Google Drive upload error: ${err.message}`);
+  }
+}
+
+function parseReleaseDriveLinks(bodyText) {
+  if (!bodyText) return {};
+  const match = bodyText.match(/<!-- DRIVE_LINKS_START -->\s*([\s\S]*?)\s*<!-- DRIVE_LINKS_END -->/);
+  if (!match) return {};
+  try {
+    return JSON.parse(match[1]) || {};
+  } catch {
+    return {};
+  }
+}
+
 function parseReleaseResultJson(bodyText) {
   if (!bodyText) return null;
   const match = bodyText.match(/<!-- RESULT_JSON_START -->\s*([\s\S]*?)\s*<!-- RESULT_JSON_END -->/);
@@ -533,7 +801,7 @@ async function resolvePlayablePreviewUrl(outName) {
   return null;
 }
 
-async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = false) {
+async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = false, driveMeta = null) {
   if (!mp4Url) return;
   if (previewPollTimer) {
     clearInterval(previewPollTimer);
@@ -541,6 +809,22 @@ async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = fa
   }
   setRightPanelMode("player");
   els.playerActions.innerHTML = `<a class="link-mp4" href="${mp4Url}" download="${outName}" target="_blank" rel="noopener">⬇️ Download ${outName}</a>`;
+  if (driveMeta?.driveUrl) {
+    const da = document.createElement("a");
+    da.className = "btn-drive done";
+    da.href = driveMeta.driveUrl;
+    da.target = "_blank";
+    da.rel = "noopener";
+    da.textContent = "📂 Open in Drive ↗";
+    els.playerActions.appendChild(da);
+  } else if (driveMeta?.runId) {
+    const db = document.createElement("button");
+    db.type = "button";
+    db.className = "btn-drive";
+    db.textContent = "⬆️ Save to Drive";
+    db.addEventListener("click", () => uploadReleaseClipToDrive(driveMeta.runId, outName, db, false));
+    els.playerActions.appendChild(db);
+  }
 
   const setPlayerSrc = (srcUrl, labelPrefix = "") => {
     if (els.outputVideoPlayer.src !== srcUrl) {
@@ -588,10 +872,15 @@ async function fetchReleaseForRun(repo, runId) {
     const rel = await res.json();
     const resultJson = parseReleaseResultJson(rel.body);
     const liveLogs = parseReleaseLiveLogs(rel.body);
+    const driveLinks = {
+      ...(resultJson?.drive_links || {}),
+      ...parseReleaseDriveLinks(rel.body),
+    };
     const mp4Assets = (rel.assets || []).filter((a) => a.name.endsWith(".mp4"));
     return {
       resultJson,
       liveLogs,
+      driveLinks,
       mp4Assets,
       mp4Url: mp4Assets[0]?.browser_download_url || null,
       releaseUrl: rel.html_url,
@@ -636,8 +925,28 @@ async function fetchRecentRuns() {
           if (!relInfo || !relInfo.mp4Assets.length) return;
           const linkBox = div.querySelector(".row-actions");
           const titleText = relInfo.resultJson?.title || "";
+          const dLinks = relInfo.driveLinks || {};
 
           relInfo.mp4Assets.slice().reverse().forEach((asset) => {
+            const dUrl = dLinks[asset.name] || "";
+            if (dUrl) {
+              const da = document.createElement("a");
+              da.className = "btn-drive sm done";
+              da.href = dUrl;
+              da.target = "_blank";
+              da.rel = "noopener";
+              da.textContent = "📂 Drive ↗";
+              linkBox.prepend(da);
+            } else {
+              const db = document.createElement("button");
+              db.type = "button";
+              db.className = "btn-drive sm";
+              db.textContent = "⬆️ Drive";
+              db.title = `${asset.name} को Google Drive में सेव करें`;
+              db.addEventListener("click", () => uploadReleaseClipToDrive(run.id, asset.name, db, false));
+              linkBox.prepend(db);
+            }
+
             const a = document.createElement("a");
             a.href = asset.browser_download_url;
             a.download = asset.name;
@@ -651,7 +960,10 @@ async function fetchRecentRuns() {
             playBtn.className = "btn-play";
             playBtn.textContent = `▶ ${asset.name.replace(/\.mp4$/, "")}`;
             playBtn.addEventListener("click", () => {
-              loadVideoIntoPlayer(asset.browser_download_url, asset.name, titleText);
+              loadVideoIntoPlayer(asset.browser_download_url, asset.name, titleText, false, {
+                runId: run.id,
+                driveUrl: dUrl,
+              });
               els.outputVideoPlayer.play().catch(() => {});
             });
             linkBox.prepend(playBtn);
@@ -660,7 +972,10 @@ async function fetchRecentRuns() {
           if (!autoLoadedLatest && !els.outputVideoPlayer.src && runs[0]?.id === run.id) {
             autoLoadedLatest = true;
             const first = relInfo.mp4Assets[0];
-            loadVideoIntoPlayer(first.browser_download_url, first.name, titleText);
+            loadVideoIntoPlayer(first.browser_download_url, first.name, titleText, false, {
+              runId: run.id,
+              driveUrl: dLinks[first.name] || "",
+            });
           }
         });
       }
@@ -794,18 +1109,28 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
 
     const assets = relInfo?.mp4Assets || [];
     const titleText = relInfo?.resultJson?.title || "";
+    const dLinks = relInfo?.driveLinks || {};
     const clipsMeta = (relInfo?.resultJson?.clips || [])
       .map((c) => {
         const styleTag = c.style ? ` · <span style="color:#ffd900;">${c.style}</span>` : "";
         const sfxTag = typeof c.sfx_events_count === "number" ? ` · ${c.sfx_events_count} SFX` : "";
         const cutTag = typeof c.scene_cuts_count === "number" ? ` · ${c.scene_cuts_count} cuts` : "";
-        return `<div class="gh-step completed"><span><strong>Clip #${c.index}</strong> (${c.start_sec}s→${c.end_sec}s)${styleTag}</span><span class="hint">${c.duration_sec}s · ${c.captions_count} captions${cutTag}${sfxTag}</span></div>`;
+        const dUrl = c.drive_url || dLinks[c.filename] || "";
+        const dBadge = dUrl ? ` · <a href="${dUrl}" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none;">📂 Drive ↗</a>` : "";
+        return `<div class="gh-step completed"><span><strong>Clip #${c.index}</strong> (${c.start_sec}s→${c.end_sec}s)${styleTag}${dBadge}</span><span class="hint">${c.duration_sec}s · ${c.captions_count} captions${cutTag}${sfxTag}</span></div>`;
       })
       .join("");
 
     const downloadLinks = assets
-      .map((a) => `<a class="link-mp4" href="${a.browser_download_url}" download="${a.name}" target="_blank" rel="noopener">⬇️ ${a.name}</a>`)
+      .map((a) => {
+        const dUrl = dLinks[a.name] || "";
+        const drivePart = dUrl
+          ? `<a class="btn-drive done" href="${dUrl}" target="_blank" rel="noopener">📂 Drive ↗</a>`
+          : `<button type="button" class="btn-drive js-upload-drive" data-run="${target.id}" data-file="${a.name}">⬆️ Drive</button>`;
+        return `<a class="link-mp4" href="${a.browser_download_url}" download="${a.name}" target="_blank" rel="noopener">⬇️ ${a.name}</a>${drivePart}`;
+      })
       .join("");
+    const anyMissingDrive = assets.some((a) => !dLinks[a.name]);
 
     els.activeRunBox.className = "run-box";
     els.activeRunBox.innerHTML = `
@@ -819,15 +1144,29 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
       <div id="liveLogBox" class="log-terminal"></div>
       <div class="output-links">
         ${assets[0] ? `<button type="button" id="btnPlayLatest" class="btn btn-primary btn-sm">▶ Player में देखें</button>` : ""}
+        ${anyMissingDrive && assets.length > 1 ? `<button type="button" id="btnUploadAllDrive" class="btn-drive">☁️ Save All to Drive</button>` : ""}
         ${downloadLinks}
         <a class="link-gh" href="${target.html_url}" target="_blank" rel="noopener">GitHub Run ↗</a>
       </div>
     `;
+    els.activeRunBox.querySelectorAll(".js-upload-drive").forEach((btn) => {
+      btn.addEventListener("click", () => uploadReleaseClipToDrive(btn.dataset.run, btn.dataset.file, btn, false));
+    });
+    document.getElementById("btnUploadAllDrive")?.addEventListener("click", (e) => {
+      uploadReleaseClipToDrive(target.id, "", e.currentTarget, true);
+    });
     renderLogTerminal(liveLogs || "✅ Shorts ready!");
     if (assets[0]) {
-      loadVideoIntoPlayer(assets[0].browser_download_url, assets[0].name, titleText, true);
+      const firstDriveUrl = dLinks[assets[0].name] || "";
+      loadVideoIntoPlayer(assets[0].browser_download_url, assets[0].name, titleText, true, {
+        runId: target.id,
+        driveUrl: firstDriveUrl,
+      });
       document.getElementById("btnPlayLatest")?.addEventListener("click", () => {
-        loadVideoIntoPlayer(assets[0].browser_download_url, assets[0].name, titleText, true);
+        loadVideoIntoPlayer(assets[0].browser_download_url, assets[0].name, titleText, true, {
+          runId: target.id,
+          driveUrl: firstDriveUrl,
+        });
         els.outputVideoPlayer.play().catch(() => {});
       });
     }
@@ -884,6 +1223,8 @@ async function triggerGeneration() {
       whisper_model: els.whisperModel.value,
       style_preset: els.stylePreset.value,
       render_engine: els.renderEngine?.value || "ffmpeg",
+      auto_upload_drive: els.autoUploadDrive?.checked ? "true" : "false",
+      drive_folder_id: (els.driveFolderId?.value || "").trim(),
     },
   };
 
@@ -914,6 +1255,18 @@ async function triggerGeneration() {
 
 // Event Listeners
 els.btnToggleSetup.addEventListener("click", () => els.setupPanel.classList.toggle("hidden"));
+els.btnOpenDriveSetup?.addEventListener("click", () => {
+  els.drivePanel?.classList.toggle("hidden");
+  if (!els.drivePanel?.classList.contains("hidden")) {
+    els.drivePanel?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+});
+els.btnCloseDrivePanel?.addEventListener("click", () => els.drivePanel?.classList.add("hidden"));
+els.btnConfigureDriveInline?.addEventListener("click", openDrivePanel);
+els.btnSaveDrive?.addEventListener("click", saveDriveSecrets);
+els.btnTestDrive?.addEventListener("click", testDriveConnection);
+els.autoUploadDrive?.addEventListener("change", saveSettings);
+els.driveFolderId?.addEventListener("change", saveSettings);
 els.btnOpenExtSetup?.addEventListener("click", () => {
   els.extDownloadPanel?.classList.toggle("hidden");
   if (!els.extDownloadPanel?.classList.contains("hidden")) {

@@ -1,0 +1,129 @@
+name: Upload Shorts to Google Drive
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag containing MP4s (e.g. run-51371155448)"
+        required: false
+        default: ""
+        type: string
+      filename:
+        description: "Optional single MP4 filename (leave blank to upload all MP4s in release)"
+        required: false
+        default: ""
+        type: string
+      drive_folder_id:
+        description: "Optional Google Drive folder URL or ID override"
+        required: false
+        default: ""
+        type: string
+      test_only:
+        description: "Set to true to verify Google Drive connection without uploading"
+        required: false
+        default: "false"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  upload-drive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test Google Drive connection
+        if: inputs.test_only == 'true'
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          INPUT_FOLDER_ID: ${{ inputs.drive_folder_id }}
+        run: |
+          python -m engine.gdrive_upload --test-only --folder-id "$INPUT_FOLDER_ID"
+
+      - name: Download MP4 from GitHub Release
+        if: inputs.test_only != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          TARGET_FILE: ${{ inputs.filename }}
+        run: |
+          if [ -z "$RELEASE_TAG" ]; then
+            echo "ERROR: release_tag is required"
+            exit 1
+          fi
+          mkdir -p dl_out
+          if [ -n "$TARGET_FILE" ]; then
+            gh release download "$RELEASE_TAG" --pattern "$TARGET_FILE" --dir dl_out --clobber
+          else
+            gh release download "$RELEASE_TAG" --pattern "*.mp4" --dir dl_out --clobber
+          fi
+          ls -lh dl_out
+
+      - name: Upload MP4(s) to Google Drive
+        if: inputs.test_only != 'true'
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          INPUT_FOLDER_ID: ${{ inputs.drive_folder_id }}
+        run: |
+          python -m engine.gdrive_upload dl_out/*.mp4 --folder-id "$INPUT_FOLDER_ID" --out-json dl_out/drive_uploaded.json
+
+      - name: Save Google Drive links into Release Notes
+        if: inputs.test_only != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release view "$RELEASE_TAG" --json body --jq '.body' > old_notes.md || touch old_notes.md
+          python - <<'EOF'
+          import json, re
+          from pathlib import Path
+
+          old_text = Path("old_notes.md").read_text(encoding="utf-8") if Path("old_notes.md").exists() else ""
+          uploaded = json.loads(Path("dl_out/drive_uploaded.json").read_text(encoding="utf-8"))
+
+          drive_map = {}
+          m = re.search(r"<!-- DRIVE_LINKS_START -->\s*([\s\S]*?)\s*<!-- DRIVE_LINKS_END -->", old_text)
+          if m:
+              try:
+                  drive_map = json.loads(m.group(1))
+              except Exception:
+                  drive_map = {}
+
+          for item in uploaded:
+              if item.get("filename") and item.get("webViewLink"):
+                  drive_map[item["filename"]] = item["webViewLink"]
+
+          block = (
+              "<!-- DRIVE_LINKS_START -->\n"
+              f"{json.dumps(drive_map, indent=2)}\n"
+              "<!-- DRIVE_LINKS_END -->"
+          )
+          if m:
+              new_text = old_text[:m.start()] + block + old_text[m.end():]
+          else:
+              new_text = old_text.rstrip() + "\n\n" + block + "\n"
+
+          Path("new_notes.md").write_text(new_text, encoding="utf-8")
+
+          summary = ["## Google Drive Upload Complete"]
+          for item in uploaded:
+              summary.append(f"- `{item['filename']}` → [{item['webViewLink']}]({item['webViewLink']})")
+          Path("summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+          EOF
+          gh release edit "$RELEASE_TAG" --notes-file new_notes.md
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"

@@ -53,6 +53,16 @@ on:
         required: false
         default: "ffmpeg"
         type: string
+      auto_upload_drive:
+        description: "Auto-upload generated Shorts to Google Drive folder when linked (true/false)"
+        required: false
+        default: "true"
+        type: string
+      drive_folder_id:
+        description: "Optional Google Drive folder URL or ID override"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -186,6 +196,22 @@ jobs:
             python -m engine.pipeline "$INPUT_URL" "${ARGS[@]}"
           fi
 
+      - name: Auto-upload generated Shorts to Google Drive
+        if: inputs.auto_upload_drive == 'true'
+        continue-on-error: true
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          INPUT_FOLDER_ID: ${{ inputs.drive_folder_id }}
+        run: |
+          python -m engine.gdrive_upload output/*.mp4 \
+            --folder-id "$INPUT_FOLDER_ID" \
+            --result-json output/result.json \
+            --out-json output/drive_uploaded.json \
+            --skip-if-unconfigured
+
       - name: Write Job Summary
         if: always() && hashFiles('output/result.json') != ''
         run: |
@@ -203,7 +229,9 @@ jobs:
               st = c.get("style", data.get("style", ""))
               cuts = c.get("scene_cuts_count", 0)
               sfx = c.get("sfx_events_count", 0)
-              lines.append(f"  - `{c['filename']}` [{st}] ({c['duration_sec']}s, source {c['start_sec']}s-{c['end_sec']}s, cuts={cuts}, sfx={sfx})")
+              durl = c.get("drive_url", "")
+              dpart = f" · [Google Drive]({durl})" if durl else ""
+              lines.append(f"  - `{c['filename']}` [{st}] ({c['duration_sec']}s, source {c['start_sec']}s-{c['end_sec']}s, cuts={cuts}, sfx={sfx}){dpart}")
           Path("summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -222,9 +250,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python - <<'EOF'
+          import json
           from pathlib import Path
           result_text = Path("output/result.json").read_text(encoding="utf-8")
           logs_text = Path("output/live_logs.txt").read_text(encoding="utf-8") if Path("output/live_logs.txt").exists() else ""
+          drive_map = {}
+          try:
+              drive_map = json.loads(result_text).get("drive_links") or {}
+          except Exception:
+              drive_map = {}
+          drive_block = (
+              "\n\n<!-- DRIVE_LINKS_START -->\n"
+              f"{json.dumps(drive_map, indent=2)}\n"
+              "<!-- DRIVE_LINKS_END -->\n"
+              if drive_map else ""
+          )
           notes = (
               "Automated output for workflow run ${{ github.run_id }}\n\n"
               "<!-- LIVE_LOGS_START -->\n"
@@ -232,7 +272,8 @@ jobs:
               "<!-- LIVE_LOGS_END -->\n\n"
               "<!-- RESULT_JSON_START -->\n"
               f"{result_text}\n"
-              "<!-- RESULT_JSON_END -->\n"
+              "<!-- RESULT_JSON_END -->"
+              f"{drive_block}\n"
           )
           Path("release_notes.md").write_text(notes, encoding="utf-8")
           EOF

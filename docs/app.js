@@ -1,5 +1,6 @@
 const WORKFLOW_FILE = "generate-shorts.yml";
 const DRIVE_WORKFLOW_FILE = "upload-to-drive.yml";
+const DEFAULT_DRIVE_FOLDER_ID = "19skSuA8Bb9V5XA8K40SJdolTj-bWy0La";
 
 const els = {
   setupPanel: document.getElementById("setupPanel"),
@@ -235,7 +236,7 @@ function loadSettings() {
   const savedRepo = localStorage.getItem("sss_repo") || guessRepoFromPagesUrl();
   const savedBranch = localStorage.getItem("sss_branch") || "main";
   const savedToken = localStorage.getItem("sss_token") || "";
-  const savedDriveFolder = localStorage.getItem("sss_drive_folder") || "";
+  const savedDriveFolder = localStorage.getItem("sss_drive_folder") || DEFAULT_DRIVE_FOLDER_ID;
   const savedAutoDrive = localStorage.getItem("sss_auto_drive");
   els.ghRepo.value = savedRepo;
   els.ghBranch.value = savedBranch;
@@ -529,7 +530,7 @@ function extractDriveFolderId(raw) {
 }
 
 function updateDriveFolderLinks() {
-  const fid = extractDriveFolderId(els.driveFolderId?.value || "");
+  const fid = extractDriveFolderId(els.driveFolderId?.value || "") || DEFAULT_DRIVE_FOLDER_ID;
   const href = fid ? `https://drive.google.com/drive/folders/${fid}` : "";
   [els.linkDriveFolderPanel, els.linkDriveFolderInline].forEach((el) => {
     if (!el) return;

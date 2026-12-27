@@ -2,10 +2,10 @@
   "timezone": "Asia/Kolkata",
   "scan_interval_hours": 3,
   "today_date": "2026-12-27",
-  "usa_today_date": "2026-12-26",
-  "scanned_at_ist": "2026-12-27 03:05 AM IST",
-  "scanned_at_usa": "2026-12-26 04:35 PM EST",
-  "scanned_at_utc": "2026-12-26T21:35:51.659277+00:00",
+  "usa_today_date": "2026-12-27",
+  "scanned_at_ist": "2026-12-27 10:37 AM IST",
+  "scanned_at_usa": "2026-12-27 12:07 AM EST",
+  "scanned_at_utc": "2026-12-27T05:07:37.335210+00:00",
   "live_now": [],
   "daily_matrix_rows": [
     [
@@ -392,8 +392,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/ieK0j0sDqI_AHDwYxZ2Wly07-R7PG4S3YMtxOWCEe1QH-I0FgimJ92tlydQa6M78YD0VaywCaw=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -892,10 +892,10 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 2 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/tLUoFO3UGKOfgqE-VxNG9IxiC7RNLIu2i2dED0sxbV96mAWYiDBqUq2oEmi1HSixjAnnAdpj8A=s900-c-k-c0x00ffffff-no-rj",
-      "new_this_run": 1,
+      "new_this_run": 0,
       "today_uploads_count": 1,
       "shorts_count": 23,
       "streams_count": 0,
@@ -1430,8 +1430,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/VZ9KYUW0gzxa2zB5Gk5_JNltpXGuuaQZuvM_iqNPNY01YmkdC9mqoZ_pFI1d4skCp7Kwwj4XMA=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -2310,10 +2310,10 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/26J_FuSSF4ogdvLiszchdvXEvn1TQ8eXOaZxGGqR_7_O0UrEeLhkKred7f-Ug3MMrMiawLJ8kQ=s900-c-k-c0x00ffffff-no-rj",
-      "new_this_run": 2,
+      "new_this_run": 0,
       "today_uploads_count": 1,
       "shorts_count": 12,
       "streams_count": 0,
@@ -2973,7 +2973,7 @@
           "usa_time": "10:53 PM EST",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "41,400,000 views",
+          "views_text": "42,400,000 views",
           "is_live": false
         },
         {
@@ -2992,7 +2992,7 @@
           "usa_time": "10:39 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7720669020256554254, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "104,600,000 views",
+          "views_text": "105,600,000 views",
           "is_live": false
         },
         {
@@ -3011,7 +3011,7 @@
           "usa_time": "10:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "50,300,000 views",
+          "views_text": "50,700,000 views",
           "is_live": false
         },
         {
@@ -3030,7 +3030,7 @@
           "usa_time": "11:02 AM EST",
           "category": "Clips & Moments",
           "keywords": "super idol, super reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "93,100,000 views",
+          "views_text": "93,400,000 views",
           "is_live": false
         },
         {
@@ -3049,7 +3049,7 @@
           "usa_time": "10:15 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "116,100,000 views",
+          "views_text": "116,500,000 views",
           "is_live": false
         },
         {
@@ -3068,7 +3068,7 @@
           "usa_time": "11:50 AM EDT",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "109,300,000 views",
+          "views_text": "109,500,000 views",
           "is_live": false
         }
       ]

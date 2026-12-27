@@ -61,66 +61,185 @@ def _aligned_sfx_start(sfx_name: str, target_peak_sec: float) -> float:
     return max(0.0, round(target_peak_sec - offset, 3))
 
 
+# Per-clip SFX usage caps so NO single sound (especially whoosh!) ever feels spammed.
+_SFX_MAX_USES: dict[str, int] = {
+    "whoosh": 1,
+    "shutter": 1,
+    "ding": 1,
+    "riser": 1,
+    "subdrop": 1,
+    "hit": 2,
+    "pop": 2,
+    "boom": 2,
+}
+
+# Context-aware word groups to match SFX to what actually happens in the footage
+_CTX_SHOCK = {
+    "what", "crazy", "insane", "omg", "wtf", "stop", "no", "never", "bro",
+    "shocked", "scared", "dead", "humbled", "damn", "scream", "hell", "aura",
+    "bark", "barking", "seriously",
+}
+_CTX_WIN = {
+    "yes", "good", "respect", "love", "win", "w", "nice", "saved", "landed",
+    "goal", "did", "happy", "alright", "okay", "lets", "let's", "go",
+}
+_CTX_REVEAL = {
+    "wait", "look", "watch", "why", "who", "how", "where", "tell", "chat",
+}
+_CTX_ACTION = {
+    "backflip", "flip", "jump", "jumps", "run", "kick", "crowd", "van",
+}
+
+
+def _nearby_caption_context(captions: list[CaptionChunk], target_t: float, window_sec: float = 1.6) -> tuple[set[str], bool, bool]:
+    """Return lowercase tokens, has_question, has_exclaim near timestamp `target_t`."""
+    tokens: set[str] = set()
+    has_q = False
+    has_excl = False
+    for ch in captions:
+        if ch.end_sec < target_t - window_sec or ch.start_sec > target_t + window_sec:
+            continue
+        raw = ch.text or ""
+        if "?" in raw:
+            has_q = True
+        if "!" in raw:
+            has_excl = True
+        for w in raw.split():
+            tok = w.strip(".,!?*'\"()").lower()
+            if tok:
+                tokens.add(tok)
+    return tokens, has_q, has_excl
+
+
 def _build_sfx_events(
     clip: HighlightClip,
     captions: list[CaptionChunk],
     raw_payoff_rel: float,
     base_db: float,
 ) -> list[tuple[str, float, float]]:
-    """Build tight, frame-synced multi-SFX hits locked to REAL cuts, flashes, zooms, captions & payoff."""
+    """Build tasteful, footage-aware, peak-aligned SFX with strict anti-repetition caps.
+
+    - `whoosh` is capped at MAX 1 per clip (reserved for a real camera cut / action transition).
+    - No identical SFX ever plays back-to-back.
+    - Buildup SFX are spaced >= 2.8s apart so the natural video audio stays clean & engaging.
+    - SFX type is picked from spoken caption context + visual scene cuts + vocal peaks.
+    """
     events: list[tuple[str, float, float]] = []
-    used_peaks: list[float] = []
+    placed_peaks: list[tuple[float, str]] = []  # (peak_t, name)
+    uses: dict[str, int] = {}
 
-    def can_place(peak_t: float, min_gap: float = 0.45) -> bool:
-        return all(abs(peak_t - p) >= min_gap for p in used_peaks)
+    buildup_budget = max(3, min(6, int(raw_payoff_rel / 6.0) + 1))
+    buildup_placed = 0
 
-    def add_sfx(name: str, peak_t: float, gain_db: float, min_gap: float = 0.45) -> None:
+    def can_use(name: str, peak_t: float, min_gap: float = 2.8, allow_repeat_prev: bool = False) -> bool:
         if peak_t < 0.0 or peak_t > raw_payoff_rel + 0.05:
-            return
-        if not can_place(peak_t, min_gap=min_gap):
-            return
-        used_peaks.append(peak_t)
+            return False
+        if uses.get(name, 0) >= _SFX_MAX_USES.get(name, 1):
+            return False
+        if any(abs(peak_t - p) < min_gap for p, _ in placed_peaks):
+            return False
+        if not allow_repeat_prev and placed_peaks:
+            # Find closest previously placed event in time and forbid exact same sound
+            prev_before = [e for e in placed_peaks if e[0] < peak_t]
+            if prev_before and max(prev_before, key=lambda x: x[0])[1] == name:
+                return False
+            next_after = [e for e in placed_peaks if e[0] > peak_t]
+            if next_after and min(next_after, key=lambda x: x[0])[1] == name:
+                return False
+        return True
+
+    def add_sfx(name: str, peak_t: float, gain_db: float, min_gap: float = 2.8, counts_budget: bool = True, allow_repeat_prev: bool = False) -> bool:
+        nonlocal buildup_placed
+        if counts_budget and buildup_placed >= buildup_budget:
+            return False
+        if not can_use(name, peak_t, min_gap=min_gap, allow_repeat_prev=allow_repeat_prev):
+            return False
+        uses[name] = uses.get(name, 0) + 1
+        placed_peaks.append((peak_t, name))
+        if counts_budget:
+            buildup_placed += 1
         events.append((name, _aligned_sfx_start(name, peak_t), gain_db))
+        return True
 
-    # 1. Opening hook flash (peaks right at frame 0.08s)
-    add_sfx("shutter", 0.08, base_db - 0.5, min_gap=0.05)
+    def pick_context_sfx(target_t: float, kind: str) -> tuple[str | None, float]:
+        """Choose the single best SFX matching what is happening at `target_t`."""
+        tokens, has_q, has_excl = _nearby_caption_context(captions, target_t)
+        if tokens & _CTX_SHOCK or has_excl:
+            for cand, adj in (("boom", -0.5), ("hit", -1.5)):
+                if can_use(cand, target_t):
+                    return cand, adj
+        if tokens & _CTX_WIN:
+            if can_use("ding", target_t):
+                return "ding", -2.5
+        if has_q or (tokens & _CTX_REVEAL):
+            for cand, adj in (("shutter", -2.5), ("pop", -5.0)):
+                if can_use(cand, target_t):
+                    return cand, adj
+        if kind == "scene_cut" or (tokens & _CTX_ACTION):
+            # Reserve whoosh for AT MOST 1 real cut/action transition per entire clip!
+            for cand, adj in (("whoosh", -2.0), ("hit", -2.0)):
+                if can_use(cand, target_t):
+                    return cand, adj
+        if kind == "beat":
+            for cand, adj in (("pop", -5.0), ("shutter", -3.0), ("hit", -2.5)):
+                if can_use(cand, target_t):
+                    return cand, adj
+        return None, 0.0
 
-    # 2. REAL visual scene cuts -> whoosh peaks ON the exact cut frame!
-    scene_cuts = list(getattr(clip, "scene_cuts", []) or [])
-    for idx, ct in enumerate(scene_cuts[:6]):
-        if 0.6 <= ct < raw_payoff_rel - 1.3:
-            sfx_name = "whoosh" if idx % 2 == 0 else "hit"
-            add_sfx(sfx_name, float(ct), base_db - (0.5 if sfx_name == "whoosh" else 1.5), min_gap=0.85)
+    # Gather candidate moments sorted chronologically, prioritizing real visual cuts & context hits
+    scene_cuts = [float(ct) for ct in (getattr(clip, "scene_cuts", []) or []) if 1.0 <= ct < raw_payoff_rel - 2.0]
+    beat_ts = [float(cue["rel_sec"]) for cue in clip.beat_cues if 1.2 <= float(cue["rel_sec"]) < raw_payoff_rel - 1.8]
+    zoom_ts = [float(z) for z in clip.zoom_cues if 1.2 <= float(z) < raw_payoff_rel - 1.8]
 
-    # 3. Audio-onset flash beats (exact flash frame = exact SFX peak!)
-    for cue in clip.beat_cues:
-        t0 = float(cue["rel_sec"])
-        if 0.5 <= t0 < raw_payoff_rel - 1.0:
-            sfx_name = cue.get("sfx", "boom")
-            gain = base_db + (1.0 if sfx_name == "boom" else -0.5)
-            add_sfx(sfx_name, t0, gain, min_gap=0.4)
+    # 1. Opening subtle accent ONLY if there's an immediate hook caption or cut
+    if captions and captions[0].start_sec <= 1.2:
+        tokens0, has_q0, has_excl0 = _nearby_caption_context(captions, 0.15, window_sec=1.2)
+        if has_q0 or has_excl0 or (tokens0 & _CTX_SHOCK) or (tokens0 & _CTX_REVEAL):
+            add_sfx("shutter", 0.12, base_db - 2.5, min_gap=0.5, counts_budget=False)
 
-    # 4. Punch-in zoom cues -> tight chest-punch hit ON the exact zoom frame
-    for z in clip.zoom_cues:
-        zt = float(z)
-        if 0.7 <= zt < raw_payoff_rel - 1.0:
-            add_sfx("hit", zt, base_db - 1.0, min_gap=0.45)
+    # 2. Place AT MOST 1 `whoosh` on the single best mid-clip visual scene cut (never spammed!)
+    if scene_cuts:
+        mid_t = raw_payoff_rel * 0.45
+        best_cut = min(scene_cuts, key=lambda ct: abs(ct - mid_t))
+        sfx_name, adj = pick_context_sfx(best_cut, "scene_cut")
+        if sfx_name:
+            add_sfx(sfx_name, best_cut, base_db + adj, min_gap=2.8)
 
-    # 5. Subtle caption pop clicks on key hype/action words (kept lighter so speech stays crystal clear)
-    pop_count = 0
-    for ch in captions:
-        if pop_count >= 5 or ch.start_sec >= raw_payoff_rel - 1.3:
+    # 3. Context-matched beat & zoom accents (strictly spaced >= 3.2s, max budget, no repeats!)
+    candidates: list[tuple[float, str]] = []
+    for bt in beat_ts:
+        candidates.append((bt, "beat"))
+    for zt in zoom_ts:
+        candidates.append((zt, "zoom"))
+    for ct in scene_cuts:
+        candidates.append((ct, "scene_cut"))
+    candidates.sort(key=lambda x: x[0])
+
+    for t0, kind in candidates:
+        if buildup_placed >= buildup_budget:
             break
-        if ch.role in ("hype", "success", "action") and can_place(ch.start_sec, min_gap=2.2):
-            add_sfx("pop", ch.start_sec, base_db - 4.5, min_gap=0.45)
-            pop_count += 1
+        sfx_name, adj = pick_context_sfx(t0, kind)
+        if sfx_name:
+            add_sfx(sfx_name, t0, base_db + adj, min_gap=3.2)
 
-    # 6. Pre-payoff dramatic tension riser (peaks EXACTLY at raw_payoff_rel!)
-    events.append(("riser", _aligned_sfx_start("riser", raw_payoff_rel), base_db - 1.5))
+    # 4. Subtle caption pop ONLY if we still have budget and an emotion word appeared cleanly
+    for ch in captions:
+        if buildup_placed >= buildup_budget or ch.start_sec >= raw_payoff_rel - 2.0:
+            break
+        if ch.start_sec >= 1.2 and ch.role in ("success", "hype", "warn"):
+            if ch.role == "success":
+                add_sfx("ding", ch.start_sec, base_db - 3.0, min_gap=3.8)
+            else:
+                add_sfx("pop", ch.start_sec, base_db - 5.5, min_gap=4.5)
 
-    # 7. Climax slow-mo payoff impact (heavy Vine Boom + deep 808 subdrop layered!)
-    events.append(("boom", _aligned_sfx_start("boom", raw_payoff_rel), base_db + 1.5))
-    events.append(("subdrop", _aligned_sfx_start("subdrop", raw_payoff_rel + 0.04), base_db - 1.0))
+    # 5. Climax payoff ending (clean 1-time impact: subtle riser into boom — NO repetitive spam)
+    if raw_payoff_rel >= 4.0:
+        add_sfx("riser", raw_payoff_rel, base_db - 3.0, min_gap=0.0, counts_budget=False, allow_repeat_prev=True)
+    # Use boom if still available, else subdrop (never spam boom twice close together)
+    if not add_sfx("boom", raw_payoff_rel, base_db + 0.5, min_gap=0.0, counts_budget=False, allow_repeat_prev=True):
+        add_sfx("subdrop", raw_payoff_rel + 0.04, base_db - 1.5, min_gap=0.0, counts_budget=False, allow_repeat_prev=True)
+    else:
+        add_sfx("subdrop", raw_payoff_rel + 0.05, base_db - 2.5, min_gap=0.0, counts_budget=False, allow_repeat_prev=True)
 
     events.sort(key=lambda e: e[1])
     return events

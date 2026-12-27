@@ -281,7 +281,7 @@ def _detect_beat_cues(
     picked_t.sort()
 
     styles = [
-        ("pink", "whoosh", "#FF3BD4"),
+        ("pink", "pop", "#FF3BD4"),
         ("yellow", "shutter", "#FFD900"),
         ("red", "boom", "#FF1E1E"),
         ("green", "ding", "#2BFF1A"),

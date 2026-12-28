@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
+import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
@@ -29,6 +31,38 @@ from .presets import STYLE_PRESETS, get_style_preset, pick_clip_style_names
 from .renderer_ffmpeg import render_short_ffmpeg
 from .renderer_hyperframes import render_short_hyperframes
 from .tracker import track_subject_crop
+
+
+def build_safe_filename_stem(title: str, fallback: str = "speed_short", max_len: int = 80) -> str:
+    """Build a readable, OS/URL/GitHub-Release-safe filename stem from a video title."""
+    raw = (title or "").strip()
+    if raw:
+        normalized = unicodedata.normalize("NFKD", raw)
+        ascii_text = normalized.encode("ascii", "ignore").decode("ascii")
+        cleaned = re.sub(r"[^A-Za-z0-9]+", " ", ascii_text).strip()
+        if cleaned:
+            parts: list[str] = []
+            total_len = 0
+            for word in cleaned.split():
+                sep = 1 if parts else 0
+                if total_len + sep + len(word) > max_len:
+                    if not parts:
+                        parts.append(word[:max_len])
+                    break
+                parts.append(word)
+                total_len += sep + len(word)
+            stem = "_".join(parts).strip("._-")
+            if len(stem) >= 2:
+                return stem
+    fb = re.sub(r"[^A-Za-z0-9_-]+", "_", (fallback or "speed_short")).strip("._-")
+    return (fb[:max_len] or "speed_short")
+
+
+def build_output_filename(title_stem: str, idx_num: int, total_clips: int) -> str:
+    """Name a single exported clip `<title>.mp4`, or `<title>_short_01.mp4` when exporting multiple."""
+    if total_clips <= 1:
+        return f"{title_stem}.mp4"
+    return f"{title_stem}_short_{idx_num:02d}.mp4"
 
 
 def run_pipeline(
@@ -141,6 +175,7 @@ def run_pipeline(
                 scan_media_path, info = download_youtube_video(
                     source, downloads_dir, cookies_path=cookies, log_fn=log_cb
                 )
+                video_title = info.get("title") or video_title
                 logger.log(f"Downloaded: {video_title} ({scan_media_path.name})", force_flush=True)
     else:
         scan_media_path = Path(source).resolve()
@@ -155,6 +190,12 @@ def run_pipeline(
     target_out = base_out if flat_output else (base_out / project_id)
     work_dir = target_out / "_work"
     target_out.mkdir(parents=True, exist_ok=True)
+
+    title_stem = build_safe_filename_stem(video_title, fallback=project_id)
+    logger.log(
+        f"Extracted video title: {video_title} -> output filename base: {title_stem}",
+        force_flush=True,
+    )
 
     logger.log(f"Analyzing audio excitement & YouTube heatmap ({style_name})...", force_flush=True)
     rms_curve, _ = extract_audio_rms(scan_media_path, bin_sec=0.25)
@@ -273,7 +314,7 @@ def run_pipeline(
             f"Clip {idx_num}/{len(clips)} [{clip_style.name}]: {engine_label} rendering {clip_style.width}x{clip_style.height} @ {clip_style.fps}fps...",
             force_flush=True,
         )
-        out_name = f"{project_id}_short_{idx_num:02d}.mp4" if flat_output else f"short_{idx_num:02d}.mp4"
+        out_name = build_output_filename(title_stem, idx_num, len(clips))
         out_mp4 = target_out / out_name
         if render_engine == "hyperframes":
             meta = render_short_hyperframes(
@@ -330,6 +371,7 @@ def run_pipeline(
         "status": "success",
         "video_id": project_id,
         "title": video_title,
+        "output_stem": title_stem,
         "style": style_name,
         "output_filename": results[0]["filename"],
         "clips": [

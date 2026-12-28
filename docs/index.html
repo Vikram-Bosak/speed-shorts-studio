@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261224b" />
+  <link rel="stylesheet" href="styles.css?v=20261228a" />
 </head>
 <body>
   <div class="app-shell">
@@ -180,7 +180,8 @@
             <img id="ytThumbImg" alt="Video Thumbnail" />
             <div>
               <strong id="ytIdLabel">YouTube Video Detected</strong>
-              <div class="hint">Audio spikes + YouTube Most Replayed heatmap से वायरल क्लिप्स ऑटो-सेलेक्ट होंगे</div>
+              <div id="ytOutputNameLabel" class="yt-output-name hidden"></div>
+              <div class="hint">Video title से final exported MP4 का file name अपने-आप यही सेट होगा</div>
             </div>
           </div>
         </div>
@@ -350,6 +351,6 @@
   </div>
 
   <script src="vendor/gh-sealed-box.js?v=20261218"></script>
-  <script src="app.js?v=20261224f"></script>
+  <script src="app.js?v=20261228a"></script>
 </body>
 </html>

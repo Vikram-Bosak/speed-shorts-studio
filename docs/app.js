@@ -46,6 +46,7 @@ const els = {
   ytThumbBox: document.getElementById("ytThumbBox"),
   ytThumbImg: document.getElementById("ytThumbImg"),
   ytIdLabel: document.getElementById("ytIdLabel"),
+  ytOutputNameLabel: document.getElementById("ytOutputNameLabel"),
 
   topN: document.getElementById("topN"),
   topNVal: document.getElementById("topNVal"),
@@ -88,6 +89,85 @@ let pollTimer = null;
 let previewPollTimer = null;
 let extConnected = false;
 const _extPending = new Map();
+const _ytTitleCache = new Map();
+let _activeYoutubeId = "";
+let _activeYoutubeTitle = "";
+let _ytTitleTimer = null;
+
+function escapeHtml(raw) {
+  return String(raw || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function buildSafeFilenameStem(title, fallback = "speed_short", maxLen = 80) {
+  const raw = String(title || "").trim();
+  if (raw) {
+    const asciiText = raw
+      .normalize("NFKD")
+      .replace(/[^\x00-\x7F]/g, "");
+    const cleaned = asciiText.replace(/[^A-Za-z0-9]+/g, " ").trim();
+    if (cleaned) {
+      const parts = [];
+      let totalLen = 0;
+      for (const word of cleaned.split(/\s+/)) {
+        const sep = parts.length ? 1 : 0;
+        if (totalLen + sep + word.length > maxLen) {
+          if (!parts.length) parts.push(word.slice(0, maxLen));
+          break;
+        }
+        parts.push(word);
+        totalLen += sep + word.length;
+      }
+      const stem = parts.join("_").replace(/^[._-]+|[._-]+$/g, "");
+      if (stem.length >= 2) return stem;
+    }
+  }
+  const fb = String(fallback || "speed_short")
+    .replace(/[^A-Za-z0-9_-]+/g, "_")
+    .replace(/^[._-]+|[._-]+$/g, "");
+  return fb.slice(0, maxLen) || "speed_short";
+}
+
+function formatPredictedOutputName(title, fallbackId) {
+  const stem = buildSafeFilenameStem(title, fallbackId || "speed_short");
+  const topN = parseInt(els.topN?.value || "5", 10);
+  if (topN <= 1) return `${stem}.mp4`;
+  return `${stem}_short_01.mp4 ... _short_${String(topN).padStart(2, "0")}.mp4`;
+}
+
+function updateYoutubeOutputPreview() {
+  if (!els.ytOutputNameLabel) return;
+  if (!_activeYoutubeId) {
+    els.ytOutputNameLabel.classList.add("hidden");
+    els.ytOutputNameLabel.textContent = "";
+    return;
+  }
+  const previewName = formatPredictedOutputName(_activeYoutubeTitle, _activeYoutubeId);
+  els.ytOutputNameLabel.textContent = `📁 Final output file: ${previewName}`;
+  els.ytOutputNameLabel.classList.remove("hidden");
+}
+
+async function fetchYoutubeTitle(vid) {
+  if (!vid) return null;
+  if (_ytTitleCache.has(vid)) return _ytTitleCache.get(vid);
+  const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`;
+  const endpoint = `https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`;
+  try {
+    const res = await fetch(endpoint);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const title = typeof data?.title === "string" ? data.title.trim() : "";
+    if (!title) return null;
+    _ytTitleCache.set(vid, title);
+    return title;
+  } catch {
+    return null;
+  }
+}
 
 function setExtConnected(flag, version = "") {
   extConnected = Boolean(flag);
@@ -849,7 +929,7 @@ async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = fa
     previewPollTimer = null;
   }
   setRightPanelMode("player");
-  els.playerActions.innerHTML = `<a class="link-mp4" href="${mp4Url}" download="${outName}" target="_blank" rel="noopener">⬇️ Download ${outName}</a>`;
+  els.playerActions.innerHTML = `<a class="link-mp4" href="${escapeHtml(mp4Url)}" download="${escapeHtml(outName)}" target="_blank" rel="noopener">⬇️ Download ${escapeHtml(outName)}</a>`;
   if (driveMeta?.driveUrl) {
     const da = document.createElement("a");
     da.className = "btn-drive done";
@@ -1184,7 +1264,7 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
         <span><strong>100%</strong></span>
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
-      ${titleText ? `<div class="hint" style="margin-top:4px;">वीडियो: <strong>${titleText}</strong></div>` : ""}
+      ${titleText ? `<div class="hint" style="margin-top:4px;">वीडियो: <strong>${escapeHtml(titleText)}</strong></div>` : ""}
       ${clipsMeta ? `<div class="gh-steps">${clipsMeta}</div>` : ""}
       <div id="liveLogBox" class="log-terminal"></div>
       <div class="output-links">
@@ -1342,17 +1422,48 @@ els.btnGenerate.addEventListener("click", triggerGeneration);
 els.youtubeUrl.addEventListener("input", () => {
   const raw = els.youtubeUrl.value;
   const vid = extractYoutubeId(raw);
+  if (_ytTitleTimer) {
+    clearTimeout(_ytTitleTimer);
+    _ytTitleTimer = null;
+  }
   if (vid) {
+    _activeYoutubeId = vid;
+    _activeYoutubeTitle = _ytTitleCache.get(vid) || "";
     els.ytFeedback.className = "field-hint ok";
-    els.ytFeedback.textContent = `✓ YouTube Video ID detected: ${vid}`;
+    els.ytFeedback.textContent = _activeYoutubeTitle
+      ? `✓ YouTube Video Title: ${_activeYoutubeTitle}`
+      : `✓ YouTube Video ID detected: ${vid} — title चेक हो रहा है...`;
     els.ytThumbImg.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
-    els.ytIdLabel.textContent = `YouTube ID: ${vid}`;
+    els.ytIdLabel.textContent = _activeYoutubeTitle || `YouTube ID: ${vid} (Title loading...)`;
+    updateYoutubeOutputPreview();
     els.ytThumbBox.classList.remove("hidden");
+
+    if (!_activeYoutubeTitle) {
+      _ytTitleTimer = setTimeout(async () => {
+        const fetchedTitle = await fetchYoutubeTitle(vid);
+        if (_activeYoutubeId !== vid) return;
+        if (fetchedTitle) {
+          _activeYoutubeTitle = fetchedTitle;
+          els.ytFeedback.textContent = `✓ YouTube Video Title: ${fetchedTitle}`;
+          els.ytIdLabel.textContent = fetchedTitle;
+        } else {
+          els.ytFeedback.textContent = `✓ YouTube Video ID detected: ${vid} (Render के समय yt-dlp से title निकलेगा)`;
+          els.ytIdLabel.textContent = `YouTube ID: ${vid}`;
+        }
+        updateYoutubeOutputPreview();
+      }, 250);
+    }
   } else if (isSocialOrDirectUrl(raw)) {
+    _activeYoutubeId = "";
+    _activeYoutubeTitle = "";
+    updateYoutubeOutputPreview();
     els.ytFeedback.className = "field-hint ok";
     els.ytFeedback.textContent = `✓ ${detectPlatformLabel(raw)} detected`;
     els.ytThumbBox.classList.add("hidden");
   } else {
+    _activeYoutubeId = "";
+    _activeYoutubeTitle = "";
+    updateYoutubeOutputPreview();
     els.ytFeedback.className = "field-hint";
     els.ytFeedback.textContent = "YouTube, TikTok, Instagram, Google Drive (Anyone with link), या Direct .mp4 दें";
     els.ytThumbBox.classList.add("hidden");
@@ -1361,6 +1472,7 @@ els.youtubeUrl.addEventListener("input", () => {
 
 els.topN.addEventListener("input", () => {
   els.topNVal.textContent = els.topN.value;
+  updateYoutubeOutputPreview();
 });
 els.payoffText.addEventListener("input", updatePreview);
 els.stylePreset?.addEventListener("change", updatePreview);

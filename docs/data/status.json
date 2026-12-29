@@ -1,15 +1,15 @@
 {
-  "state": "DRY_RUN_OK",
-  "current_step": "Dry run complete — Drive scan OK.",
-  "active_channel": "",
-  "active_video": "",
+  "state": "DOWNLOADING",
+  "current_step": "⬇️ IShowSpeed Shorts: Downloading 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4' → Title: \"Ishowspeed Meets Korean Rapper Lee Young Ji 02 #usa\"",
+  "active_channel": "IShowSpeed Shorts",
+  "active_video": "iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4",
   "trigger": "workflow_dispatch",
-  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564298273",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564384866",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2026-12-29 10:00:56 PM IST",
-  "updated_at_ist": "2026-12-29 10:00:57 PM IST",
-  "updated_at_iso": "2026-12-29T22:00:57+05:30",
+  "started_at_ist": "2026-12-29 10:01:40 PM IST",
+  "updated_at_ist": "2026-12-29 10:01:41 PM IST",
+  "updated_at_iso": "2026-12-29T22:01:41+05:30",
   "today_ist": "2026-12-30",
   "next_scheduled_ist": "2026-12-30 (00:00–07:00 IST)",
   "summary": {
@@ -43,45 +43,87 @@
       "last_video_title": "",
       "last_youtube_url": "",
       "last_uploaded_at_ist": "",
-      "last_status": "dry_run_ok",
+      "last_status": "idle",
       "last_error": ""
     }
   },
   "logs": [
     {
-      "time_ist": "2026-12-29 10:00:56 PM IST",
-      "timestamp": "2026-12-29T22:00:56+05:30",
+      "time_ist": "2026-12-29 10:01:40 PM IST",
+      "timestamp": "2026-12-29T22:01:40+05:30",
       "step": "DRIVE_AUTH",
       "level": "info",
       "message": "Connecting to Google Drive API..."
     },
     {
-      "time_ist": "2026-12-29 10:00:56 PM IST",
-      "timestamp": "2026-12-29T22:00:56+05:30",
+      "time_ist": "2026-12-29 10:01:40 PM IST",
+      "timestamp": "2026-12-29T22:01:40+05:30",
       "step": "SCAN_DRIVE",
       "level": "info",
       "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
     },
     {
-      "time_ist": "2026-12-29 10:00:57 PM IST",
-      "timestamp": "2026-12-29T22:00:57+05:30",
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
       "step": "SCAN_DRIVE",
       "level": "info",
       "message": "IShowSpeed Shorts: 2 pending video(s) found | Uploaded today: 0/2."
     },
     {
-      "time_ist": "2026-12-29 10:00:57 PM IST",
-      "timestamp": "2026-12-29T22:00:57+05:30",
-      "step": "DRY_RUN",
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "YT_AUTH",
       "level": "info",
-      "message": "IShowSpeed Shorts: Would schedule for night 2026-12-30 (2 unique video): iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4, iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4"
+      "message": "IShowSpeed Shorts: YouTube API से connect हो रहा है..."
     },
     {
-      "time_ist": "2026-12-29 10:00:57 PM IST",
-      "timestamp": "2026-12-29T22:00:57+05:30",
-      "step": "DONE",
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "YT_AUTH",
       "level": "info",
-      "message": "Dry run complete — Drive scan OK."
+      "message": "IShowSpeed Shorts: YouTube connection ready ✅"
+    },
+    {
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "PICK_VIDEO",
+      "level": "info",
+      "message": "🎲 IShowSpeed Shorts: Random video चुनी गई → 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4' (25.18 MB)"
+    },
+    {
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "PREPARE_TITLE",
+      "level": "info",
+      "message": "✍️ Clean Title (#usa, no spam/emoji) → \"Ishowspeed Meets Korean Rapper Lee Young Ji 02 #usa\" (51 chars)"
+    },
+    {
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "PREPARE_DESC",
+      "level": "info",
+      "message": "📝 Clean Description (सिर्फ hashtags) → \"#usa #ishowspeed #speed #shorts #viral #meets #korean #rapper\""
+    },
+    {
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "PICK_SLOT",
+      "level": "info",
+      "message": "⏰ YouTube Schedule Time तय हुआ → 2026-12-30 01:15:52 AM IST (UTC: 2026-12-29T19:45:52Z)"
+    },
+    {
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "META_AUDIT",
+      "level": "info",
+      "message": "🏷️ Backend Tags (12) → ishowspeed meets korean rapper lee young, ishowspeed, speed, usa, shorts, viral shorts, speed clips, meets, korean, rapper, lee, young | Mode: SCHEDULE"
+    },
+    {
+      "time_ist": "2026-12-29 10:01:41 PM IST",
+      "timestamp": "2026-12-29T22:01:41+05:30",
+      "step": "DOWNLOAD",
+      "level": "info",
+      "message": "⬇️ Google Drive से 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4' (25.18 MB) download शुरू..."
     }
   ]
 }

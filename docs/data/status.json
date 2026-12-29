@@ -1,15 +1,15 @@
 {
-  "state": "COMPLETED",
-  "current_step": "Run complete — 2 video(s) scheduled for night 2026-12-30 (00:00–07:00 IST). History recovered & git rebase fixed.",
+  "state": "RUNNING",
+  "current_step": "Initializing runner & checking schedule window...",
   "active_channel": "",
   "active_video": "",
-  "trigger": "workflow_dispatch",
-  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564384866",
+  "trigger": "schedule",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52625782184",
   "timezone": "Asia/Kolkata",
-  "window_label": "00:00–07:00 IST (US Target: ~1:30–8:30 PM EST)",
-  "started_at_ist": "2026-12-29 10:01:39 PM IST",
-  "updated_at_ist": "2026-12-29 10:02:06 PM IST",
-  "updated_at_iso": "2026-12-29T22:02:06+05:30",
+  "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
+  "started_at_ist": "2026-12-30 03:47:50 AM IST",
+  "updated_at_ist": "2026-12-30 03:47:50 AM IST",
+  "updated_at_iso": "2026-12-30T03:47:50+05:30",
   "today_ist": "2026-12-30",
   "next_scheduled_ist": "2026-12-30 (00:00–07:00 IST)",
   "summary": {
@@ -41,7 +41,7 @@
       "id": "speed_shorts",
       "name": "IShowSpeed Shorts",
       "enabled": true,
-      "youtube_url": "https://www.youtube.com/@isospeedshortss",
+      "youtube_url": "",
       "drive_folder_id": "19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "privacy_status": "scheduled",
@@ -58,39 +58,11 @@
   },
   "logs": [
     {
-      "time_ist": "2026-12-29 10:01:52 PM IST",
-      "timestamp": "2026-12-29T22:01:52+05:30",
-      "step": "UPLOAD_DONE",
+      "time_ist": "2026-12-30 03:47:50 AM IST",
+      "timestamp": "2026-12-30T03:47:50+05:30",
+      "step": "START",
       "level": "info",
-      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=1feDQejVmQI → Live होगा: 2026-12-30 01:15:52 AM IST"
-    },
-    {
-      "time_ist": "2026-12-29 10:01:55 PM IST",
-      "timestamp": "2026-12-29T22:01:55+05:30",
-      "step": "MOVE_DONE",
-      "level": "info",
-      "message": "✅ 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4' → 'Uploaded/' move हो गई!"
-    },
-    {
-      "time_ist": "2026-12-29 10:02:04 PM IST",
-      "timestamp": "2026-12-29T22:02:04+05:30",
-      "step": "UPLOAD_DONE",
-      "level": "info",
-      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=rVL9v9TI1X8 → Live होगा: 2026-12-30 05:32:26 AM IST"
-    },
-    {
-      "time_ist": "2026-12-29 10:02:06 PM IST",
-      "timestamp": "2026-12-29T22:02:06+05:30",
-      "step": "MOVE_DONE",
-      "level": "info",
-      "message": "✅ 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4' → 'Uploaded/' move हो गई!"
-    },
-    {
-      "time_ist": "2026-12-29 10:02:06 PM IST",
-      "timestamp": "2026-12-29T22:02:06+05:30",
-      "step": "DONE",
-      "level": "info",
-      "message": "History backfilled & git rebase bug permanently fixed across both repos."
+      "message": "GitHub Actions run started (trigger: schedule)."
     }
   ]
 }

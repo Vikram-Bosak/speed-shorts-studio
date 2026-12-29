@@ -1,15 +1,15 @@
 {
-  "state": "UPLOADING",
-  "current_step": "📤 IShowSpeed Shorts: Uploading \"Ishowspeed Meets Korean Rapper Lee Young Ji 02 #usa\" → YouTube Schedule (2026-12-30 01:15:52 AM IST)",
+  "state": "MOVING_FILE",
+  "current_step": "📁 Moving 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4' → 'Uploaded/'...",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "Ishowspeed Meets Korean Rapper Lee Young Ji 02 #usa",
+  "active_video": "iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4",
   "trigger": "workflow_dispatch",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564384866",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2026-12-29 10:01:40 PM IST",
-  "updated_at_ist": "2026-12-29 10:01:47 PM IST",
-  "updated_at_iso": "2026-12-29T22:01:47+05:30",
+  "updated_at_ist": "2026-12-29 10:01:52 PM IST",
+  "updated_at_iso": "2026-12-29T22:01:52+05:30",
   "today_ist": "2026-12-30",
   "next_scheduled_ist": "2026-12-30 (00:00–07:00 IST)",
   "summary": {
@@ -138,6 +138,20 @@
       "step": "UPLOAD",
       "level": "info",
       "message": "📤 IShowSpeed Shorts: YouTube Schedule (2026-12-30 01:15:52 AM IST) upload शुरू..."
+    },
+    {
+      "time_ist": "2026-12-29 10:01:52 PM IST",
+      "timestamp": "2026-12-29T22:01:52+05:30",
+      "step": "UPLOAD_DONE",
+      "level": "info",
+      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=1feDQejVmQI → Live होगा: 2026-12-30 01:15:52 AM IST (publishAt: 2026-12-29T19:45:52Z)"
+    },
+    {
+      "time_ist": "2026-12-29 10:01:52 PM IST",
+      "timestamp": "2026-12-29T22:01:52+05:30",
+      "step": "MOVE_FILE",
+      "level": "info",
+      "message": "📁 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
     }
   ]
 }

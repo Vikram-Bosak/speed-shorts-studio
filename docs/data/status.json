@@ -4,12 +4,12 @@
   "active_channel": "",
   "active_video": "",
   "trigger": "workflow_dispatch",
-  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564162664",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564298273",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2026-12-29 10:00:14 PM IST",
-  "updated_at_ist": "2026-12-29 10:00:15 PM IST",
-  "updated_at_iso": "2026-12-29T22:00:15+05:30",
+  "started_at_ist": "2026-12-29 10:00:56 PM IST",
+  "updated_at_ist": "2026-12-29 10:00:57 PM IST",
+  "updated_at_iso": "2026-12-29T22:00:57+05:30",
   "today_ist": "2026-12-30",
   "next_scheduled_ist": "2026-12-30 (00:00–07:00 IST)",
   "summary": {
@@ -49,36 +49,36 @@
   },
   "logs": [
     {
-      "time_ist": "2026-12-29 10:00:14 PM IST",
-      "timestamp": "2026-12-29T22:00:14+05:30",
+      "time_ist": "2026-12-29 10:00:56 PM IST",
+      "timestamp": "2026-12-29T22:00:56+05:30",
       "step": "DRIVE_AUTH",
       "level": "info",
       "message": "Connecting to Google Drive API..."
     },
     {
-      "time_ist": "2026-12-29 10:00:14 PM IST",
-      "timestamp": "2026-12-29T22:00:14+05:30",
+      "time_ist": "2026-12-29 10:00:56 PM IST",
+      "timestamp": "2026-12-29T22:00:56+05:30",
       "step": "SCAN_DRIVE",
       "level": "info",
       "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
     },
     {
-      "time_ist": "2026-12-29 10:00:15 PM IST",
-      "timestamp": "2026-12-29T22:00:15+05:30",
+      "time_ist": "2026-12-29 10:00:57 PM IST",
+      "timestamp": "2026-12-29T22:00:57+05:30",
       "step": "SCAN_DRIVE",
       "level": "info",
       "message": "IShowSpeed Shorts: 2 pending video(s) found | Uploaded today: 0/2."
     },
     {
-      "time_ist": "2026-12-29 10:00:15 PM IST",
-      "timestamp": "2026-12-29T22:00:15+05:30",
+      "time_ist": "2026-12-29 10:00:57 PM IST",
+      "timestamp": "2026-12-29T22:00:57+05:30",
       "step": "DRY_RUN",
       "level": "info",
       "message": "IShowSpeed Shorts: Would schedule for night 2026-12-30 (2 unique video): iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4, iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4"
     },
     {
-      "time_ist": "2026-12-29 10:00:15 PM IST",
-      "timestamp": "2026-12-29T22:00:15+05:30",
+      "time_ist": "2026-12-29 10:00:57 PM IST",
+      "timestamp": "2026-12-29T22:00:57+05:30",
       "step": "DONE",
       "level": "info",
       "message": "Dry run complete — Drive scan OK."

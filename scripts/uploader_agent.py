@@ -1158,6 +1158,8 @@ def main() -> int:
             continue
 
         remaining_quota = max(0, daily_limit - done_today)
+        hard_per_run = int(config.get("max_per_run_per_channel", 1))
+        per_run_cap = max(1, min(int(args.max_per_channel), hard_per_run, remaining_quota))
         cooldown_days = int(config.get("topic_cooldown_days", 30))
         sim_threshold = float(config.get("topic_similarity_threshold", 0.55))
         required_hashtag = str(config.get("required_title_hashtag", "#usa"))
@@ -1173,7 +1175,7 @@ def main() -> int:
         now_check = now_ist(tz)
 
         for cand in candidate_pool:
-            if len(chosen_files) >= min(args.max_per_channel, remaining_quota):
+            if len(chosen_files) >= per_run_cap:
                 break
             c_title = sanitize_title(
                 cand["name"],

@@ -20,12 +20,11 @@ on:
           - all
           - "IShowSpeed Shorts"
       max_per_channel:
-        description: "Max videos to schedule in this run (capped at 2/night)"
+        description: "Strictly 1 video per channel per run (safety lock)"
         type: choice
-        default: "2"
+        default: "1"
         options:
           - "1"
-          - "2"
 
 permissions:
   contents: write
@@ -85,14 +84,14 @@ jobs:
         run: |
           args=(--trigger "${{ github.event_name }}")
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            args+=(--max-per-channel 2 --channel-filter all --live-push)
+            args+=(--max-per-channel 1 --channel-filter all --live-push)
           else
             if [ "${{ inputs.dry_run }}" = "true" ]; then
               args+=(--dry-run)
             else
               args+=(--live-push)
             fi
-            args+=(--channel-filter "${{ inputs.channel_filter }}" --max-per-channel "${{ inputs.max_per_channel }}")
+            args+=(--channel-filter "${{ inputs.channel_filter }}" --max-per-channel 1)
           fi
           echo "Running: python scripts/uploader_agent.py ${args[*]}"
           python scripts/uploader_agent.py "${args[@]}"

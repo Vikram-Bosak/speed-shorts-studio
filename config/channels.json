@@ -1,6 +1,7 @@
 {
   "timezone": "Asia/Kolkata",
   "upload_mode": "schedule",
+  "max_per_run_per_channel": 1,
   "window_start_hour_ist": 0,
   "window_end_hour_ist": 7,
   "min_schedule_lead_minutes": 20,

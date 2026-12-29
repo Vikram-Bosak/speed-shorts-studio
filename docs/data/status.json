@@ -1,29 +1,39 @@
 {
-  "state": "IDLE",
-  "current_step": "Waiting for YT_REFRESH_TOKEN_SPEED secret (2 videos/night · 12 AM – 7 AM IST)",
+  "state": "DRY_RUN_OK",
+  "current_step": "Dry run complete — Drive scan OK.",
   "active_channel": "",
   "active_video": "",
-  "trigger": "none",
-  "run_url": "",
+  "trigger": "workflow_dispatch",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52560330519",
   "timezone": "Asia/Kolkata",
-  "window_label": "00:00–07:00 IST (US Target: ~1:30–8:30 PM EST)",
-  "started_at_ist": "",
-  "updated_at_ist": "",
-  "updated_at_iso": "",
-  "today_ist": "",
-  "next_scheduled_ist": "12:00 AM – 7:00 AM IST",
+  "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
+  "started_at_ist": "2026-12-29 09:39:48 PM IST",
+  "updated_at_ist": "2026-12-29 09:39:49 PM IST",
+  "updated_at_iso": "2026-12-29T21:39:49+05:30",
+  "today_ist": "2026-12-30",
+  "next_scheduled_ist": "2026-12-30 (00:00–07:00 IST)",
   "summary": {
     "uploaded_today": 0,
     "total_uploaded": 0,
     "total_failed": 0,
     "total_pending": 0,
     "privacy_mode": "schedule",
+    "target_night_ist": "2026-12-30",
     "required_hashtag": "#usa",
     "topic_cooldown_days": 30,
     "duplicates_skipped": 0,
-    "alert_count": 0
+    "alert_count": 1
   },
-  "alerts": [],
+  "alerts": [
+    {
+      "channel_id": "speed_shorts",
+      "channel_name": "IShowSpeed Shorts",
+      "level": "warning",
+      "code": "NO_VIDEOS_AVAILABLE",
+      "message": "IShowSpeed Shorts के Google Drive folder में कोई video उपलब्ध नहीं है! कृपया नई वीडियो डालें।",
+      "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La"
+    }
+  ],
   "duplicate_skips": [],
   "last_error": "",
   "channels": {
@@ -38,13 +48,49 @@
       "daily_limit": 2,
       "uploaded_today": 0,
       "total_uploaded": 0,
-      "pending_count": null,
+      "pending_count": 0,
       "last_video_title": "",
       "last_youtube_url": "",
       "last_uploaded_at_ist": "",
-      "last_status": "idle",
+      "last_status": "no_pending_videos",
       "last_error": ""
     }
   },
-  "logs": []
+  "logs": [
+    {
+      "time_ist": "2026-12-29 09:39:48 PM IST",
+      "timestamp": "2026-12-29T21:39:48+05:30",
+      "step": "DRIVE_AUTH",
+      "level": "info",
+      "message": "Connecting to Google Drive API..."
+    },
+    {
+      "time_ist": "2026-12-29 09:39:48 PM IST",
+      "timestamp": "2026-12-29T21:39:48+05:30",
+      "step": "SCAN_DRIVE",
+      "level": "info",
+      "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
+    },
+    {
+      "time_ist": "2026-12-29 09:39:49 PM IST",
+      "timestamp": "2026-12-29T21:39:49+05:30",
+      "step": "SCAN_DRIVE",
+      "level": "info",
+      "message": "IShowSpeed Shorts: 0 pending video(s) found | Uploaded today: 0/2."
+    },
+    {
+      "time_ist": "2026-12-29 09:39:49 PM IST",
+      "timestamp": "2026-12-29T21:39:49+05:30",
+      "step": "ALERT_NO_VIDEO",
+      "level": "warn",
+      "message": "⚠️ ALERT: IShowSpeed Shorts के Drive folder में कोई video उपलब्ध नहीं है!"
+    },
+    {
+      "time_ist": "2026-12-29 09:39:49 PM IST",
+      "timestamp": "2026-12-29T21:39:49+05:30",
+      "step": "DONE",
+      "level": "info",
+      "message": "Dry run complete — Drive scan OK."
+    }
+  ]
 }

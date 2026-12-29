@@ -1,0 +1,112 @@
+name: Speed Shorts YouTube Auto Scheduler (2/day · 12 AM - 7 AM IST)
+
+on:
+  schedule:
+    # Hourly Google Drive watcher (offset at :25 from ranking repo's :15)
+    # Schedules strictly max 2 videos/night inside 12:00 AM - 7:00 AM IST via publishAt
+    - cron: "25 * * * *"
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (scan Drive, do NOT upload/schedule or move)"
+        type: boolean
+        default: false
+      channel_filter:
+        description: "Which channel to run"
+        type: choice
+        default: all
+        options:
+          - all
+          - "IShowSpeed Shorts"
+      max_per_channel:
+        description: "Max videos to schedule in this run (capped at 2/night)"
+        type: choice
+        default: "2"
+        options:
+          - "1"
+          - "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: speed-youtube-scheduler
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install uploader dependencies
+        run: pip install -r requirements-uploader.txt
+
+      - name: Push live RUNNING status to tracking page
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run != true }}
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: |
+          python scripts/uploader_agent.py \
+            --trigger "${{ github.event_name }}" \
+            --write-running-only
+          git config user.name "speed-scheduler-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(tracking): mark Speed scheduler run started"
+            git pull --rebase origin "${{ github.ref_name }}" || true
+            git push origin "HEAD:${{ github.ref_name }}" || true
+          fi
+
+      - name: Run Speed Drive -> YouTube Native Scheduler
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          YT_REFRESH_TOKEN_SPEED: ${{ secrets.YT_REFRESH_TOKEN_SPEED }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: |
+          args=(--trigger "${{ github.event_name }}")
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            args+=(--max-per-channel 2 --channel-filter all --live-push)
+          else
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              args+=(--dry-run)
+            else
+              args+=(--live-push)
+            fi
+            args+=(--channel-filter "${{ inputs.channel_filter }}" --max-per-channel "${{ inputs.max_per_channel }}")
+          fi
+          echo "Running: python scripts/uploader_agent.py ${args[*]}"
+          python scripts/uploader_agent.py "${args[@]}"
+
+      - name: Commit and push live tracking JSON (always)
+        if: always()
+        run: |
+          git config user.name "speed-scheduler-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/status.json docs/data/history.json docs/data/state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(tracking): update Speed scheduler status & history"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          else
+            echo "No tracking changes to commit."
+          fi

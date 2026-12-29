@@ -1,0 +1,44 @@
+{
+  "timezone": "Asia/Kolkata",
+  "upload_mode": "schedule",
+  "window_start_hour_ist": 0,
+  "window_end_hour_ist": 7,
+  "min_schedule_lead_minutes": 20,
+  "min_cross_channel_gap_minutes": 15,
+  "schedule_bands_ist": [
+    ["00:25", "02:55"],
+    ["03:35", "06:20"]
+  ],
+  "uploaded_subfolder_name": "Uploaded",
+  "default_privacy_status": "scheduled",
+  "metadata_style": "speed_clean_usa",
+  "required_title_hashtag": "#usa",
+  "append_shorts_hashtag": false,
+  "title_prefix": "",
+  "base_hashtags": ["#usa", "#ishowspeed", "#speed", "#shorts", "#viral"],
+  "max_hashtags": 8,
+  "topic_cooldown_days": 30,
+  "topic_similarity_threshold": 0.55,
+  "extra_generic_topic_words": [
+    "ishowspeed", "speed", "showspeed", "livespeedy", "speedy", "boykins",
+    "live", "stream", "streaming", "clip", "reaction", "reacts", "react"
+  ],
+  "default_description_footer": "",
+  "default_category_id": "24",
+  "default_tags": ["ishowspeed", "speed", "usa", "shorts", "viral shorts", "speed clips"],
+  "made_for_kids": false,
+  "max_history_entries": 500,
+  "channels": [
+    {
+      "id": "speed_shorts",
+      "name": "IShowSpeed Shorts",
+      "enabled": true,
+      "youtube_url": "",
+      "drive_folder_id": "19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
+      "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
+      "youtube_refresh_token_env": "YT_REFRESH_TOKEN_SPEED",
+      "daily_limit": 2,
+      "privacy_status": "scheduled"
+    }
+  ]
+}

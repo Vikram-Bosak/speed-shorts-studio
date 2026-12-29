@@ -1,15 +1,15 @@
 {
-  "state": "DOWNLOADING",
-  "current_step": "⬇️ IShowSpeed Shorts: Downloading 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4' → Title: \"Ishowspeed Meets Korean Rapper Lee Young Ji 01 #usa\"",
+  "state": "UPLOADING",
+  "current_step": "📤 IShowSpeed Shorts: Uploading \"Ishowspeed Meets Korean Rapper Lee Young Ji 01 #usa\" → YouTube Schedule (2026-12-30 05:32:26 AM IST)",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4",
+  "active_video": "Ishowspeed Meets Korean Rapper Lee Young Ji 01 #usa",
   "trigger": "workflow_dispatch",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52564384866",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2026-12-29 10:01:40 PM IST",
-  "updated_at_ist": "2026-12-29 10:01:55 PM IST",
-  "updated_at_iso": "2026-12-29T22:01:55+05:30",
+  "updated_at_ist": "2026-12-29 10:02:00 PM IST",
+  "updated_at_iso": "2026-12-29T22:02:00+05:30",
   "today_ist": "2026-12-30",
   "next_scheduled_ist": "2026-12-30 (00:00–07:00 IST)",
   "summary": {
@@ -201,6 +201,20 @@
       "step": "DOWNLOAD",
       "level": "info",
       "message": "⬇️ Google Drive से 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4' (27.03 MB) download शुरू..."
+    },
+    {
+      "time_ist": "2026-12-29 10:02:00 PM IST",
+      "timestamp": "2026-12-29T22:02:00+05:30",
+      "step": "DOWNLOAD_DONE",
+      "level": "info",
+      "message": "✅ Download पूरा हुआ: 'iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4'"
+    },
+    {
+      "time_ist": "2026-12-29 10:02:00 PM IST",
+      "timestamp": "2026-12-29T22:02:00+05:30",
+      "step": "UPLOAD",
+      "level": "info",
+      "message": "📤 IShowSpeed Shorts: YouTube Schedule (2026-12-30 05:32:26 AM IST) upload शुरू..."
     }
   ]
 }

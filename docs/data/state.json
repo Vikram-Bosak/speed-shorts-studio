@@ -1,3 +1,24 @@
 {
-  "uploaded_files": {}
+  "uploaded_files": {
+    "1Uqq8QomByJV8dJ98ARo93gB1mLCgZhy-": {
+      "channel_id": "speed_shorts",
+      "channel_name": "IShowSpeed Shorts",
+      "file_name": "iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_01.mp4",
+      "youtube_id": "rVL9v9TI1X8",
+      "youtube_url": "https://www.youtube.com/watch?v=rVL9v9TI1X8",
+      "privacy_status": "scheduled",
+      "scheduled_for_ist": "2026-12-30 05:32:26 AM IST",
+      "uploaded_at_ist": "2026-12-29 10:02:06 PM IST"
+    },
+    "1tQ9cT25MOPPIMI2iBO2VNIcXQbve9R4b": {
+      "channel_id": "speed_shorts",
+      "channel_name": "IShowSpeed Shorts",
+      "file_name": "iShowSpeed_Meets_Korean_Rapper_Lee_Young_Ji_short_02.mp4",
+      "youtube_id": "1feDQejVmQI",
+      "youtube_url": "https://www.youtube.com/watch?v=1feDQejVmQI",
+      "privacy_status": "scheduled",
+      "scheduled_for_ist": "2026-12-30 01:15:52 AM IST",
+      "uploaded_at_ist": "2026-12-29 10:01:55 PM IST"
+    }
+  }
 }

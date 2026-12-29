@@ -884,52 +884,35 @@ class Tracker:
             self._push_status_live()
 
     def _push_status_live(self) -> None:
-        """Best-effort commit & push of docs/data/status.json for real-time tracking."""
+        """Best-effort commit & push of tracking JSONs without ever leaving a dirty rebase state."""
         import subprocess
 
         branch = os.getenv("GITHUB_REF_NAME", "main").strip() or "main"
         try:
+            if (ROOT_DIR / ".git" / "rebase-merge").exists() or (ROOT_DIR / ".git" / "rebase-apply").exists():
+                subprocess.run(["git", "rebase", "--abort"], cwd=ROOT_DIR, check=False, capture_output=True)
+            subprocess.run(["git", "config", "user.name", "speed-scheduler-bot"], cwd=ROOT_DIR, check=False, capture_output=True)
+            subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], cwd=ROOT_DIR, check=False, capture_output=True)
             subprocess.run(
-                ["git", "config", "user.name", "youtube-uploader-bot"],
-                cwd=ROOT_DIR,
-                check=False,
-                capture_output=True,
+                ["git", "add", "docs/data/status.json", "docs/data/history.json", "docs/data/state.json"],
+                cwd=ROOT_DIR, check=False, capture_output=True,
             )
-            subprocess.run(
-                ["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"],
-                cwd=ROOT_DIR,
-                check=False,
-                capture_output=True,
-            )
-            subprocess.run(
-                ["git", "add", "docs/data/status.json"],
-                cwd=ROOT_DIR,
-                check=False,
-                capture_output=True,
-            )
-            diff = subprocess.run(
-                ["git", "diff", "--cached", "--quiet"],
-                cwd=ROOT_DIR,
-                check=False,
-                capture_output=True,
-            )
+            diff = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT_DIR, check=False, capture_output=True)
             if diff.returncode == 0:
                 return
-            subprocess.run(
-                ["git", "commit", "-m", "chore(live): update uploader step"],
-                cwd=ROOT_DIR,
-                check=False,
-                capture_output=True,
-            )
-            subprocess.run(
-                ["git", "push", "origin", f"HEAD:{branch}"],
-                cwd=ROOT_DIR,
-                check=False,
-                capture_output=True,
-                timeout=20,
-            )
+            subprocess.run(["git", "commit", "-m", "chore(live): update uploader step"], cwd=ROOT_DIR, check=False, capture_output=True)
+            push = subprocess.run(["git", "push", "origin", f"HEAD:{branch}"], cwd=ROOT_DIR, check=False, capture_output=True, timeout=20)
+            if push.returncode != 0:
+                rb = subprocess.run(["git", "pull", "--rebase", "-X", "ours", "origin", branch], cwd=ROOT_DIR, check=False, capture_output=True, timeout=20)
+                if rb.returncode == 0:
+                    subprocess.run(["git", "push", "origin", f"HEAD:{branch}"], cwd=ROOT_DIR, check=False, capture_output=True, timeout=20)
+                else:
+                    subprocess.run(["git", "rebase", "--abort"], cwd=ROOT_DIR, check=False, capture_output=True)
         except Exception:
-            pass
+            try:
+                subprocess.run(["git", "rebase", "--abort"], cwd=ROOT_DIR, check=False, capture_output=True)
+            except Exception:
+                pass
 
     def add_history(self, entry: dict[str, Any]) -> None:
         max_entries = int(self.config.get("max_history_entries", 500))

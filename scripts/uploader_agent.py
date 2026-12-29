@@ -296,12 +296,47 @@ def find_duplicate_topic(
     return None
 
 
+PROPER_NAMES = {
+    "ishowspeed": "IShowSpeed",
+    "livespeedy": "LiveSpeedy",
+    "mrbeast": "MrBeast",
+    "ronaldo": "Ronaldo",
+    "cr7": "CR7",
+    "kai": "Kai",
+    "cenat": "Cenat",
+    "adin": "Adin",
+    "jamal": "Jamal",
+    "suiii": "SUIII",
+    "suii": "SUIII",
+    "balun": "BALUN",
+    "tiktok": "TikTok",
+    "youtube": "YouTube",
+    "minecraft": "Minecraft",
+}
+
+
+def pick_contextual_emoji(text: str) -> str:
+    """Pick clean @LiveSpeedy / @SpeedUniverse-style reaction emoji from title context."""
+    low = text.lower()
+    if any(k in low for k in ("fail", "crash", "accident", "die", "dies", "fall", "hurt", "broken", "knock", "explode", "scared", "rage")):
+        return "💀"
+    if any(k in low for k in ("meet", "meets", "fan", "gift", "surprise", "surprising", "hug", "dad", "mom", "wholesome", "cute", "love", "emotional", "cry", "saved")):
+        return "😭❤️"
+    if any(k in low for k in ("funny", "funniest", "laugh", "prank", "troll", "joke", "meme", "caught", "sus", "weird")):
+        return "😂"
+    if any(k in low for k in ("backflip", "flip", "record", "win", "goal", "trick", "challenge", "race", "jump", "fight", "suiii", "ronaldo", "score", "insane")):
+        return "🔥"
+    return "😭"
+
+
 def _smart_title_case(text: str) -> str:
     words = text.split()
     out: list[str] = []
     for idx, w in enumerate(words):
         lw = w.lower()
-        if lw in ACRONYMS:
+        if lw in PROPER_NAMES:
+            out.append(PROPER_NAMES[lw])
+        elif lw in ACRONYMS:
             out.append(lw.upper())
         elif idx > 0 and idx < len(words) - 1 and lw in SMALL_WORDS:
             out.append(lw)
@@ -319,22 +354,20 @@ def sanitize_title(
     append_shorts: bool = False,
     title_prefix: str = "",
     required_hashtag: str = "#usa",
+    use_emoji: bool = False,
 ) -> str:
-    """Build a clean @AuraShorts67-style title with mandatory country-target hashtag:
-    - Title Case, starts with 'Ranking'
-    - NO spam hashtags (#Shorts, etc.) and NO emojis / filename junk
+    """Build a clean title inspired by @LiveSpeedy / @SpeedUniverse Shorts:
+    - Proper casing ('IShowSpeed', 'Kai', 'Ronaldo', 'MrBeast', 'SUIII', 'USA')
+    - Avoids duplicate prefix (e.g. if 'Speed' already exists in sentence, doesn't double-prefix)
+    - Optional 1 contextual reaction emoji (100% of @LiveSpeedy & @SpeedUniverse Shorts use one)
+    - NO spam hashtags (#Shorts, etc.) and NO filename junk (_v2, _final, _1080p, dates)
     - Always ends with required_hashtag (e.g. '#usa') for US audience targeting
     """
     stem = Path(filename).stem
-    # Remove any hashtags embedded in filename
     stem = re.sub(r"#\S+", " ", stem)
-    # Remove emojis / non-ASCII symbols (clean style)
     stem = re.sub(r"[^\x20-\x7E]+", " ", stem)
-    # Remove parenthetical counters like (1), (copy), (final)
     stem = re.sub(r"\(\s*(?:\d+|copy|final|edited|draft|v\d+)\s*\)", " ", stem, flags=re.I)
-    # Replace separators with spaces
     stem = re.sub(r"[_\-|]+", " ", stem)
-    # Remove version/date/resolution junk tokens
     cleaned_words: list[str] = []
     for raw_w in stem.split():
         w = raw_w.strip(".,;:!?[](){}")
@@ -356,20 +389,30 @@ def sanitize_title(
     cleaned = _smart_title_case(cleaned)
 
     prefix = title_prefix.strip()
-    if prefix and not re.match(rf"^{re.escape(prefix)}\b", cleaned, flags=re.I):
-        cleaned = f"{prefix} {cleaned}"
+    if prefix:
+        if prefix.lower() == "ishowspeed":
+            # Match @LiveSpeedy: start with 'IShowSpeed' when missing; upgrade leading 'Speed'
+            if re.match(r"^speed\b", cleaned, flags=re.I):
+                cleaned = re.sub(r"^speed\b", "IShowSpeed", cleaned, count=1, flags=re.I)
+            elif not re.search(r"\b(?:ishowspeed|speed)\b", cleaned, flags=re.I):
+                cleaned = f"IShowSpeed {cleaned}"
+        elif not re.match(rf"^{re.escape(prefix)}\b", cleaned, flags=re.I):
+            cleaned = f"{prefix} {cleaned}"
 
     if append_shorts and "#short" not in cleaned.lower() and len(cleaned) + 8 <= 100:
         cleaned = f"{cleaned} #Shorts"
 
-    # Append mandatory country-target hashtag (e.g. #usa) at the end
+    emoji_part = f" {pick_contextual_emoji(cleaned)}" if use_emoji else ""
     req = required_hashtag.strip()
-    if req:
-        if not req.startswith("#"):
-            req = f"#{req}"
-        if req.lower() not in cleaned.lower():
-            max_base = 100 - (len(req) + 1)
-            cleaned = f"{cleaned[:max_base].strip()} {req}"
+    if req and not req.startswith("#"):
+        req = f"#{req}"
+    tail = f"{emoji_part} {req}".strip() if req else emoji_part.strip()
+    if tail:
+        if req and req.lower() in cleaned.lower():
+            tail = emoji_part.strip()
+        if tail:
+            max_base = max(10, 100 - (len(tail) + 1))
+            cleaned = f"{cleaned[:max_base].strip()} {tail}"
     return cleaned[:100].strip()
 
 
@@ -1120,6 +1163,7 @@ def main() -> int:
         required_hashtag = str(config.get("required_title_hashtag", "#usa"))
         title_prefix = str(config.get("title_prefix", ""))
         append_shorts = bool(config.get("append_shorts_hashtag", False))
+        use_emoji = bool(config.get("use_title_emoji", False))
         extra_generic = {str(w).strip().lower() for w in config.get("extra_generic_topic_words", []) if str(w).strip()}
 
         # Shuffle ALL pending videos & filter out duplicate topics/titles BEFORE uploading!
@@ -1136,6 +1180,7 @@ def main() -> int:
                 append_shorts=append_shorts,
                 title_prefix=title_prefix,
                 required_hashtag=required_hashtag,
+                use_emoji=use_emoji,
             )
             c_desc = build_description(c_title, config)
             dup = find_duplicate_topic(
@@ -1236,6 +1281,7 @@ def main() -> int:
                 append_shorts=append_shorts,
                 title_prefix=title_prefix,
                 required_hashtag=required_hashtag,
+                use_emoji=use_emoji,
             )
             description = build_description(title, config)
             tags = build_tags(title, config)

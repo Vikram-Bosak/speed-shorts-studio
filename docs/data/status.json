@@ -1,15 +1,15 @@
 {
-  "state": "RUNNING",
-  "current_step": "Initializing runner & checking schedule window...",
-  "active_channel": "",
+  "state": "CHECK_NO_VIDEOS",
+  "current_step": "⚠️ IShowSpeed Shorts: Folder में कोई video उपलब्ध नहीं है",
+  "active_channel": "IShowSpeed Shorts",
   "active_video": "",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52735748201",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2026-12-30 04:29:05 PM IST",
-  "updated_at_ist": "2026-12-30 04:29:05 PM IST",
-  "updated_at_iso": "2026-12-30T16:29:05+05:30",
+  "started_at_ist": "2026-12-30 04:29:06 PM IST",
+  "updated_at_ist": "2026-12-30 04:29:07 PM IST",
+  "updated_at_iso": "2026-12-30T16:29:07+05:30",
   "today_ist": "2026-12-31",
   "next_scheduled_ist": "2026-12-31 (00:00–07:00 IST)",
   "summary": {
@@ -58,11 +58,32 @@
   },
   "logs": [
     {
-      "time_ist": "2026-12-30 04:29:05 PM IST",
-      "timestamp": "2026-12-30T16:29:05+05:30",
-      "step": "START",
+      "time_ist": "2026-12-30 04:29:06 PM IST",
+      "timestamp": "2026-12-30T16:29:06+05:30",
+      "step": "DRIVE_AUTH",
       "level": "info",
-      "message": "GitHub Actions run started (trigger: schedule)."
+      "message": "Connecting to Google Drive API..."
+    },
+    {
+      "time_ist": "2026-12-30 04:29:07 PM IST",
+      "timestamp": "2026-12-30T16:29:07+05:30",
+      "step": "SCAN_DRIVE",
+      "level": "info",
+      "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
+    },
+    {
+      "time_ist": "2026-12-30 04:29:07 PM IST",
+      "timestamp": "2026-12-30T16:29:07+05:30",
+      "step": "SCAN_DRIVE",
+      "level": "info",
+      "message": "IShowSpeed Shorts: 0 pending video(s) found | Uploaded today: 0/2."
+    },
+    {
+      "time_ist": "2026-12-30 04:29:07 PM IST",
+      "timestamp": "2026-12-30T16:29:07+05:30",
+      "step": "ALERT_NO_VIDEO",
+      "level": "warn",
+      "message": "⚠️ ALERT: IShowSpeed Shorts के Drive folder में कोई video उपलब्ध नहीं है!"
     }
   ]
 }

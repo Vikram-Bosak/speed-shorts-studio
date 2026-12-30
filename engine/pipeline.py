@@ -65,6 +65,181 @@ def build_output_filename(title_stem: str, idx_num: int, total_clips: int) -> st
     return f"{title_stem}_short_{idx_num:02d}.mp4"
 
 
+CLIP_FILLER_WORDS = {
+    "a","an","the","and","or","but","so","to","of","in","on","at","for","with","from","by",
+    "is","are","was","were","be","been","being","am","do","does","did","have","has","had",
+    "it","its","this","that","these","those","my","your","his","her","our","their","me","you",
+    "him","them","we","they","i","im","youre","hes","shes","its","dont","cant","wont","didnt",
+    "just","like","really","very","literally","actually","basically","maybe","well","yeah","yes",
+    "yep","nope","no","nah","okay","ok","um","uh","oh","ah","oo","ooh","wow","yo","hey","bro",
+    "chat","guys","man","dude","bruh","gang","wait","look","watch","come","go","got","get","gonna",
+    "wanna","gotta","kind","sort","thing","things","stuff","right","now","here","there","then",
+    "what","when","where","why","how","who","all","some","any","one","two","more","too","not",
+    "fuck","fucking","shit","bitch","ass","damn","hell","wtf","stfu","nigga","dick","pussy",
+    "playground","child","children","childhood","kid","kids","baby","babies","toddler","school",
+    "minor","teen","blood","bleed","gun","knife","kill","dead","death","suicide","nude","naked","sexy",
+}
+
+# Ordered high-signal moment patterns -> readable clip action phrase
+CLIP_MOMENT_PATTERNS: list[tuple[tuple[str, ...], str]] = [
+    (("world record",), "Breaks World Record"),
+    (("backflip", "back flip"), "Hits Crazy Backflip"),
+    (("frontflip", "front flip"), "Tries Crazy Frontflip"),
+    (("ronaldo", "cr7", "suiii", "suii"), "Reacts to Ronaldo"),
+    (("mrbeast", "mr beast"), "Meets MrBeast"),
+    (("kai cenat", "kai"), "Funny Moment With Kai"),
+    (("messi",), "Reacts to Messi"),
+    (("minecraft",), "Plays Minecraft"),
+    (("gta",), "Plays GTA"),
+    (("fortnite",), "Plays Fortnite"),
+    (("fifa", "ea fc"), "Plays FIFA"),
+    (("soccer", "football", "penalty", "goal"), "Plays Football Challenge"),
+    (("basketball", "dunk", "nba"), "Plays Basketball Challenge"),
+    (("boxing", "sparring", "ko"), "Boxing Ring Challenge"),
+    (("race", "racing", "sprint", "faster"), "Races Against Rival"),
+    (("spicy", "hot pepper", "ghost pepper", "ramen"), "Tries Spicy Food"),
+    (("cooking", "chef", "burger", "pizza", "taco", "sushi", "noodle"), "Tries Street Food"),
+    (("robot", "ai"), "Reacts to Robot"),
+    (("dog", "puppy", "bark", "barking"), "Barking at Dog"),
+    (("cat", "kitten"), "Reacts to Cat"),
+    (("monkey", "lion", "tiger", "elephant", "snake"), "Meets Wild Animal"),
+    (("dance", "dancing", "moves", "moonwalk"), "Crazy Dance Moves"),
+    (("sing", "singing", "freestyle", "rap", "song", "beat"), "Freestyle Singing Moment"),
+    (("tattoo",), "Gets Surprise Tattoo"),
+    (("haircut", "barber", "hair"), "New Haircut Reaction"),
+    (("shoe", "shoes", "sneaker", "outfit", "drip"), "Shows Off Outfit"),
+    (("car", "lamborghini", "ferrari", "drift", "driving"), "Inside Super Car"),
+    (("crowd", "thousands", "street", "security", "police"), "Crowd Goes Wild"),
+    (("gift", "present", "surprise", "fan gave"), "Surprised by Fan Gift"),
+    (("scared", "ghost", "horror", "jump scare"), "Gets Completely Scared"),
+    (("prank", "trolled", "troll"), "Gets Pranked Live"),
+    (("laugh", "crying", "funny", "joke"), "Cant Stop Laughing"),
+    (("japan", "tokyo", "shibuya"), "Wild Moment in Japan"),
+    (("korea", "seoul", "korean"), "Wild Moment in Korea"),
+    (("china", "shenzhen", "beijing"), "Wild Moment in China"),
+    (("india", "mumbai", "delhi"), "Wild Moment in India"),
+    (("brazil", "rio"), "Wild Moment in Brazil"),
+    (("london", "uk"), "Wild Moment in London"),
+    (("paris", "france"), "Wild Moment in Paris"),
+    (("million", "subscribers", "subs"), "Celebrates Subscriber Milestone"),
+    (("magic", "trick", "card"), "Reacts to Magic Trick"),
+    (("chess",), "Intense Chess Moment"),
+    (("piano", "guitar", "drums"), "Plays Live Music"),
+    (("phone", "dropped", "screen"), "Phone Surprise Moment"),
+]
+
+MOMENT_FALLBACK_ANGLES = [
+    "Wild Live Reaction",
+    "Unexpected Stream Moment",
+    "Unbelievable Live Moment",
+    "Crazy Live Clip",
+    "Hilarious Stream Highlight",
+    "Insane Energy Moment",
+    "Iconic Live Moment",
+    "Best Reaction Clip",
+]
+
+
+def _clean_transcript_text(captions: list) -> str:
+    raw = " ".join(str(getattr(c, "text", "") or (c.get("text", "") if isinstance(c, dict) else "")) for c in (captions or []))
+    return re.sub(r"[^A-Za-z0-9\s']+", " ", raw).strip()
+
+
+def _extract_distinct_keywords(text: str, max_words: int = 3) -> list[str]:
+    counts: dict[str, int] = {}
+    order: list[str] = []
+    for raw in text.lower().split():
+        w = raw.strip("'")
+        if len(w) < 3 or w in CLIP_FILLER_WORDS or w.isdigit():
+            continue
+        if w not in counts:
+            order.append(w)
+            counts[w] = 0
+        counts[w] += 1
+    ranked = sorted(order, key=lambda x: (-counts[x], order.index(x)))
+    return [w.capitalize() for w in ranked[:max_words]]
+
+
+def _extract_peak_hook_phrase(captions: list, payoff_rel_sec: float = 0.0) -> str:
+    """Pick the cleanest short phrase spoken near the climax/peak or highest-energy chunk."""
+    if not captions:
+        return ""
+    scored = []
+    for c in captions:
+        txt = str(getattr(c, "text", "") or (c.get("text", "") if isinstance(c, dict) else "")).strip()
+        role = str(getattr(c, "role", "") or (c.get("role", "") if isinstance(c, dict) else ""))
+        s_t = float(getattr(c, "start_sec", 0.0) or (c.get("start_sec", 0.0) if isinstance(c, dict) else 0.0))
+        words = [re.sub(r"[^A-Za-z0-9']", "", w) for w in txt.split()]
+        words = [w for w in words if w and w.lower() not in CLIP_FILLER_WORDS]
+        if len(words) < 2:
+            continue
+        dist = abs(s_t - payoff_rel_sec) if payoff_rel_sec > 0 else 10.0
+        bonus = 3.0 if role in {"hype", "action", "success"} else 0.0
+        score = bonus + min(len(words), 4) - (dist * 0.08)
+        scored.append((score, " ".join(w.capitalize() for w in words[:4])))
+    if not scored:
+        return ""
+    scored.sort(key=lambda x: -x[0])
+    return scored[0][1]
+
+
+def build_unique_clip_title(
+    captions: list,
+    base_title: str,
+    idx_num: int,
+    used_stems: set[str],
+    payoff_rel_sec: float = 0.0,
+) -> tuple[str, str]:
+    """Generate a UNIQUE readable title & safe filename stem for EACH extracted clip
+    from its own faster-whisper transcript (prevents duplicate `_short_01` / `_short_02`!).
+    """
+    transcript = _clean_transcript_text(captions)
+    low = transcript.lower()
+
+    # 1. Try matched action/topic moment phrases (must not repeat across the batch!)
+    matched_phrases: list[str] = []
+    for triggers, phrase in CLIP_MOMENT_PATTERNS:
+        if any(
+            (re.search(rf"\b{re.escape(tr)}\b", low) if " " not in tr else tr in low)
+            for tr in triggers
+        ):
+            matched_phrases.append(phrase)
+
+    candidates: list[str] = []
+    for ph in matched_phrases:
+        candidates.append(f"IShowSpeed {ph}")
+
+    # 2. Try distinct spoken keywords inside THIS clip
+    kws = _extract_distinct_keywords(transcript, max_words=3)
+    if len(kws) >= 2:
+        candidates.append(f"IShowSpeed {' '.join(kws[:3])}")
+
+    # 3. Try spoken hook phrase near the payoff/climax peak
+    hook = _extract_peak_hook_phrase(captions, payoff_rel_sec=payoff_rel_sec)
+    if hook:
+        candidates.append(f"IShowSpeed {hook}")
+
+    # 4. Combine matched phrase + distinct keyword if needed
+    if matched_phrases and kws:
+        candidates.append(f"IShowSpeed {matched_phrases[0]} {kws[0]}")
+
+    # 5. Safe varied fallback angles (if clip has little/no speech)
+    for angle in MOMENT_FALLBACK_ANGLES:
+        candidates.append(f"IShowSpeed {angle}")
+
+    for cand in candidates:
+        stem = build_safe_filename_stem(cand, fallback="IShowSpeed_Moment", max_len=72)
+        if stem.lower() not in used_stems:
+            used_stems.add(stem.lower())
+            return cand, stem
+
+    # Ultimate guaranteed-unique fallback
+    stem = build_safe_filename_stem(f"IShowSpeed_Live_Moment_{idx_num:02d}", max_len=72)
+    used_stems.add(stem.lower())
+    return f"IShowSpeed Live Moment {idx_num:02d}", stem
+
+
+
 def run_pipeline(
     source: str,
     out_dir: Path | None = None,
@@ -262,6 +437,7 @@ def run_pipeline(
             prepared_clips.append((clip, scan_media_path, clip, rms_curve))
 
     results: list[dict] = []
+    used_clip_stems: set[str] = set()
     for clip, clip_video_path, local_clip, local_rms in prepared_clips:
         idx_num = clip.index + 1
         orig_start, orig_end = clip.start_sec, clip.end_sec
@@ -314,8 +490,19 @@ def run_pipeline(
             f"Clip {idx_num}/{len(clips)} [{clip_style.name}]: {engine_label} rendering {clip_style.width}x{clip_style.height} @ {clip_style.fps}fps...",
             force_flush=True,
         )
-        out_name = build_output_filename(title_stem, idx_num, len(clips))
+        clip_title, clip_stem = build_unique_clip_title(
+            captions=captions,
+            base_title=video_title,
+            idx_num=idx_num,
+            used_stems=used_clip_stems,
+            payoff_rel_sec=float(local_clip.payoff_sec),
+        )
+        out_name = f"{clip_stem}.mp4"
         out_mp4 = target_out / out_name
+        logger.log(
+            f"Clip {idx_num}/{len(clips)}: unique title generated from speech -> '{clip_title}' ({out_name})",
+            force_flush=True,
+        )
         if render_engine == "hyperframes":
             meta = render_short_hyperframes(
                 video_path=clip_video_path,
@@ -342,6 +529,8 @@ def run_pipeline(
                 payoff_text=payoff_text,
             )
         meta["filename"] = out_mp4.name
+        meta["clip_title"] = clip_title
+        meta["transcript_snippet"] = _clean_transcript_text(captions)[:240]
         meta["start_sec"] = orig_start
         meta["end_sec"] = orig_end
         meta["score"] = clip.score
@@ -378,6 +567,8 @@ def run_pipeline(
             {
                 "index": i + 1,
                 "filename": r["filename"],
+                "clip_title": r.get("clip_title", ""),
+                "transcript_snippet": r.get("transcript_snippet", ""),
                 "style": r.get("style", style_name),
                 "duration_sec": r["duration_sec"],
                 "start_sec": r["start_sec"],

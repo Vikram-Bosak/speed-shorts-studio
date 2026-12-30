@@ -1,15 +1,15 @@
 {
-  "state": "CHECK_NO_VIDEOS",
-  "current_step": "⚠️ IShowSpeed Shorts: Folder में कोई video उपलब्ध नहीं है",
-  "active_channel": "IShowSpeed Shorts",
+  "state": "COMPLETED",
+  "current_step": "Run complete — 0 video(s) scheduled on YouTube for night 2026-12-31 (00:00–07:00 IST).",
+  "active_channel": "",
   "active_video": "",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52735748201",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2026-12-30 04:29:06 PM IST",
-  "updated_at_ist": "2026-12-30 04:29:07 PM IST",
-  "updated_at_iso": "2026-12-30T16:29:07+05:30",
+  "updated_at_ist": "2026-12-30 04:29:09 PM IST",
+  "updated_at_iso": "2026-12-30T16:29:09+05:30",
   "today_ist": "2026-12-31",
   "next_scheduled_ist": "2026-12-31 (00:00–07:00 IST)",
   "summary": {
@@ -84,6 +84,13 @@
       "step": "ALERT_NO_VIDEO",
       "level": "warn",
       "message": "⚠️ ALERT: IShowSpeed Shorts के Drive folder में कोई video उपलब्ध नहीं है!"
+    },
+    {
+      "time_ist": "2026-12-30 04:29:09 PM IST",
+      "timestamp": "2026-12-30T16:29:09+05:30",
+      "step": "DONE",
+      "level": "info",
+      "message": "Run complete — 0 video(s) scheduled on YouTube for night 2026-12-31 (00:00–07:00 IST)."
     }
   ]
 }

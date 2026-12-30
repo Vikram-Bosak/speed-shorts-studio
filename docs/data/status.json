@@ -1,22 +1,22 @@
 {
-  "state": "MOVING_FILE",
-  "current_step": "📁 Moving 'IShowSpeed_Wild_Moment_in_India.mp4' → 'Uploaded/'...",
-  "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed_Wild_Moment_in_India.mp4",
+  "state": "COMPLETED",
+  "current_step": "Run complete — 1 video(s) scheduled on YouTube for night 2026-12-31 (00:00–07:00 IST).",
+  "active_channel": "",
+  "active_video": "",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52814558848",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2026-12-31 12:06:37 AM IST",
-  "updated_at_ist": "2026-12-31 12:06:49 AM IST",
-  "updated_at_iso": "2026-12-31T00:06:49+05:30",
+  "updated_at_ist": "2026-12-31 12:06:51 AM IST",
+  "updated_at_iso": "2026-12-31T00:06:51+05:30",
   "today_ist": "2026-12-31",
   "next_scheduled_ist": "2026-12-31 (00:00–07:00 IST)",
   "summary": {
-    "uploaded_today": 0,
-    "total_uploaded": 2,
+    "uploaded_today": 1,
+    "total_uploaded": 3,
     "total_failed": 0,
-    "total_pending": 5,
+    "total_pending": 4,
     "privacy_mode": "schedule",
     "target_night_ist": "2026-12-31",
     "required_hashtag": "#usa",
@@ -37,13 +37,13 @@
       "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "privacy_status": "scheduled",
       "daily_limit": 2,
-      "uploaded_today": 0,
-      "total_uploaded": 2,
-      "pending_count": 5,
-      "last_video_title": "Ishowspeed Meets Korean Rapper Lee Young Ji 01 #usa",
-      "last_youtube_url": "https://www.youtube.com/watch?v=rVL9v9TI1X8",
-      "last_uploaded_at_ist": "2026-12-30 05:32:26 AM IST",
-      "last_status": "no_pending_videos",
+      "uploaded_today": 1,
+      "total_uploaded": 3,
+      "pending_count": 4,
+      "last_video_title": "IShowSpeed Wild Moment in India 😭❤️ #usa",
+      "last_youtube_url": "https://www.youtube.com/watch?v=kZjfyIQUDu8",
+      "last_uploaded_at_ist": "2026-12-31 01:45:12 AM IST",
+      "last_status": "scheduled",
       "last_error": ""
     }
   },
@@ -152,6 +152,20 @@
       "step": "MOVE_FILE",
       "level": "info",
       "message": "📁 'IShowSpeed_Wild_Moment_in_India.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
+    },
+    {
+      "time_ist": "2026-12-31 12:06:51 AM IST",
+      "timestamp": "2026-12-31T00:06:51+05:30",
+      "step": "MOVE_DONE",
+      "level": "info",
+      "message": "✅ 'IShowSpeed_Wild_Moment_in_India.mp4' → 'Uploaded/' move हो गई!"
+    },
+    {
+      "time_ist": "2026-12-31 12:06:51 AM IST",
+      "timestamp": "2026-12-31T00:06:51+05:30",
+      "step": "DONE",
+      "level": "info",
+      "message": "Run complete — 1 video(s) scheduled on YouTube for night 2026-12-31 (00:00–07:00 IST)."
     }
   ]
 }

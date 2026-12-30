@@ -1,11 +1,11 @@
 {
   "timezone": "Asia/Kolkata",
   "scan_interval_hours": 3,
-  "today_date": "2026-12-30",
+  "today_date": "2026-12-31",
   "usa_today_date": "2026-12-30",
-  "scanned_at_ist": "2026-12-30 07:26 PM IST",
-  "scanned_at_usa": "2026-12-30 08:56 AM EST",
-  "scanned_at_utc": "2026-12-30T13:56:01.338498+00:00",
+  "scanned_at_ist": "2026-12-31 02:39 AM IST",
+  "scanned_at_usa": "2026-12-30 04:09 PM EST",
+  "scanned_at_utc": "2026-12-30T21:09:19.124074+00:00",
   "live_now": [],
   "daily_matrix_rows": [
     [
@@ -417,7 +417,7 @@
           "usa_time": "03:59 AM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "11.1M views",
+          "views_text": "11.3M views",
           "is_live": false
         },
         {
@@ -455,7 +455,7 @@
           "usa_time": "03:21 AM EST",
           "category": "Clips & Moments",
           "keywords": "became pro, became reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "4.2M views",
+          "views_text": "4.5M views",
           "is_live": false
         },
         {
@@ -474,7 +474,7 @@
           "usa_time": "01:14 AM EST",
           "category": "Music & Hype",
           "keywords": "beat world, beat reaction, hype song, beat drop, music clip",
-          "views_text": "9.5M views",
+          "views_text": "9.9M views",
           "is_live": false
         },
         {
@@ -493,7 +493,7 @@
           "usa_time": "08:42 AM EST",
           "category": "Clips & Moments",
           "keywords": "gangnam style, gangnam reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "6.5M views",
+          "views_text": "6.7M views",
           "is_live": false
         },
         {
@@ -550,7 +550,7 @@
           "usa_time": "07:04 PM EST",
           "category": "Stunt & Challenge",
           "keywords": "swim reaction, wild stunt, challenge fail, hype moment, crazy attempt",
-          "views_text": "2.3M views",
+          "views_text": "2.4M views",
           "is_live": false
         },
         {
@@ -607,7 +607,7 @@
           "usa_time": "10:44 PM EST",
           "category": "Music & Hype",
           "keywords": "new music, music video, speed song, hype drop, beat drop",
-          "views_text": "5.9M views",
+          "views_text": "6.0M views",
           "is_live": false
         },
         {
@@ -953,7 +953,7 @@
       "status_note": "RSS + 2 tabs synced",
       "avatar_url": "https://yt3.googleusercontent.com/tLUoFO3UGKOfgqE-VxNG9IxiC7RNLIu2i2dED0sxbV96mAWYiDBqUq2oEmi1HSixjAnnAdpj8A=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
-      "today_uploads_count": 2,
+      "today_uploads_count": 0,
       "shorts_count": 29,
       "streams_count": 0,
       "total_tracked": 34,
@@ -974,7 +974,7 @@
           "usa_time": "07:30 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "having keanu, having reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "11.2K views",
+          "views_text": "15.8K views",
           "is_live": false
         },
         {
@@ -993,7 +993,7 @@
           "usa_time": "05:44 PM EST",
           "category": "Travel & World Tour",
           "keywords": "getting hyped, getting reaction, irl tour, fan crowd, street moment",
-          "views_text": "35.0K views",
+          "views_text": "45.4K views",
           "is_live": false
         },
         {
@@ -1012,7 +1012,7 @@
           "usa_time": "09:00 AM EST",
           "category": "Clips & Moments",
           "keywords": "pulling off, pulling reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "55.2K views",
+          "views_text": "58.6K views",
           "is_live": false
         },
         {
@@ -1031,7 +1031,7 @@
           "usa_time": "07:28 AM EST",
           "category": "Clips & Moments",
           "keywords": "returns malaysia, returns reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "910.6K views",
+          "views_text": "1.2M views",
           "is_live": false
         },
         {
@@ -1050,7 +1050,7 @@
           "usa_time": "02:12 AM EST",
           "category": "Clips & Moments",
           "keywords": "revealing doctors, revealing reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "76.5K views",
+          "views_text": "80.7K views",
           "is_live": false
         },
         {
@@ -1069,7 +1069,7 @@
           "usa_time": "08:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "encouraging freestyler, encouraging reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "40.0K views",
+          "views_text": "40.8K views",
           "is_live": false
         },
         {
@@ -1107,7 +1107,7 @@
           "usa_time": "03:00 PM EST",
           "category": "Travel & World Tour",
           "keywords": "catching jamal, catching reaction, irl tour, fan crowd, street moment",
-          "views_text": "927.2K views",
+          "views_text": "950.6K views",
           "is_live": false
         },
         {
@@ -1126,7 +1126,7 @@
           "usa_time": "11:43 AM EST",
           "category": "Travel & World Tour",
           "keywords": "returns south, returns reaction, irl tour, fan crowd, street moment",
-          "views_text": "881.9K views",
+          "views_text": "905.5K views",
           "is_live": false
         },
         {
@@ -1145,7 +1145,7 @@
           "usa_time": "03:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "spotting girl, spotting reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "72.3K views",
+          "views_text": "73.0K views",
           "is_live": false
         },
         {
@@ -1164,7 +1164,7 @@
           "usa_time": "09:30 AM EST",
           "category": "Travel & World Tour",
           "keywords": "surprising fan, surprising reaction, irl tour, fan crowd, street moment",
-          "views_text": "50.9K views",
+          "views_text": "51.5K views",
           "is_live": false
         },
         {
@@ -1183,7 +1183,7 @@
           "usa_time": "09:21 AM EST",
           "category": "Travel & World Tour",
           "keywords": "shutting down, shutting reaction, irl tour, fan crowd, street moment",
-          "views_text": "41.1K views",
+          "views_text": "41.8K views",
           "is_live": false
         },
         {
@@ -1202,7 +1202,7 @@
           "usa_time": "03:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "brother jamal, brother reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "119.7K views",
+          "views_text": "121.3K views",
           "is_live": false
         },
         {
@@ -1221,7 +1221,7 @@
           "usa_time": "01:00 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "backflip, stunt clip, crowd hype, insane flip, irl moment",
-          "views_text": "55.8K views",
+          "views_text": "56.3K views",
           "is_live": false
         },
         {
@@ -1240,7 +1240,7 @@
           "usa_time": "10:00 AM EST",
           "category": "Travel & World Tour",
           "keywords": "completely shutting, completely reaction, irl tour, fan crowd, street moment",
-          "views_text": "42.4K views",
+          "views_text": "42.8K views",
           "is_live": false
         },
         {
@@ -1645,7 +1645,7 @@
           "usa_time": "07:20 AM EST",
           "category": "Clips & Moments",
           "keywords": "stands top, stands reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "35.2K views",
+          "views_text": "38.9K views",
           "is_live": false
         },
         {
@@ -1664,7 +1664,7 @@
           "usa_time": "07:15 AM EST",
           "category": "Clips & Moments",
           "keywords": "shuts down, shuts reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "16.8K views",
+          "views_text": "17.8K views",
           "is_live": false
         },
         {
@@ -1683,7 +1683,7 @@
           "usa_time": "07:12 AM EST",
           "category": "Clips & Moments",
           "keywords": "jamal snatches, jamal reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "156.8K views",
+          "views_text": "182.3K views",
           "is_live": false
         },
         {
@@ -1702,7 +1702,7 @@
           "usa_time": "07:05 AM EST",
           "category": "Clips & Moments",
           "keywords": "rudi catches, rudi reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "153.2K views",
+          "views_text": "176.7K views",
           "is_live": false
         },
         {
@@ -1721,7 +1721,7 @@
           "usa_time": "06:51 AM EST",
           "category": "Clips & Moments",
           "keywords": "tries malaysian, tries reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "20.4K views",
+          "views_text": "22.2K views",
           "is_live": false
         },
         {
@@ -1740,7 +1740,7 @@
           "usa_time": "06:46 AM EST",
           "category": "Football / Sports",
           "keywords": "knockout, ring moment, fight reaction, heavy hit, arena hype",
-          "views_text": "146.9K views",
+          "views_text": "183.8K views",
           "is_live": false
         },
         {
@@ -1759,7 +1759,7 @@
           "usa_time": "06:42 AM EST",
           "category": "Clips & Moments",
           "keywords": "tricks jamal, tricks reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "136.8K views",
+          "views_text": "165.2K views",
           "is_live": false
         },
         {
@@ -1778,7 +1778,7 @@
           "usa_time": "06:39 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets fan, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "27.5K views",
+          "views_text": "30.2K views",
           "is_live": false
         },
         {
@@ -1797,7 +1797,7 @@
           "usa_time": "06:27 AM EST",
           "category": "Clips & Moments",
           "keywords": "learns traditional, learns reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "102.8K views",
+          "views_text": "128.1K views",
           "is_live": false
         },
         {
@@ -1816,7 +1816,7 @@
           "usa_time": "06:24 AM EST",
           "category": "Clips & Moments",
           "keywords": "gifted best, gifted reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "53.3K views",
+          "views_text": "69.2K views",
           "is_live": false
         },
         {
@@ -1835,7 +1835,7 @@
           "usa_time": "06:15 AM EST",
           "category": "Clips & Moments",
           "keywords": "banana snatched, banana reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "111.7K views",
+          "views_text": "133.6K views",
           "is_live": false
         },
         {
@@ -1854,7 +1854,7 @@
           "usa_time": "06:08 AM EST",
           "category": "Clips & Moments",
           "keywords": "experiences hindu, experiences reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "80.6K views",
+          "views_text": "121.7K views",
           "is_live": false
         },
         {
@@ -1873,7 +1873,7 @@
           "usa_time": "06:12 AM EST",
           "category": "Travel & World Tour",
           "keywords": "performs k-pop, performs reaction, irl tour, fan crowd, street moment",
-          "views_text": "136.7K views",
+          "views_text": "137.7K views",
           "is_live": false
         },
         {
@@ -1892,7 +1892,7 @@
           "usa_time": "06:05 AM EST",
           "category": "Travel & World Tour",
           "keywords": "meets k-pop, meets reaction, irl tour, fan crowd, street moment",
-          "views_text": "50.7K views",
+          "views_text": "50.8K views",
           "is_live": false
         },
         {
@@ -1911,7 +1911,7 @@
           "usa_time": "06:01 AM EST",
           "category": "Travel & World Tour",
           "keywords": "does gangnam, does reaction, irl tour, fan crowd, street moment",
-          "views_text": "218.1K views",
+          "views_text": "221.5K views",
           "is_live": false
         },
         {
@@ -2753,7 +2753,7 @@
           "usa_time": "02:35 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets k-pop, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "79.5K views",
+          "views_text": "81.8K views",
           "is_live": false
         },
         {
@@ -2772,7 +2772,7 @@
           "usa_time": "12:53 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets korean, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "489.0K views",
+          "views_text": "509.8K views",
           "is_live": false
         },
         {
@@ -2791,7 +2791,7 @@
           "usa_time": "11:08 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets k-pop, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "55.6K views",
+          "views_text": "56.5K views",
           "is_live": false
         },
         {
@@ -2810,7 +2810,7 @@
           "usa_time": "10:04 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets k-pop, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "81.9K views",
+          "views_text": "83.1K views",
           "is_live": false
         },
         {
@@ -2829,7 +2829,7 @@
           "usa_time": "08:56 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets carmen, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "549.5K views",
+          "views_text": "567.6K views",
           "is_live": false
         },
         {
@@ -2867,7 +2867,7 @@
           "usa_time": "01:36 PM EST",
           "category": "Music & Hype",
           "keywords": "visits htx, visits reaction, hype song, beat drop, music clip",
-          "views_text": "207.0K views",
+          "views_text": "211.2K views",
           "is_live": false
         },
         {
@@ -2886,7 +2886,7 @@
           "usa_time": "07:19 AM EST",
           "category": "Travel & World Tour",
           "keywords": "speed's first, speed's reaction, irl tour, fan crowd, street moment",
-          "views_text": "41.7K views",
+          "views_text": "41.9K views",
           "is_live": false
         },
         {
@@ -2905,7 +2905,7 @@
           "usa_time": "05:39 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets most, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "391.1K views",
+          "views_text": "393.3K views",
           "is_live": false
         },
         {
@@ -2924,7 +2924,7 @@
           "usa_time": "01:30 PM EST",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "79.6K views",
+          "views_text": "79.8K views",
           "is_live": false
         },
         {
@@ -2962,7 +2962,7 @@
           "usa_time": "11:14 AM EDT",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "176.6K views",
+          "views_text": "176.8K views",
           "is_live": false
         },
         {
@@ -2981,7 +2981,7 @@
           "usa_time": "09:32 AM EDT",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "287.3K views",
+          "views_text": "287.4K views",
           "is_live": false
         },
         {
@@ -3000,7 +3000,7 @@
           "usa_time": "02:38 PM EDT",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "119.0K views",
+          "views_text": "119.1K views",
           "is_live": false
         },
         {
@@ -3019,7 +3019,7 @@
           "usa_time": "04:56 PM EDT",
           "category": "Clips & Moments",
           "keywords": "jamal work, jamal reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "306.1K views",
+          "views_text": "306.2K views",
           "is_live": false
         },
         {
@@ -3372,7 +3372,7 @@
           "usa_time": "10:20 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7724375025687465229, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "29,500,000 views",
+          "views_text": "31,900,000 views",
           "is_live": false
         },
         {
@@ -3410,7 +3410,7 @@
           "usa_time": "10:53 PM EST",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "51,400,000 views",
+          "views_text": "52,100,000 views",
           "is_live": false
         },
         {
@@ -3429,7 +3429,7 @@
           "usa_time": "10:39 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7720669020256554254, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "119,300,000 views",
+          "views_text": "120,200,000 views",
           "is_live": false
         },
         {
@@ -3448,7 +3448,7 @@
           "usa_time": "10:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "55,300,000 views",
+          "views_text": "55,600,000 views",
           "is_live": false
         },
         {
@@ -3486,7 +3486,7 @@
           "usa_time": "10:15 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "121,300,000 views",
+          "views_text": "121,600,000 views",
           "is_live": false
         },
         {
@@ -3505,7 +3505,7 @@
           "usa_time": "11:50 AM EDT",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "112,800,000 views",
+          "views_text": "113,100,000 views",
           "is_live": false
         },
         {

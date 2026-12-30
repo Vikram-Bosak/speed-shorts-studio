@@ -2,10 +2,10 @@
   "timezone": "Asia/Kolkata",
   "scan_interval_hours": 3,
   "today_date": "2026-12-30",
-  "usa_today_date": "2026-12-29",
-  "scanned_at_ist": "2026-12-30 04:48 AM IST",
-  "scanned_at_usa": "2026-12-29 06:18 PM EST",
-  "scanned_at_utc": "2026-12-29T23:18:55.815430+00:00",
+  "usa_today_date": "2026-12-30",
+  "scanned_at_ist": "2026-12-30 11:14 AM IST",
+  "scanned_at_usa": "2026-12-30 12:44 AM EST",
+  "scanned_at_utc": "2026-12-30T05:44:33.689590+00:00",
   "live_now": [],
   "daily_matrix_rows": [
     [
@@ -19,10 +19,10 @@
     [
       "2026-12-30",
       "0",
-      "1",
+      "2",
       "0",
       "0",
-      "1"
+      "2"
     ],
     [
       "2026-12-29",
@@ -392,8 +392,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/ieK0j0sDqI_AHDwYxZ2Wly07-R7PG4S3YMtxOWCEe1QH-I0FgimJ92tlydQa6M78YD0VaywCaw=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -949,14 +949,14 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 2 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/tLUoFO3UGKOfgqE-VxNG9IxiC7RNLIu2i2dED0sxbV96mAWYiDBqUq2oEmi1HSixjAnnAdpj8A=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 1,
-      "today_uploads_count": 1,
-      "shorts_count": 28,
+      "today_uploads_count": 2,
+      "shorts_count": 29,
       "streams_count": 0,
-      "total_tracked": 33,
+      "total_tracked": 34,
       "items": [
         {
           "item_id": "ZSEUlLH7uuk",
@@ -975,6 +975,25 @@
           "category": "Travel & World Tour",
           "keywords": "getting hyped, getting reaction, irl tour, fan crowd, street moment",
           "views_text": "1.3K views",
+          "is_live": false
+        },
+        {
+          "item_id": "RAW6I3oez7g",
+          "platform": "youtube",
+          "account_id": "UC2bW_AY9BlbYLGJSXAbjS4Q",
+          "account_handle": "@LiveSpeedy",
+          "content_type": "short",
+          "title": "IShowSpeed Having A Keanu Reeves Moment In A You Look Cool Battle With A Fan😭❤️",
+          "url": "https://www.youtube.com/shorts/RAW6I3oez7g",
+          "thumbnail_url": "https://i.ytimg.com/vi/RAW6I3oez7g/hqdefault.jpg",
+          "published_utc": "2026-12-29T16:30:17-08:00",
+          "upload_date": "2026-12-30",
+          "upload_time": "06:00 AM IST",
+          "usa_date": "2026-12-29",
+          "usa_time": "07:30 PM EST",
+          "category": "Collab / Celebrity",
+          "keywords": "having keanu, having reaction, celeb meetup, iconic collab, stream duo",
+          "views_text": "4.7K views",
           "is_live": false
         },
         {
@@ -1601,8 +1620,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/VZ9KYUW0gzxa2zB5Gk5_JNltpXGuuaQZuvM_iqNPNY01YmkdC9mqoZ_pFI1d4skCp7Kwwj4XMA=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -2709,8 +2728,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/26J_FuSSF4ogdvLiszchdvXEvn1TQ8eXOaZxGGqR_7_O0UrEeLhkKred7f-Ug3MMrMiawLJ8kQ=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -3353,7 +3372,7 @@
           "usa_time": "10:20 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7724375025687465229, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "23,000,000 views",
+          "views_text": "26,000,000 views",
           "is_live": false
         },
         {
@@ -3391,7 +3410,7 @@
           "usa_time": "10:53 PM EST",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "49,800,000 views",
+          "views_text": "50,600,000 views",
           "is_live": false
         },
         {
@@ -3410,7 +3429,7 @@
           "usa_time": "10:39 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7720669020256554254, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "116,700,000 views",
+          "views_text": "117,900,000 views",
           "is_live": false
         },
         {
@@ -3429,7 +3448,7 @@
           "usa_time": "10:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "54,400,000 views",
+          "views_text": "54,800,000 views",
           "is_live": false
         },
         {
@@ -3467,7 +3486,7 @@
           "usa_time": "10:15 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "120,400,000 views",
+          "views_text": "120,800,000 views",
           "is_live": false
         },
         {
@@ -3486,7 +3505,7 @@
           "usa_time": "11:50 AM EDT",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "112,300,000 views",
+          "views_text": "112,500,000 views",
           "is_live": false
         },
         {

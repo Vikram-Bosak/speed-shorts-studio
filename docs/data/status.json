@@ -1,15 +1,15 @@
 {
-  "state": "UPLOADING",
-  "current_step": "📤 IShowSpeed Shorts: Uploading \"IShowSpeed Wild Moment in India 😭❤️ #usa\" → YouTube Schedule (2026-12-31 01:45:12 AM IST)",
+  "state": "MOVING_FILE",
+  "current_step": "📁 Moving 'IShowSpeed_Wild_Moment_in_India.mp4' → 'Uploaded/'...",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed Wild Moment in India 😭❤️ #usa",
+  "active_video": "IShowSpeed_Wild_Moment_in_India.mp4",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52814558848",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2026-12-31 12:06:37 AM IST",
-  "updated_at_ist": "2026-12-31 12:06:45 AM IST",
-  "updated_at_iso": "2026-12-31T00:06:45+05:30",
+  "updated_at_ist": "2026-12-31 12:06:49 AM IST",
+  "updated_at_iso": "2026-12-31T00:06:49+05:30",
   "today_ist": "2026-12-31",
   "next_scheduled_ist": "2026-12-31 (00:00–07:00 IST)",
   "summary": {
@@ -138,6 +138,20 @@
       "step": "UPLOAD",
       "level": "info",
       "message": "📤 IShowSpeed Shorts: YouTube Schedule (2026-12-31 01:45:12 AM IST) upload शुरू..."
+    },
+    {
+      "time_ist": "2026-12-31 12:06:49 AM IST",
+      "timestamp": "2026-12-31T00:06:49+05:30",
+      "step": "UPLOAD_DONE",
+      "level": "info",
+      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=kZjfyIQUDu8 → Live होगा: 2026-12-31 01:45:12 AM IST (publishAt: 2026-12-30T20:15:12Z)"
+    },
+    {
+      "time_ist": "2026-12-31 12:06:49 AM IST",
+      "timestamp": "2026-12-31T00:06:49+05:30",
+      "step": "MOVE_FILE",
+      "level": "info",
+      "message": "📁 'IShowSpeed_Wild_Moment_in_India.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
     }
   ]
 }

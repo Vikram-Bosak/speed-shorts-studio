@@ -222,6 +222,24 @@ def extract_topic_tokens(title: str, extra_generic: set[str] | None = None) -> s
     return tokens
 
 
+def find_blocked_policy_keyword(text: str, blocked_keywords: list[str]) -> str | None:
+    """Return first matched blocked whole-word keyword (Child Safety / Injury / Adult), or None."""
+    if not blocked_keywords:
+        return None
+    norm = normalize_title_key(text)
+    words = set(norm.split())
+    for kw in blocked_keywords:
+        k = re.sub(r"[^a-z0-9\s]", "", str(kw).lower()).strip()
+        if not k:
+            continue
+        if " " in k:
+            if k in norm:
+                return k
+        elif k in words:
+            return k
+    return None
+
+
 def find_duplicate_topic(
     candidate_title: str,
     candidate_desc: str,
@@ -231,14 +249,15 @@ def find_duplicate_topic(
     cooldown_days: int = 30,
     similarity_threshold: float = 0.55,
     extra_generic: set[str] | None = None,
+    cross_channel: bool = False,
 ) -> dict[str, Any] | None:
-    """Check if candidate video duplicates a recent title/topic/description on the same channel."""
+    """Check if candidate video duplicates a recent title/topic/description (same channel or cross-channel)."""
     cand_key = normalize_title_key(candidate_title)
     cand_tokens = extract_topic_tokens(candidate_title, extra_generic)
     cand_desc_norm = re.sub(r"\s+", " ", str(candidate_desc or "").lower()).strip()
 
     for entry in history:
-        if entry.get("channel_id") != channel_id:
+        if not cross_channel and entry.get("channel_id") != channel_id:
             continue
         if entry.get("status") not in {"uploaded", "scheduled"}:
             continue
@@ -1145,13 +1164,15 @@ def main() -> int:
         per_run_cap = max(1, min(int(args.max_per_channel), hard_per_run, remaining_quota))
         cooldown_days = int(config.get("topic_cooldown_days", 30))
         sim_threshold = float(config.get("topic_similarity_threshold", 0.55))
+        cross_channel_shield = bool(config.get("cross_channel_topic_shield", True))
+        blocked_keywords = [str(x) for x in config.get("blocked_topic_keywords", [])]
         required_hashtag = str(config.get("required_title_hashtag", "#usa"))
         title_prefix = str(config.get("title_prefix", ""))
         append_shorts = bool(config.get("append_shorts_hashtag", False))
         use_emoji = bool(config.get("use_title_emoji", False))
         extra_generic = {str(w).strip().lower() for w in config.get("extra_generic_topic_words", []) if str(w).strip()}
 
-        # Shuffle ALL pending videos & filter out duplicate topics/titles BEFORE uploading!
+        # Shuffle ALL pending videos & filter out policy-risky + duplicate topics BEFORE uploading!
         candidate_pool = list(pending)
         random.shuffle(candidate_pool)
         chosen_files: list[dict[str, Any]] = []
@@ -1168,6 +1189,26 @@ def main() -> int:
                 use_emoji=use_emoji,
             )
             c_desc = build_description(c_title, config)
+
+            bad_kw = find_blocked_policy_keyword(f"{cand['name']} {c_title}", blocked_keywords)
+            if bad_kw:
+                msg = (
+                    f"{ch_name}: '{cand['name']}' BLOCK की गई (Policy Shield keyword: '{bad_kw}') — "
+                    f"Community Guidelines / Child Safety risk से बचने के लिए upload रोका गया!"
+                )
+                tracker.log("POLICY_BLOCK", f"🛑 {msg}", level="error")
+                tracker.extra_alerts.append(
+                    {
+                        "channel_id": ch_id,
+                        "channel_name": ch_name,
+                        "level": "error",
+                        "code": "POLICY_RISK_BLOCKED",
+                        "message": msg,
+                        "drive_folder_url": ch.get("drive_folder_url", ""),
+                    }
+                )
+                continue
+
             dup = find_duplicate_topic(
                 candidate_title=c_title,
                 candidate_desc=c_desc,
@@ -1177,6 +1218,7 @@ def main() -> int:
                 cooldown_days=cooldown_days,
                 similarity_threshold=sim_threshold,
                 extra_generic=extra_generic,
+                cross_channel=cross_channel_shield,
             )
             if dup:
                 msg = (

@@ -17,10 +17,19 @@
   "append_shorts_hashtag": false,
   "title_prefix": "IShowSpeed",
   "use_title_emoji": true,
-  "base_hashtags": ["#usa", "#ishowspeed", "#speed", "#shorts", "#viral"],
-  "max_hashtags": 8,
+  "base_hashtags": ["#usa", "#ishowspeed", "#speed", "#shorts"],
+  "max_hashtags": 6,
   "topic_cooldown_days": 30,
   "topic_similarity_threshold": 0.55,
+  "cross_channel_topic_shield": true,
+  "blocked_topic_keywords": [
+    "playground", "child", "children", "childhood", "kid", "kids", "baby", "babies",
+    "toddler", "toddlers", "infant", "school", "classroom", "daycare", "minor", "minors",
+    "accident", "accidents", "injury", "injuries", "hurt", "bleed", "blood", "hospital",
+    "choke", "slap", "punch", "weapon", "gun", "knife", "suicide", "selfharm",
+    "dead", "death", "kill", "poison", "electrocute", "nsfw", "nude", "naked",
+    "sexy", "bikini", "lingerie", "drug", "drugs", "weed"
+  ],
   "extra_generic_topic_words": [
     "ishowspeed", "speed", "showspeed", "livespeedy", "speedy", "boykins",
     "live", "stream", "streaming", "clip", "reaction", "reacts", "react"

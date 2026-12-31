@@ -260,6 +260,46 @@ h1 { margin: 0; font-size: 22px; font-weight: 700; }
   color: #4ade80;
   border-color: rgba(34, 197, 94, 0.45);
 }
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s, background 0.15s;
+}
+.btn-delete:hover {
+  background: rgba(239, 68, 68, 0.28);
+  opacity: 0.95;
+}
+.btn-delete:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.btn-delete.sm {
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+}
+.clip-deleted-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 7px;
+  padding: 3px 8px;
+}
 .drive-folder-bar {
   display: flex;
   align-items: center;

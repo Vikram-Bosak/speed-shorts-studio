@@ -1,0 +1,139 @@
+name: Delete Clip from Drive and Studio
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "GitHub Release tag containing the clip (e.g. run-52254543886)"
+        required: true
+        type: string
+      filename:
+        description: "MP4 filename to delete from Drive folder and Studio release"
+        required: true
+        type: string
+      drive_file_id:
+        description: "Optional Google Drive file ID or file URL"
+        required: false
+        default: ""
+        type: string
+      drive_folder_id:
+        description: "Optional Google Drive folder URL or ID override"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  delete-clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Move clip to Google Drive Trash
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          INPUT_FOLDER_ID: ${{ inputs.drive_folder_id }}
+          INPUT_FILE_ID: ${{ inputs.drive_file_id }}
+          TARGET_FILE: ${{ inputs.filename }}
+        run: |
+          mkdir -p del_out
+          python -m engine.gdrive_upload \
+            --delete \
+            --skip-if-unconfigured \
+            --folder-id "$INPUT_FOLDER_ID" \
+            --drive-file-id "$INPUT_FILE_ID" \
+            --filename "$TARGET_FILE" \
+            --out-json del_out/drive_deleted.json
+
+      - name: Delete MP4 asset from GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          TARGET_FILE: ${{ inputs.filename }}
+        run: |
+          if [ -n "$RELEASE_TAG" ] && [ -n "$TARGET_FILE" ]; then
+            gh release delete-asset "$RELEASE_TAG" "$TARGET_FILE" --yes || echo "Asset not present on release (already deleted)."
+          fi
+
+      - name: Record deletion in Release Notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          TARGET_FILE: ${{ inputs.filename }}
+        run: |
+          gh release view "$RELEASE_TAG" --json body --jq '.body' > old_notes.md || touch old_notes.md
+          python - <<'EOF'
+          import json, os, re
+          from pathlib import Path
+
+          target = os.environ.get("TARGET_FILE", "").strip()
+          old_text = Path("old_notes.md").read_text(encoding="utf-8") if Path("old_notes.md").exists() else ""
+
+          # Remove deleted clip from DRIVE_LINKS block
+          m_drive = re.search(r"<!-- DRIVE_LINKS_START -->\s*([\s\S]*?)\s*<!-- DRIVE_LINKS_END -->", old_text)
+          if m_drive:
+              try:
+                  drive_map = json.loads(m_drive.group(1))
+              except Exception:
+                  drive_map = {}
+              drive_map.pop(target, None)
+              drive_block = (
+                  "<!-- DRIVE_LINKS_START -->\n"
+                  f"{json.dumps(drive_map, indent=2)}\n"
+                  "<!-- DRIVE_LINKS_END -->"
+              )
+              old_text = old_text[:m_drive.start()] + drive_block + old_text[m_drive.end():]
+
+          # Add deleted clip to DELETED_CLIPS block
+          deleted_list = []
+          m_del = re.search(r"<!-- DELETED_CLIPS_START -->\s*([\s\S]*?)\s*<!-- DELETED_CLIPS_END -->", old_text)
+          if m_del:
+              try:
+                  deleted_list = json.loads(m_del.group(1))
+              except Exception:
+                  deleted_list = []
+          if target and target not in deleted_list:
+              deleted_list.append(target)
+
+          del_block = (
+              "<!-- DELETED_CLIPS_START -->\n"
+              f"{json.dumps(deleted_list, indent=2)}\n"
+              "<!-- DELETED_CLIPS_END -->"
+          )
+          if m_del:
+              new_text = old_text[:m_del.start()] + del_block + old_text[m_del.end():]
+          else:
+              new_text = old_text.rstrip() + "\n\n" + del_block + "\n"
+
+          Path("new_notes.md").write_text(new_text, encoding="utf-8")
+
+          deleted_drive = []
+          del_json = Path("del_out/drive_deleted.json")
+          if del_json.exists():
+              try:
+                  deleted_drive = json.loads(del_json.read_text(encoding="utf-8"))
+              except Exception:
+                  deleted_drive = []
+          summary = [
+              "## Clip Deleted from Drive & Studio",
+              f"- **Release:** `{os.environ.get('RELEASE_TAG', '')}`",
+              f"- **File:** `{target}`",
+              f"- **Drive items trashed:** `{len(deleted_drive)}`",
+          ]
+          Path("summary.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+          EOF
+          gh release edit "$RELEASE_TAG" --notes-file new_notes.md || true
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"

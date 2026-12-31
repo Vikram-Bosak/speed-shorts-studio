@@ -37,6 +37,79 @@ def extract_folder_id(raw: str) -> str:
     return s if re.fullmatch(r"[a-zA-Z0-9_-]{10,}", s) else ""
 
 
+def extract_file_id(raw: str) -> str:
+    """Accept either a full Google Drive file URL or a raw file ID."""
+    s = (raw or "").strip()
+    if not s:
+        return ""
+    m = re.search(r"/file/d/([a-zA-Z0-9_-]{10,})", s)
+    if m:
+        return m.group(1)
+    m = re.search(r"[?&]id=([a-zA-Z0-9_-]{10,})", s)
+    if m:
+        return m.group(1)
+    return s if re.fullmatch(r"[a-zA-Z0-9_-]{10,}", s) else ""
+
+
+def trash_drive_file(access_token: str, file_id: str) -> dict:
+    """Move a Google Drive file to Trash so it disappears from the folder and won't upload to YouTube."""
+    fid = extract_file_id(file_id)
+    if not fid:
+        raise ValueError(f"Invalid Google Drive file ID: {file_id}")
+    url = (
+        f"https://www.googleapis.com/drive/v3/files/{urllib.parse.quote(fid)}"
+        "?supportsAllDrives=true&fields=id,name,trashed"
+    )
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"trashed": True}).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json; charset=UTF-8",
+        },
+        method="PATCH",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {"id": fid, "name": "", "trashed": True, "already_gone": True}
+        err_body = exc.read().decode("utf-8", errors="ignore")[:240]
+        raise RuntimeError(f"Drive trash failed for {fid} (HTTP {exc.code}): {err_body}") from exc
+
+
+def find_drive_files_by_name(access_token: str, filename: str, folder_id: str = "") -> list[dict]:
+    """Find non-trashed Drive files matching filename (optionally scoped to folder_id)."""
+    clean_name = (filename or "").strip()
+    if not clean_name:
+        return []
+    safe_name = clean_name.replace("\\", "\\\\").replace("'", "\\'")
+    q = f"name='{safe_name}' and trashed=false"
+    if folder_id:
+        safe_folder = folder_id.replace("\\", "\\\\").replace("'", "\\'")
+        q += f" and '{safe_folder}' in parents"
+    search_url = (
+        "https://www.googleapis.com/drive/v3/files?"
+        + urllib.parse.urlencode(
+            {
+                "q": q,
+                "fields": "files(id,name,webViewLink,trashed)",
+                "pageSize": "20",
+                "supportsAllDrives": "true",
+                "includeItemsFromAllDrives": "true",
+            }
+        )
+    )
+    req = urllib.request.Request(search_url, headers={"Authorization": f"Bearer {access_token}"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8")).get("files", [])
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="ignore")[:240]
+        raise RuntimeError(f"Drive search failed for '{clean_name}' (HTTP {exc.code}): {err_body}") from exc
+
+
 def get_access_token(client_id: str, client_secret: str, refresh_token: str) -> str:
     """Exchange a long-lived OAuth2 refresh token for a short-lived Drive access token."""
     body = urllib.parse.urlencode(
@@ -266,6 +339,21 @@ def main() -> None:
         default="",
         help="Find or create a dedicated Google Drive folder by name and print its ID/link",
     )
+    parser.add_argument(
+        "--delete",
+        action="store_true",
+        help="Move matching clip(s) to Google Drive Trash so they won't be uploaded to YouTube",
+    )
+    parser.add_argument(
+        "--drive-file-id",
+        default="",
+        help="Optional Google Drive file ID or URL to trash directly when using --delete",
+    )
+    parser.add_argument(
+        "--filename",
+        default="",
+        help="Filename to search & trash inside the Drive folder when using --delete",
+    )
     args = parser.parse_args()
 
     client_id = os.environ.get("GDRIVE_CLIENT_ID", "").strip()
@@ -283,6 +371,33 @@ def main() -> None:
         raise SystemExit(1)
 
     access_token = get_access_token(client_id, client_secret, refresh_token)
+
+    if args.delete:
+        targets: list[str] = []
+        direct_id = extract_file_id(args.drive_file_id)
+        if direct_id:
+            targets.append(direct_id)
+        target_name = (args.filename or "").strip()
+        if target_name:
+            matches = find_drive_files_by_name(access_token, target_name, folder_id=folder_id)
+            for item in matches:
+                fid = str(item.get("id") or "").strip()
+                if fid and fid not in targets:
+                    targets.append(fid)
+
+        deleted: list[dict] = []
+        if not targets:
+            print(f"[gdrive] No active Drive file found for '{target_name or direct_id}' (already deleted or not uploaded).")
+        for fid in targets:
+            res = trash_drive_file(access_token, fid)
+            deleted.append(res)
+            status = "already gone" if res.get("already_gone") else "moved to Trash"
+            print(f"[gdrive] Deleted {res.get('name') or target_name or fid} ({fid}) -> {status}")
+
+        if args.out_json:
+            args.out_json.parent.mkdir(parents=True, exist_ok=True)
+            args.out_json.write_text(json.dumps(deleted, indent=2), encoding="utf-8")
+        return
 
     if args.ensure_folder:
         folder = ensure_drive_folder(access_token, args.ensure_folder.strip(), parent_id=folder_id)

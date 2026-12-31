@@ -1,5 +1,6 @@
 const WORKFLOW_FILE = "generate-shorts.yml";
 const DRIVE_WORKFLOW_FILE = "upload-to-drive.yml";
+const DELETE_WORKFLOW_FILE = "delete-clip.yml";
 const DEFAULT_DRIVE_FOLDER_ID = "19skSuA8Bb9V5XA8K40SJdolTj-bWy0La";
 
 const els = {
@@ -93,6 +94,7 @@ const _ytTitleCache = new Map();
 let _activeYoutubeId = "";
 let _activeYoutubeTitle = "";
 let _ytTitleTimer = null;
+let _currentPlayerClip = null;
 
 function escapeHtml(raw) {
   return String(raw || "")
@@ -736,12 +738,34 @@ async function saveDriveSecrets() {
   }
 }
 
-async function waitForDriveWorkflow(repo, dispatchedAtMs) {
-  for (let i = 0; i < 40; i++) {
-    await new Promise((r) => setTimeout(r, 3000));
+function extractDriveFileId(raw) {
+  const s = (raw || "").trim();
+  if (!s) return "";
+  const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]{10,})/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  if (m2) return m2[1];
+  return /^[a-zA-Z0-9_-]{10,}$/.test(s) ? s : "";
+}
+
+function parseReleaseDeletedClips(bodyText) {
+  if (!bodyText) return [];
+  const match = bodyText.match(/<!-- DELETED_CLIPS_START -->\s*([\s\S]*?)\s*<!-- DELETED_CLIPS_END -->/);
+  if (!match) return [];
+  try {
+    const arr = JSON.parse(match[1]);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+async function waitForWorkflowCompletion(repo, workflowFile, dispatchedAtMs, maxAttempts = 40) {
+  for (let i = 0; i < maxAttempts; i++) {
+    await new Promise((r) => setTimeout(r, 2500));
     try {
       const res = await fetch(
-        `https://api.github.com/repos/${repo}/actions/workflows/${DRIVE_WORKFLOW_FILE}/runs?per_page=5&_=${Date.now()}`,
+        `https://api.github.com/repos/${repo}/actions/workflows/${workflowFile}/runs?per_page=5&_=${Date.now()}`,
         { headers: getGhHeaders(), cache: "no-store" }
       );
       if (!res.ok) continue;
@@ -755,6 +779,140 @@ async function waitForDriveWorkflow(repo, dispatchedAtMs) {
     } catch {}
   }
   return null;
+}
+
+async function deleteReleaseClip(runId, filename, driveUrl = "", driveFileId = "", btnEl = null) {
+  const repo = els.ghRepo.value.trim();
+  const branch = els.ghBranch.value.trim() || "main";
+  const token = els.ghToken.value.trim();
+  if (!repo || !token) {
+    els.setupPanel.classList.remove("hidden");
+    alert("पहले GitHub Repository और PAT कनेक्ट करें।");
+    return;
+  }
+  if (!runId || !filename) return;
+
+  const ok = confirm(
+    `"${filename}" को Google Drive फोल्डर और Studio से डिलीट करें?\n\n` +
+      `• यह क्लिप Google Drive Trash में चली जाएगी।\n` +
+      `• यह YouTube पर अपलोड नहीं होगी।\n` +
+      `• (ज़रूरत पड़ने पर 30 दिन तक Drive Trash से वापस ला सकते हैं।)`
+  );
+  if (!ok) return;
+
+  const resolvedFileId = extractDriveFileId(driveFileId || driveUrl || "");
+  const origLabel = btnEl ? btnEl.textContent : "";
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "⏳ Deleting...";
+  }
+  const isCurrentInPlayer =
+    _currentPlayerClip &&
+    String(_currentPlayerClip.runId) === String(runId) &&
+    _currentPlayerClip.filename === filename;
+  if (isCurrentInPlayer) {
+    els.playerMeta.textContent = `⏳ "${filename}" Google Drive फोल्डर और Studio से डिलीट हो रहा है (~10–20s)...`;
+  }
+
+  const dispatchedAtMs = Date.now();
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/${DELETE_WORKFLOW_FILE}/dispatches`,
+      {
+        method: "POST",
+        headers: { ...getGhHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ref: branch,
+          inputs: {
+            release_tag: `run-${runId}`,
+            filename,
+            drive_file_id: resolvedFileId,
+            drive_folder_id: (els.driveFolderId?.value || "").trim(),
+          },
+        }),
+      }
+    );
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(`HTTP ${res.status}: ${txt.slice(0, 140)}`);
+    }
+
+    const run = await waitForWorkflowCompletion(repo, DELETE_WORKFLOW_FILE, dispatchedAtMs, 45);
+    if (!run || run.conclusion !== "success") {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = origLabel;
+      }
+      const extra = run ? `\nLogs: ${run.html_url}` : "";
+      if (isCurrentInPlayer) {
+        els.playerMeta.textContent = `❌ डिलीट पूरा नहीं हो पाया — कृपया दोबारा कोशिश करें।`;
+      }
+      alert(`क्लिप डिलीट नहीं हो पाई।${extra}`);
+      return;
+    }
+
+    // Stop player if deleted clip was loaded and auto-load the next remaining clip
+    if (isCurrentInPlayer) {
+      try {
+        els.outputVideoPlayer.pause();
+        els.outputVideoPlayer.removeAttribute("src");
+        els.outputVideoPlayer.load();
+      } catch {}
+      _currentPlayerClip = null;
+      els.playerActions.innerHTML = `<span class="clip-deleted-badge">🗑️ Deleted: ${escapeHtml(filename)}</span>`;
+      els.playerMeta.textContent = `✅ "${filename}" Google Drive फोल्डर (Trash) और Studio से डिलीट हो गया — अब यह अपलोड नहीं होगा।`;
+    } else if (btnEl) {
+      const badge = document.createElement("span");
+      badge.className = "clip-deleted-badge";
+      badge.textContent = "🗑️ Deleted";
+      btnEl.replaceWith(badge);
+    }
+
+    // Remove clip controls from activeRunBox if visible
+    els.activeRunBox.querySelectorAll(`[data-clip-file]`).forEach((node) => {
+      if (node.dataset.clipFile === filename && String(node.dataset.clipRun || runId) === String(runId)) {
+        if (node.classList.contains("js-delete-clip")) {
+          const badge = document.createElement("span");
+          badge.className = "clip-deleted-badge";
+          badge.textContent = "🗑️ Deleted";
+          node.replaceWith(badge);
+        } else {
+          node.remove();
+        }
+      }
+    });
+
+    // Refresh history and auto-play/load the next remaining clip if player is empty
+    const updatedRel = await fetchReleaseForRun(repo, runId);
+    if (isCurrentInPlayer && updatedRel && updatedRel.mp4Assets.length > 0) {
+      const nextAsset = updatedRel.mp4Assets[0];
+      const nextClipMeta = (updatedRel.resultJson?.clips || []).find((c) => c.filename === nextAsset.name);
+      const nextDriveUrl = nextClipMeta?.drive_url || updatedRel.driveLinks?.[nextAsset.name] || "";
+      const nextDriveFileId = nextClipMeta?.drive_file_id || extractDriveFileId(nextDriveUrl);
+      await loadVideoIntoPlayer(
+        nextAsset.browser_download_url,
+        nextAsset.name,
+        updatedRel.resultJson?.title || "",
+        false,
+        { runId, driveUrl: nextDriveUrl, driveFileId: nextDriveFileId }
+      );
+      els.playerMeta.textContent = `✅ पिछला क्लिप डिलीट हो गया · अब दिख रहा है: ${nextAsset.name}`;
+    }
+    await fetchRecentRuns();
+  } catch (err) {
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = origLabel;
+    }
+    if (isCurrentInPlayer) {
+      els.playerMeta.textContent = `❌ Delete error: ${err.message}`;
+    }
+    alert(`Delete clip error: ${err.message}`);
+  }
+}
+
+async function waitForDriveWorkflow(repo, dispatchedAtMs) {
+  return waitForWorkflowCompletion(repo, DRIVE_WORKFLOW_FILE, dispatchedAtMs, 40);
 }
 
 async function testDriveConnection() {
@@ -929,6 +1087,12 @@ async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = fa
     previewPollTimer = null;
   }
   setRightPanelMode("player");
+  _currentPlayerClip = {
+    runId: driveMeta?.runId || "",
+    filename: outName,
+    driveUrl: driveMeta?.driveUrl || "",
+    driveFileId: driveMeta?.driveFileId || extractDriveFileId(driveMeta?.driveUrl || ""),
+  };
   els.playerActions.innerHTML = `<a class="link-mp4" href="${escapeHtml(mp4Url)}" download="${escapeHtml(outName)}" target="_blank" rel="noopener">⬇️ Download ${escapeHtml(outName)}</a>`;
   if (driveMeta?.driveUrl) {
     const da = document.createElement("a");
@@ -945,6 +1109,23 @@ async function loadVideoIntoPlayer(mp4Url, outName, titleText, waitForPages = fa
     db.textContent = "⬆️ Save to Drive";
     db.addEventListener("click", () => uploadReleaseClipToDrive(driveMeta.runId, outName, db, false));
     els.playerActions.appendChild(db);
+  }
+  if (driveMeta?.runId) {
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn-delete";
+    delBtn.textContent = "🗑️ Delete Clip";
+    delBtn.title = "इस क्लिप को Google Drive फोल्डर (Trash) और Studio से डिलीट करें";
+    delBtn.addEventListener("click", () =>
+      deleteReleaseClip(
+        driveMeta.runId,
+        outName,
+        driveMeta.driveUrl || "",
+        driveMeta.driveFileId || "",
+        delBtn
+      )
+    );
+    els.playerActions.appendChild(delBtn);
   }
 
   const setPlayerSrc = (srcUrl, labelPrefix = "") => {
@@ -997,11 +1178,14 @@ async function fetchReleaseForRun(repo, runId) {
       ...(resultJson?.drive_links || {}),
       ...parseReleaseDriveLinks(rel.body),
     };
-    const mp4Assets = (rel.assets || []).filter((a) => a.name.endsWith(".mp4"));
+    const deletedClips = parseReleaseDeletedClips(rel.body);
+    const deletedSet = new Set(deletedClips);
+    const mp4Assets = (rel.assets || []).filter((a) => a.name.endsWith(".mp4") && !deletedSet.has(a.name));
     return {
       resultJson,
       liveLogs,
       driveLinks,
+      deletedClips,
       mp4Assets,
       mp4Url: mp4Assets[0]?.browser_download_url || null,
       releaseUrl: rel.html_url,
@@ -1047,9 +1231,25 @@ async function fetchRecentRuns() {
           const linkBox = div.querySelector(".row-actions");
           const titleText = relInfo.resultJson?.title || "";
           const dLinks = relInfo.driveLinks || {};
+          const clipsByName = new Map(
+            (relInfo.resultJson?.clips || []).map((c) => [c.filename, c])
+          );
 
           relInfo.mp4Assets.slice().reverse().forEach((asset) => {
-            const dUrl = dLinks[asset.name] || "";
+            const clipMeta = clipsByName.get(asset.name);
+            const dUrl = dLinks[asset.name] || clipMeta?.drive_url || "";
+            const dFileId = clipMeta?.drive_file_id || extractDriveFileId(dUrl);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-delete sm";
+            delBtn.textContent = "🗑️";
+            delBtn.title = `${asset.name} को Google Drive फोल्डर और Studio से डिलीट करें`;
+            delBtn.addEventListener("click", () =>
+              deleteReleaseClip(run.id, asset.name, dUrl, dFileId, delBtn)
+            );
+            linkBox.prepend(delBtn);
+
             if (dUrl) {
               const da = document.createElement("a");
               da.className = "btn-drive sm done";
@@ -1084,6 +1284,7 @@ async function fetchRecentRuns() {
               loadVideoIntoPlayer(asset.browser_download_url, asset.name, titleText, false, {
                 runId: run.id,
                 driveUrl: dUrl,
+                driveFileId: dFileId,
               });
               els.outputVideoPlayer.play().catch(() => {});
             });
@@ -1093,9 +1294,12 @@ async function fetchRecentRuns() {
           if (!autoLoadedLatest && !els.outputVideoPlayer.src && runs[0]?.id === run.id) {
             autoLoadedLatest = true;
             const first = relInfo.mp4Assets[0];
+            const firstMeta = clipsByName.get(first.name);
+            const firstDriveUrl = dLinks[first.name] || firstMeta?.drive_url || "";
             loadVideoIntoPlayer(first.browser_download_url, first.name, titleText, false, {
               runId: run.id,
-              driveUrl: dLinks[first.name] || "",
+              driveUrl: firstDriveUrl,
+              driveFileId: firstMeta?.drive_file_id || extractDriveFileId(firstDriveUrl),
             });
           }
         });
@@ -1231,24 +1435,35 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
     const assets = relInfo?.mp4Assets || [];
     const titleText = relInfo?.resultJson?.title || "";
     const dLinks = relInfo?.driveLinks || {};
+    const deletedSet = new Set(relInfo?.deletedClips || []);
+    const clipsByName = new Map((relInfo?.resultJson?.clips || []).map((c) => [c.filename, c]));
     const clipsMeta = (relInfo?.resultJson?.clips || [])
       .map((c) => {
         const styleTag = c.style ? ` · <span style="color:#ffd900;">${c.style}</span>` : "";
         const sfxTag = typeof c.sfx_events_count === "number" ? ` · ${c.sfx_events_count} SFX` : "";
         const cutTag = typeof c.scene_cuts_count === "number" ? ` · ${c.scene_cuts_count} cuts` : "";
         const dUrl = c.drive_url || dLinks[c.filename] || "";
-        const dBadge = dUrl ? ` · <a href="${dUrl}" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none;">📂 Drive ↗</a>` : "";
+        const isDel = deletedSet.has(c.filename);
+        const dBadge = isDel
+          ? ` · <span class="clip-deleted-badge">🗑️ Deleted</span>`
+          : dUrl
+          ? ` · <a href="${dUrl}" target="_blank" rel="noopener" style="color:#4ade80;text-decoration:none;">📂 Drive ↗</a>`
+          : "";
         return `<div class="gh-step completed"><span><strong>Clip #${c.index}</strong> (${c.start_sec}s→${c.end_sec}s)${styleTag}${dBadge}</span><span class="hint">${c.duration_sec}s · ${c.captions_count} captions${cutTag}${sfxTag}</span></div>`;
       })
       .join("");
 
     const downloadLinks = assets
       .map((a) => {
-        const dUrl = dLinks[a.name] || "";
+        const cMeta = clipsByName.get(a.name);
+        const dUrl = dLinks[a.name] || cMeta?.drive_url || "";
+        const dFileId = cMeta?.drive_file_id || extractDriveFileId(dUrl);
+        const safeName = escapeHtml(a.name);
         const drivePart = dUrl
-          ? `<a class="btn-drive done" href="${dUrl}" target="_blank" rel="noopener">📂 Drive ↗</a>`
-          : `<button type="button" class="btn-drive js-upload-drive" data-run="${target.id}" data-file="${a.name}">⬆️ Drive</button>`;
-        return `<a class="link-mp4" href="${a.browser_download_url}" download="${a.name}" target="_blank" rel="noopener">⬇️ ${a.name}</a>${drivePart}`;
+          ? `<a class="btn-drive done" data-clip-run="${target.id}" data-clip-file="${safeName}" href="${escapeHtml(dUrl)}" target="_blank" rel="noopener">📂 Drive ↗</a>`
+          : `<button type="button" class="btn-drive js-upload-drive" data-clip-run="${target.id}" data-clip-file="${safeName}" data-run="${target.id}" data-file="${safeName}">⬆️ Drive</button>`;
+        const deletePart = `<button type="button" class="btn-delete js-delete-clip" data-clip-run="${target.id}" data-clip-file="${safeName}" data-run="${target.id}" data-file="${safeName}" data-drive-url="${escapeHtml(dUrl)}" data-drive-id="${escapeHtml(dFileId)}" title="Delete from Google Drive &amp; Studio">🗑️</button>`;
+        return `<a class="link-mp4" data-clip-run="${target.id}" data-clip-file="${safeName}" href="${escapeHtml(a.browser_download_url)}" download="${safeName}" target="_blank" rel="noopener">⬇️ ${safeName}</a>${drivePart}${deletePart}`;
       })
       .join("");
     const anyMissingDrive = assets.some((a) => !dLinks[a.name]);
@@ -1278,20 +1493,35 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
     els.activeRunBox.querySelectorAll(".js-upload-drive").forEach((btn) => {
       btn.addEventListener("click", () => uploadReleaseClipToDrive(btn.dataset.run, btn.dataset.file, btn, false));
     });
+    els.activeRunBox.querySelectorAll(".js-delete-clip").forEach((btn) => {
+      btn.addEventListener("click", () =>
+        deleteReleaseClip(
+          btn.dataset.run,
+          btn.dataset.file,
+          btn.dataset.driveUrl || "",
+          btn.dataset.driveId || "",
+          btn
+        )
+      );
+    });
     document.getElementById("btnUploadAllDrive")?.addEventListener("click", (e) => {
       uploadReleaseClipToDrive(target.id, "", e.currentTarget, true);
     });
     renderLogTerminal(liveLogs || "✅ Shorts ready!");
     if (assets[0]) {
-      const firstDriveUrl = dLinks[assets[0].name] || "";
+      const firstMeta = clipsByName.get(assets[0].name);
+      const firstDriveUrl = dLinks[assets[0].name] || firstMeta?.drive_url || "";
+      const firstDriveFileId = firstMeta?.drive_file_id || extractDriveFileId(firstDriveUrl);
       loadVideoIntoPlayer(assets[0].browser_download_url, assets[0].name, titleText, true, {
         runId: target.id,
         driveUrl: firstDriveUrl,
+        driveFileId: firstDriveFileId,
       });
       document.getElementById("btnPlayLatest")?.addEventListener("click", () => {
         loadVideoIntoPlayer(assets[0].browser_download_url, assets[0].name, titleText, true, {
           runId: target.id,
           driveUrl: firstDriveUrl,
+          driveFileId: firstDriveFileId,
         });
         els.outputVideoPlayer.play().catch(() => {});
       });

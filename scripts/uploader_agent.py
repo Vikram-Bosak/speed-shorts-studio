@@ -992,6 +992,11 @@ def parse_args() -> argparse.Namespace:
         default=0,
         help="Maximum random delay (minutes) between consecutive channel uploads.",
     )
+    parser.add_argument(
+        "--auto-fill",
+        action="store_true",
+        help="Allow scheduled auto-cron to fill remaining daily slots (up to --max-per-channel / daily_limit).",
+    )
     return parser.parse_args()
 
 
@@ -1160,7 +1165,7 @@ def main() -> int:
             continue
 
         remaining_quota = max(0, daily_limit - done_today)
-        hard_per_run = int(config.get("max_per_run_per_channel", 1))
+        hard_per_run = daily_limit if args.auto_fill else int(config.get("max_per_run_per_channel", 1))
         per_run_cap = max(1, min(int(args.max_per_channel), hard_per_run, remaining_quota))
         cooldown_days = int(config.get("topic_cooldown_days", 30))
         sim_threshold = float(config.get("topic_similarity_threshold", 0.55))

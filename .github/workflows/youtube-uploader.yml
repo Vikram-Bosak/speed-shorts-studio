@@ -89,13 +89,16 @@ jobs:
         run: |
           args=(--trigger "${{ github.event_name }}")
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            args+=(--max-per-channel 1 --channel-filter all --live-push)
+            # Auto-cron fills remaining night slots (up to 2/night, spaced via YouTube publishAt)
+            # because GitHub throttles hourly cron to ~3-4 runs/day.
+            args+=(--auto-fill --max-per-channel 2 --channel-filter all --live-push)
           else
             if [ "${{ inputs.dry_run }}" = "true" ]; then
               args+=(--dry-run)
             else
               args+=(--live-push)
             fi
+            # Manual runs stay strictly locked to 1 video/channel/run.
             args+=(--channel-filter "${{ inputs.channel_filter }}" --max-per-channel 1)
           fi
           echo "Running: python scripts/uploader_agent.py ${args[*]}"

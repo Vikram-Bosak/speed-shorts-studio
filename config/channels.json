@@ -4,11 +4,11 @@
   "max_per_run_per_channel": 1,
   "window_start_hour_ist": 0,
   "window_end_hour_ist": 7,
-  "min_schedule_lead_minutes": 20,
+  "min_schedule_lead_minutes": 10,
   "min_cross_channel_gap_minutes": 15,
   "schedule_bands_ist": [
     ["00:25", "02:55"],
-    ["03:35", "06:20"]
+    ["03:35", "06:40"]
   ],
   "uploaded_subfolder_name": "Uploaded",
   "default_privacy_status": "scheduled",

@@ -2,9 +2,15 @@ name: Speed Shorts YouTube Auto Scheduler (2/day · 12 AM - 7 AM IST)
 
 on:
   schedule:
-    # Hourly Google Drive watcher (offset at :25 from ranking repo's :15)
-    # Schedules strictly max 2 videos/night inside 12:00 AM - 7:00 AM IST via publishAt
-    - cron: "25 * * * *"
+    # 7 explicit spread-out checks (offset at :30 to avoid GitHub :00 drops)
+    # Strictly 1 video/run; stops cleanly once 2/2 slots for the night (12 AM - 7 AM IST) are filled.
+    - cron: "30 13 * * *" # 07:00 PM IST
+    - cron: "30 15 * * *" # 09:00 PM IST
+    - cron: "30 17 * * *" # 11:00 PM IST
+    - cron: "30 18 * * *" # 12:00 AM IST
+    - cron: "30 19 * * *" # 01:00 AM IST
+    - cron: "30 21 * * *" # 03:00 AM IST
+    - cron: "30 23 * * *" # 05:00 AM IST
 
   workflow_dispatch:
     inputs:
@@ -89,16 +95,14 @@ jobs:
         run: |
           args=(--trigger "${{ github.event_name }}")
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            # Auto-cron fills remaining night slots (up to 2/night, spaced via YouTube publishAt)
-            # because GitHub throttles hourly cron to ~3-4 runs/day.
-            args+=(--auto-fill --max-per-channel 2 --channel-filter all --live-push)
+            # Strictly 1 video per channel per run (BOTH auto and manual!)
+            args+=(--max-per-channel 1 --channel-filter all --live-push)
           else
             if [ "${{ inputs.dry_run }}" = "true" ]; then
               args+=(--dry-run)
             else
               args+=(--live-push)
             fi
-            # Manual runs stay strictly locked to 1 video/channel/run.
             args+=(--channel-filter "${{ inputs.channel_filter }}" --max-per-channel 1)
           fi
           echo "Running: python scripts/uploader_agent.py ${args[*]}"

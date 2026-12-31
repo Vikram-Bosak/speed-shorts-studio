@@ -1,15 +1,15 @@
 {
-  "state": "COMPLETED",
-  "current_step": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-01 (00:00–07:00 IST).",
+  "state": "RUNNING",
+  "current_step": "Initializing runner & checking schedule window...",
   "active_channel": "",
   "active_video": "",
   "trigger": "schedule",
-  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53034800560",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53041301103",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2027-01-01 02:09:23 AM IST",
-  "updated_at_ist": "2027-01-01 02:09:35 AM IST",
-  "updated_at_iso": "2027-01-01T02:09:35+05:30",
+  "started_at_ist": "2027-01-01 02:59:41 AM IST",
+  "updated_at_ist": "2027-01-01 02:59:41 AM IST",
+  "updated_at_iso": "2027-01-01T02:59:41+05:30",
   "today_ist": "2027-01-01",
   "next_scheduled_ist": "2027-01-01 (00:00–07:00 IST)",
   "summary": {
@@ -49,123 +49,11 @@
   },
   "logs": [
     {
-      "time_ist": "2027-01-01 02:09:23 AM IST",
-      "timestamp": "2027-01-01T02:09:23+05:30",
-      "step": "DRIVE_AUTH",
+      "time_ist": "2027-01-01 02:59:41 AM IST",
+      "timestamp": "2027-01-01T02:59:41+05:30",
+      "step": "START",
       "level": "info",
-      "message": "Connecting to Google Drive API..."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:23 AM IST",
-      "timestamp": "2027-01-01T02:09:23+05:30",
-      "step": "SCAN_DRIVE",
-      "level": "info",
-      "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:23 AM IST",
-      "timestamp": "2027-01-01T02:09:23+05:30",
-      "step": "SCAN_DRIVE",
-      "level": "info",
-      "message": "IShowSpeed Shorts: 5 pending video(s) found | Uploaded today: 0/2."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:23 AM IST",
-      "timestamp": "2027-01-01T02:09:23+05:30",
-      "step": "YT_AUTH",
-      "level": "info",
-      "message": "IShowSpeed Shorts: YouTube API से connect हो रहा है..."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "YT_AUTH",
-      "level": "info",
-      "message": "IShowSpeed Shorts: YouTube connection ready ✅"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "PICK_VIDEO",
-      "level": "info",
-      "message": "🎲 IShowSpeed Shorts: Random video चुनी गई → 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' (26.49 MB)"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "PREPARE_TITLE",
-      "level": "info",
-      "message": "✍️ Clean Title (#usa, no spam/emoji) → \"IShowSpeed Celebrates Subscriber Milestone 😭 #usa\" (49 chars)"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "PREPARE_DESC",
-      "level": "info",
-      "message": "📝 Clean Description (सिर्फ hashtags) → \"#usa #ishowspeed #speed #shorts #celebrates #subscriber\""
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "PICK_SLOT",
-      "level": "info",
-      "message": "⏰ YouTube Schedule Time तय हुआ → 2027-01-01 02:53:39 AM IST (UTC: 2026-12-31T21:23:39Z)"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "META_AUDIT",
-      "level": "info",
-      "message": "🏷️ Backend Tags (10) → ishowspeed celebrates subscriber milesto, ishowspeed, speed, usa, shorts, viral shorts, speed clips, celebrates, subscriber, milestone | Mode: SCHEDULE"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:24 AM IST",
-      "timestamp": "2027-01-01T02:09:24+05:30",
-      "step": "DOWNLOAD",
-      "level": "info",
-      "message": "⬇️ Google Drive से 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' (26.49 MB) download शुरू..."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:28 AM IST",
-      "timestamp": "2027-01-01T02:09:28+05:30",
-      "step": "DOWNLOAD_DONE",
-      "level": "info",
-      "message": "✅ Download पूरा हुआ: 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4'"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:28 AM IST",
-      "timestamp": "2027-01-01T02:09:28+05:30",
-      "step": "UPLOAD",
-      "level": "info",
-      "message": "📤 IShowSpeed Shorts: YouTube Schedule (2027-01-01 02:53:39 AM IST) upload शुरू..."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:32 AM IST",
-      "timestamp": "2027-01-01T02:09:32+05:30",
-      "step": "UPLOAD_DONE",
-      "level": "info",
-      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=QAWqWTT6y-Y → Live होगा: 2027-01-01 02:53:39 AM IST (publishAt: 2026-12-31T21:23:39Z)"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:32 AM IST",
-      "timestamp": "2027-01-01T02:09:32+05:30",
-      "step": "MOVE_FILE",
-      "level": "info",
-      "message": "📁 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
-    },
-    {
-      "time_ist": "2027-01-01 02:09:35 AM IST",
-      "timestamp": "2027-01-01T02:09:35+05:30",
-      "step": "MOVE_DONE",
-      "level": "info",
-      "message": "✅ 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' → 'Uploaded/' move हो गई!"
-    },
-    {
-      "time_ist": "2027-01-01 02:09:35 AM IST",
-      "timestamp": "2027-01-01T02:09:35+05:30",
-      "step": "DONE",
-      "level": "info",
-      "message": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-01 (00:00–07:00 IST)."
+      "message": "GitHub Actions run started (trigger: schedule)."
     }
   ]
 }

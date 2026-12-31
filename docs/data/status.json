@@ -1,24 +1,24 @@
 {
-  "state": "COMPLETED",
-  "current_step": "Run complete — 0 video(s) scheduled on YouTube for night 2026-12-31 (00:00–07:00 IST).",
+  "state": "RUNNING",
+  "current_step": "Initializing runner & checking schedule window...",
   "active_channel": "",
   "active_video": "",
   "trigger": "schedule",
-  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/52871270437",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53034800560",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2026-12-31 06:03:12 AM IST",
-  "updated_at_ist": "2026-12-31 06:03:13 AM IST",
-  "updated_at_iso": "2026-12-31T06:03:13+05:30",
-  "today_ist": "2026-12-31",
-  "next_scheduled_ist": "2026-12-31 (00:00–07:00 IST)",
+  "started_at_ist": "2027-01-01 02:09:21 AM IST",
+  "updated_at_ist": "2027-01-01 02:09:21 AM IST",
+  "updated_at_iso": "2027-01-01T02:09:21+05:30",
+  "today_ist": "2027-01-01",
+  "next_scheduled_ist": "2027-01-01 (00:00–07:00 IST)",
   "summary": {
-    "uploaded_today": 1,
+    "uploaded_today": 0,
     "total_uploaded": 3,
     "total_failed": 0,
     "total_pending": 4,
     "privacy_mode": "schedule",
-    "target_night_ist": "2026-12-31",
+    "target_night_ist": "2027-01-01",
     "required_hashtag": "#usa",
     "topic_cooldown_days": 30,
     "duplicates_skipped": 0,
@@ -37,7 +37,7 @@
       "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "privacy_status": "scheduled",
       "daily_limit": 2,
-      "uploaded_today": 1,
+      "uploaded_today": 0,
       "total_uploaded": 3,
       "pending_count": 4,
       "last_video_title": "IShowSpeed Wild Moment in India 😭❤️ #usa",
@@ -49,53 +49,11 @@
   },
   "logs": [
     {
-      "time_ist": "2026-12-31 06:03:12 AM IST",
-      "timestamp": "2026-12-31T06:03:12+05:30",
-      "step": "DRIVE_AUTH",
+      "time_ist": "2027-01-01 02:09:21 AM IST",
+      "timestamp": "2027-01-01T02:09:21+05:30",
+      "step": "START",
       "level": "info",
-      "message": "Connecting to Google Drive API..."
-    },
-    {
-      "time_ist": "2026-12-31 06:03:12 AM IST",
-      "timestamp": "2026-12-31T06:03:12+05:30",
-      "step": "SCAN_DRIVE",
-      "level": "info",
-      "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
-    },
-    {
-      "time_ist": "2026-12-31 06:03:13 AM IST",
-      "timestamp": "2026-12-31T06:03:13+05:30",
-      "step": "SCAN_DRIVE",
-      "level": "info",
-      "message": "IShowSpeed Shorts: 4 pending video(s) found | Uploaded today: 1/2."
-    },
-    {
-      "time_ist": "2026-12-31 06:03:13 AM IST",
-      "timestamp": "2026-12-31T06:03:13+05:30",
-      "step": "YT_AUTH",
-      "level": "info",
-      "message": "IShowSpeed Shorts: YouTube API से connect हो रहा है..."
-    },
-    {
-      "time_ist": "2026-12-31 06:03:13 AM IST",
-      "timestamp": "2026-12-31T06:03:13+05:30",
-      "step": "YT_AUTH",
-      "level": "info",
-      "message": "IShowSpeed Shorts: YouTube connection ready ✅"
-    },
-    {
-      "time_ist": "2026-12-31 06:03:13 AM IST",
-      "timestamp": "2026-12-31T06:03:13+05:30",
-      "step": "SCHEDULE_FULL",
-      "level": "warn",
-      "message": "IShowSpeed Shorts: Night 2026-12-31 के लिए कोई खाली future slot नहीं बचा — रुक रहे हैं।"
-    },
-    {
-      "time_ist": "2026-12-31 06:03:13 AM IST",
-      "timestamp": "2026-12-31T06:03:13+05:30",
-      "step": "DONE",
-      "level": "info",
-      "message": "Run complete — 0 video(s) scheduled on YouTube for night 2026-12-31 (00:00–07:00 IST)."
+      "message": "GitHub Actions run started (trigger: schedule)."
     }
   ]
 }

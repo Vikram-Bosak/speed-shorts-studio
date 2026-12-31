@@ -1,22 +1,22 @@
 {
-  "state": "MOVING_FILE",
-  "current_step": "📁 Moving 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' → 'Uploaded/'...",
-  "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed_Celebrates_Subscriber_Milestone.mp4",
+  "state": "COMPLETED",
+  "current_step": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-01 (00:00–07:00 IST).",
+  "active_channel": "",
+  "active_video": "",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53034800560",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-01 02:09:23 AM IST",
-  "updated_at_ist": "2027-01-01 02:09:32 AM IST",
-  "updated_at_iso": "2027-01-01T02:09:32+05:30",
+  "updated_at_ist": "2027-01-01 02:09:35 AM IST",
+  "updated_at_iso": "2027-01-01T02:09:35+05:30",
   "today_ist": "2027-01-01",
   "next_scheduled_ist": "2027-01-01 (00:00–07:00 IST)",
   "summary": {
-    "uploaded_today": 0,
-    "total_uploaded": 3,
+    "uploaded_today": 1,
+    "total_uploaded": 4,
     "total_failed": 0,
-    "total_pending": 5,
+    "total_pending": 4,
     "privacy_mode": "schedule",
     "target_night_ist": "2027-01-01",
     "required_hashtag": "#usa",
@@ -37,12 +37,12 @@
       "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "privacy_status": "scheduled",
       "daily_limit": 2,
-      "uploaded_today": 0,
-      "total_uploaded": 3,
-      "pending_count": 5,
-      "last_video_title": "IShowSpeed Wild Moment in India 😭❤️ #usa",
-      "last_youtube_url": "https://www.youtube.com/watch?v=kZjfyIQUDu8",
-      "last_uploaded_at_ist": "2026-12-31 01:45:12 AM IST",
+      "uploaded_today": 1,
+      "total_uploaded": 4,
+      "pending_count": 4,
+      "last_video_title": "IShowSpeed Celebrates Subscriber Milestone 😭 #usa",
+      "last_youtube_url": "https://www.youtube.com/watch?v=QAWqWTT6y-Y",
+      "last_uploaded_at_ist": "2027-01-01 02:53:39 AM IST",
       "last_status": "scheduled",
       "last_error": ""
     }
@@ -152,6 +152,20 @@
       "step": "MOVE_FILE",
       "level": "info",
       "message": "📁 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
+    },
+    {
+      "time_ist": "2027-01-01 02:09:35 AM IST",
+      "timestamp": "2027-01-01T02:09:35+05:30",
+      "step": "MOVE_DONE",
+      "level": "info",
+      "message": "✅ 'IShowSpeed_Celebrates_Subscriber_Milestone.mp4' → 'Uploaded/' move हो गई!"
+    },
+    {
+      "time_ist": "2027-01-01 02:09:35 AM IST",
+      "timestamp": "2027-01-01T02:09:35+05:30",
+      "step": "DONE",
+      "level": "info",
+      "message": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-01 (00:00–07:00 IST)."
     }
   ]
 }

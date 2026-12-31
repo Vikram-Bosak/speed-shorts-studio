@@ -1,15 +1,15 @@
 {
-  "state": "DOWNLOADING",
-  "current_step": "⬇️ IShowSpeed Shorts: Downloading 'IShowSpeed_Score_Need_Cannot.mp4' → Title: \"IShowSpeed Score Need Cannot 🔥 #usa\"",
+  "state": "UPLOADING",
+  "current_step": "📤 IShowSpeed Shorts: Uploading \"IShowSpeed Score Need Cannot 🔥 #usa\" → YouTube Schedule (2027-01-01 04:07:26 AM IST)",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed_Score_Need_Cannot.mp4",
+  "active_video": "IShowSpeed Score Need Cannot 🔥 #usa",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53041301103",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-01 02:59:43 AM IST",
-  "updated_at_ist": "2027-01-01 02:59:43 AM IST",
-  "updated_at_iso": "2027-01-01T02:59:43+05:30",
+  "updated_at_ist": "2027-01-01 02:59:47 AM IST",
+  "updated_at_iso": "2027-01-01T02:59:47+05:30",
   "today_ist": "2027-01-01",
   "next_scheduled_ist": "2027-01-01 (00:00–07:00 IST)",
   "summary": {
@@ -124,6 +124,20 @@
       "step": "DOWNLOAD",
       "level": "info",
       "message": "⬇️ Google Drive से 'IShowSpeed_Score_Need_Cannot.mp4' (28.02 MB) download शुरू..."
+    },
+    {
+      "time_ist": "2027-01-01 02:59:47 AM IST",
+      "timestamp": "2027-01-01T02:59:47+05:30",
+      "step": "DOWNLOAD_DONE",
+      "level": "info",
+      "message": "✅ Download पूरा हुआ: 'IShowSpeed_Score_Need_Cannot.mp4'"
+    },
+    {
+      "time_ist": "2027-01-01 02:59:47 AM IST",
+      "timestamp": "2027-01-01T02:59:47+05:30",
+      "step": "UPLOAD",
+      "level": "info",
+      "message": "📤 IShowSpeed Shorts: YouTube Schedule (2027-01-01 04:07:26 AM IST) upload शुरू..."
     }
   ]
 }

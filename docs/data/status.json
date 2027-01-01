@@ -1,22 +1,22 @@
 {
-  "state": "MOVING_FILE",
-  "current_step": "📁 Moving 'IShowSpeed_We_re_Making_Art.mp4' → 'Uploaded/'...",
-  "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed_We_re_Making_Art.mp4",
+  "state": "COMPLETED",
+  "current_step": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-02 (00:00–07:00 IST).",
+  "active_channel": "",
+  "active_video": "",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53085113486",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-01 09:25:53 AM IST",
-  "updated_at_ist": "2027-01-01 09:26:06 AM IST",
-  "updated_at_iso": "2027-01-01T09:26:06+05:30",
+  "updated_at_ist": "2027-01-01 09:26:08 AM IST",
+  "updated_at_iso": "2027-01-01T09:26:08+05:30",
   "today_ist": "2027-01-02",
   "next_scheduled_ist": "2027-01-02 (00:00–07:00 IST)",
   "summary": {
-    "uploaded_today": 1,
-    "total_uploaded": 6,
+    "uploaded_today": 2,
+    "total_uploaded": 7,
     "total_failed": 0,
-    "total_pending": 2,
+    "total_pending": 1,
     "privacy_mode": "schedule",
     "target_night_ist": "2027-01-02",
     "required_hashtag": "#usa",
@@ -37,12 +37,12 @@
       "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "privacy_status": "scheduled",
       "daily_limit": 2,
-      "uploaded_today": 1,
-      "total_uploaded": 6,
-      "pending_count": 2,
-      "last_video_title": "IShowSpeed That s Last Let s 😭 #usa",
-      "last_youtube_url": "https://www.youtube.com/watch?v=pbRgHWW4rcs",
-      "last_uploaded_at_ist": "2027-01-02 05:07:06 AM IST",
+      "uploaded_today": 2,
+      "total_uploaded": 7,
+      "pending_count": 1,
+      "last_video_title": "IShowSpeed We Re Making Art 😭 #usa",
+      "last_youtube_url": "https://www.youtube.com/watch?v=v53SBFHD8-E",
+      "last_uploaded_at_ist": "2027-01-02 12:46:22 AM IST",
       "last_status": "scheduled",
       "last_error": ""
     }
@@ -152,6 +152,20 @@
       "step": "MOVE_FILE",
       "level": "info",
       "message": "📁 'IShowSpeed_We_re_Making_Art.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
+    },
+    {
+      "time_ist": "2027-01-01 09:26:08 AM IST",
+      "timestamp": "2027-01-01T09:26:08+05:30",
+      "step": "MOVE_DONE",
+      "level": "info",
+      "message": "✅ 'IShowSpeed_We_re_Making_Art.mp4' → 'Uploaded/' move हो गई!"
+    },
+    {
+      "time_ist": "2027-01-01 09:26:08 AM IST",
+      "timestamp": "2027-01-01T09:26:08+05:30",
+      "step": "DONE",
+      "level": "info",
+      "message": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-02 (00:00–07:00 IST)."
     }
   ]
 }

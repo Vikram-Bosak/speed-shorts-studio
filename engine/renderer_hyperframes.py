@@ -729,10 +729,13 @@ def render_short_bloodmotion(
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     bm_bin = _find_bloodmotion()
+    project_abs = project_dir.resolve()
+    out_mp4_abs = out_mp4.resolve()
 
     # Non-fatal page compatibility check (prints clear JSON findings if any CSS feature is unsupported)
     check_proc = subprocess.run(
-        [bm_bin, "check", str(project_dir), "--json"],
+        [bm_bin, "check", str(project_abs), "--json"],
+        cwd=str(project_abs),
         capture_output=True,
         text=True,
     )
@@ -742,13 +745,13 @@ def render_short_bloodmotion(
 
     cmd = [
         bm_bin, "render",
-        str(project_dir),
+        str(project_abs),
         "--fps", str(style.fps),
         "--quality", quality,
         "--no-cache",
-        "-o", str(out_mp4.resolve()),
+        "-o", str(out_mp4_abs),
     ]
-    proc = subprocess.run(cmd, cwd=str(project_dir), capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=str(project_abs), capture_output=True, text=True)
     if proc.returncode != 0:
         raise RuntimeError(
             f"BloodMotion render failed (exit {proc.returncode}):\n{(proc.stderr or proc.stdout)[-800:]}"

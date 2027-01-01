@@ -1,15 +1,15 @@
 {
-  "state": "RUNNING",
-  "current_step": "Initializing runner & checking schedule window...",
-  "active_channel": "",
-  "active_video": "",
+  "state": "DOWNLOADING",
+  "current_step": "⬇️ IShowSpeed Shorts: Downloading 'IShowSpeed_We_re_Making_Art.mp4' → Title: \"IShowSpeed We Re Making Art 😭 #usa\"",
+  "active_channel": "IShowSpeed Shorts",
+  "active_video": "IShowSpeed_We_re_Making_Art.mp4",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53085113486",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2027-01-01 09:25:51 AM IST",
-  "updated_at_ist": "2027-01-01 09:25:51 AM IST",
-  "updated_at_iso": "2027-01-01T09:25:51+05:30",
+  "started_at_ist": "2027-01-01 09:25:53 AM IST",
+  "updated_at_ist": "2027-01-01 09:25:54 AM IST",
+  "updated_at_iso": "2027-01-01T09:25:54+05:30",
   "today_ist": "2027-01-02",
   "next_scheduled_ist": "2027-01-02 (00:00–07:00 IST)",
   "summary": {
@@ -49,11 +49,81 @@
   },
   "logs": [
     {
-      "time_ist": "2027-01-01 09:25:51 AM IST",
-      "timestamp": "2027-01-01T09:25:51+05:30",
-      "step": "START",
+      "time_ist": "2027-01-01 09:25:53 AM IST",
+      "timestamp": "2027-01-01T09:25:53+05:30",
+      "step": "DRIVE_AUTH",
       "level": "info",
-      "message": "GitHub Actions run started (trigger: schedule)."
+      "message": "Connecting to Google Drive API..."
+    },
+    {
+      "time_ist": "2027-01-01 09:25:53 AM IST",
+      "timestamp": "2027-01-01T09:25:53+05:30",
+      "step": "SCAN_DRIVE",
+      "level": "info",
+      "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "SCAN_DRIVE",
+      "level": "info",
+      "message": "IShowSpeed Shorts: 2 pending video(s) found | Uploaded today: 1/2."
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "YT_AUTH",
+      "level": "info",
+      "message": "IShowSpeed Shorts: YouTube API से connect हो रहा है..."
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "YT_AUTH",
+      "level": "info",
+      "message": "IShowSpeed Shorts: YouTube connection ready ✅"
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "PICK_VIDEO",
+      "level": "info",
+      "message": "🎲 IShowSpeed Shorts: Random video चुनी गई → 'IShowSpeed_We_re_Making_Art.mp4' (38.46 MB)"
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "PREPARE_TITLE",
+      "level": "info",
+      "message": "✍️ Clean Title (#usa, no spam/emoji) → \"IShowSpeed We Re Making Art 😭 #usa\" (34 chars)"
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "PREPARE_DESC",
+      "level": "info",
+      "message": "📝 Clean Description (सिर्फ hashtags) → \"#usa #ishowspeed #speed #shorts #making #art\""
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "PICK_SLOT",
+      "level": "info",
+      "message": "⏰ YouTube Schedule Time तय हुआ → 2027-01-02 12:46:22 AM IST (UTC: 2027-01-01T19:16:22Z)"
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "META_AUDIT",
+      "level": "info",
+      "message": "🏷️ Backend Tags (9) → ishowspeed we re making art  usa, ishowspeed, speed, usa, shorts, viral shorts, speed clips, making, art | Mode: SCHEDULE"
+    },
+    {
+      "time_ist": "2027-01-01 09:25:54 AM IST",
+      "timestamp": "2027-01-01T09:25:54+05:30",
+      "step": "DOWNLOAD",
+      "level": "info",
+      "message": "⬇️ Google Drive से 'IShowSpeed_We_re_Making_Art.mp4' (38.46 MB) download शुरू..."
     }
   ]
 }

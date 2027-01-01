@@ -1,15 +1,15 @@
 {
-  "state": "UPLOADING",
-  "current_step": "📤 IShowSpeed Shorts: Uploading \"IShowSpeed That s Last Let s 😭 #usa\" → YouTube Schedule (2027-01-02 05:07:06 AM IST)",
+  "state": "MOVING_FILE",
+  "current_step": "📁 Moving 'IShowSpeed_That_s_Last_Let_s.mp4' → 'Uploaded/'...",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed That s Last Let s 😭 #usa",
+  "active_video": "IShowSpeed_That_s_Last_Let_s.mp4",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53072970358",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-01 07:31:55 AM IST",
-  "updated_at_ist": "2027-01-01 07:32:01 AM IST",
-  "updated_at_iso": "2027-01-01T07:32:01+05:30",
+  "updated_at_ist": "2027-01-01 07:32:05 AM IST",
+  "updated_at_iso": "2027-01-01T07:32:05+05:30",
   "today_ist": "2027-01-02",
   "next_scheduled_ist": "2027-01-02 (00:00–07:00 IST)",
   "summary": {
@@ -138,6 +138,20 @@
       "step": "UPLOAD",
       "level": "info",
       "message": "📤 IShowSpeed Shorts: YouTube Schedule (2027-01-02 05:07:06 AM IST) upload शुरू..."
+    },
+    {
+      "time_ist": "2027-01-01 07:32:05 AM IST",
+      "timestamp": "2027-01-01T07:32:05+05:30",
+      "step": "UPLOAD_DONE",
+      "level": "info",
+      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=pbRgHWW4rcs → Live होगा: 2027-01-02 05:07:06 AM IST (publishAt: 2027-01-01T23:37:06Z)"
+    },
+    {
+      "time_ist": "2027-01-01 07:32:05 AM IST",
+      "timestamp": "2027-01-01T07:32:05+05:30",
+      "step": "MOVE_FILE",
+      "level": "info",
+      "message": "📁 'IShowSpeed_That_s_Last_Let_s.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
     }
   ]
 }

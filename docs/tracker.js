@@ -611,7 +611,32 @@ function renderTable() {
       const thumbHtml = it.thumbnail_url
         ? `<img class="vid-thumb" src="${esc(it.thumbnail_url)}" alt="" loading="lazy" />`
         : "";
-      const studioHref = `index.html?url=${encodeURIComponent(it.url)}`;
+      const durSec = Number(it.duration_sec || 0);
+      const plannedClips =
+        it.auto_edit_clips ||
+        (it.content_type !== "short" && durSec > 0
+          ? durSec <= 120
+            ? 1
+            : durSec <= 900
+            ? 2
+            : 5
+          : null);
+      const aeStatus = it.auto_edit_status || "";
+      let aeBadgeHtml = "";
+      if (aeStatus === "dispatched") {
+        aeBadgeHtml = `<span class="ae-badge ae-dispatched">🤖 Auto-Edited${plannedClips ? ` · ${plannedClips}c` : ""}</span>`;
+      } else if (aeStatus === "queued") {
+        aeBadgeHtml = `<span class="ae-badge ae-queued">⏳ Queued${plannedClips ? ` · ${plannedClips}c` : ""}</span>`;
+      } else if (aeStatus === "live_waiting") {
+        aeBadgeHtml = `<span class="ae-badge ae-live">⏸ Wait VOD</span>`;
+      } else if (aeStatus === "skipped_short" || it.content_type === "short") {
+        aeBadgeHtml = `<span class="ae-badge ae-skip">⏭ Short (skip)</span>`;
+      } else if (plannedClips) {
+        aeBadgeHtml = `<span class="ae-badge">⚡ ${plannedClips}c · BloodMotion</span>`;
+      }
+      const durHtml = it.duration_text ? `<span class="dur-chip">⏱ ${esc(it.duration_text)}</span>` : "";
+      const topParam = plannedClips ? `&top_n=${plannedClips}` : "";
+      const studioHref = `index.html?url=${encodeURIComponent(it.url)}&engine=bloodmotion${topParam}`;
       return `
         <tr class="${it.marked ? "row-marked-yellow" : ""}">
           <td>
@@ -642,7 +667,11 @@ function renderTable() {
               ${thumbHtml}
               <div class="vid-body">
                 <div class="vid-title">${esc(it.title)}</div>
-                ${it.views_text ? `<div class="vid-meta">👁 ${esc(it.views_text)}</div>` : ""}
+                <div class="vid-meta">
+                  ${it.views_text ? `👁 ${esc(it.views_text)}` : ""}
+                  ${durHtml}
+                  ${aeBadgeHtml}
+                </div>
                 <div class="vid-links">
                   <a class="mini-btn studio" href="${esc(studioHref)}">⚡ Edit in Studio</a>
                   <a class="mini-btn" href="${esc(it.url)}" target="_blank" rel="noopener">▶ Watch ↗</a>
@@ -784,15 +813,27 @@ function updateCountdown() {
   if (!dashData?.scanned_at_utc) return;
   const lastMs = new Date(dashData.scanned_at_utc).getTime();
   if (!lastMs) return;
-  const intervalHrs = Number(dashData.scan_interval_hours || 3);
+  const intervalHrs = Number(dashData.scan_interval_hours || 0.5);
+  const labelInterval = intervalHrs < 1 ? `${Math.round(intervalHrs * 60)}m` : `${intervalHrs}h`;
+  const aeMeta = document.getElementById("autoEditMeta");
+  if (aeMeta && dashData.auto_edit_run) {
+    const r = dashData.auto_edit_run;
+    const dCount = (r.dispatched || []).length;
+    const qCount = r.queued_count || 0;
+    if (r.mode === "baseline_seeded") {
+      aeMeta.textContent = `✅ Ready (${r.baseline_count || 0} पुराने वीडियो baseline में सुरक्षित — अब सिर्फ़ नए long-form वीडियो ऑटो-एडिट होंगे)`;
+    } else {
+      aeMeta.textContent = `Last scan: ${dCount} auto-edited · ${qCount} queued · engine: ${r.engine || "bloodmotion"}`;
+    }
+  }
   const diff = lastMs + intervalHrs * 3600 * 1000 - Date.now();
   if (diff <= 0) {
-    els.kpiCountdown.textContent = `Next ${intervalHrs}h auto-scan due soon`;
+    els.kpiCountdown.textContent = `Next ${labelInterval} auto-scan due soon`;
     return;
   }
   const h = Math.floor(diff / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
-  els.kpiCountdown.textContent = `Next auto-scan in ${h}h ${m}m`;
+  els.kpiCountdown.textContent = h > 0 ? `Next auto-scan in ${h}h ${m}m` : `Next auto-scan in ${m}m`;
 }
 
 // Events

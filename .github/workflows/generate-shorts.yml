@@ -14,7 +14,7 @@ on:
         default: ""
         type: string
       top_n:
-        description: "Number of Shorts to generate (1-8)"
+        description: "Number of Shorts to generate (1-8, or 'auto' for duration rule: <=2m=1, 2-15m=2, >15m=5)"
         required: false
         default: "5"
         type: string
@@ -49,9 +49,9 @@ on:
         default: "auto_mix_5"
         type: string
       render_engine:
-        description: "Render engine (ffmpeg, bloodmotion, or hyperframes)"
+        description: "Render engine (bloodmotion, ffmpeg, or hyperframes)"
         required: false
-        default: "ffmpeg"
+        default: "bloodmotion"
         type: string
       auto_upload_drive:
         description: "Auto-upload generated Shorts to Google Drive folder when linked (true/false)"
@@ -172,17 +172,22 @@ jobs:
           INPUT_STYLE: ${{ inputs.style_preset }}
           INPUT_ENGINE: ${{ inputs.render_engine }}
         run: |
+          if [ "$INPUT_TOP_N" = "auto" ] || [ -z "$INPUT_TOP_N" ]; then
+            TOP_N_ARGS=(--top-n 1 --auto-clips-by-duration)
+          else
+            TOP_N_ARGS=(--top-n "$INPUT_TOP_N")
+          fi
           ARGS=(
             --out-dir output
             --flat-output
-            --top-n "$INPUT_TOP_N"
+            "${TOP_N_ARGS[@]}"
             --min-sec "$INPUT_MIN_SEC"
             --max-sec "$INPUT_MAX_SEC"
             --whisper-model "$INPUT_WHISPER"
             --payoff-text "$INPUT_PAYOFF"
             --watermark "$INPUT_WATERMARK"
             --style "$INPUT_STYLE"
-            --engine "${INPUT_ENGINE:-ffmpeg}"
+            --engine "${INPUT_ENGINE:-bloodmotion}"
           )
           if [ -n "$SOURCE_RELEASE_TAG" ]; then
             SRC_FILE=$(find bridge_src -maxdepth 1 -type f \( -name "*.mp4" -o -name "*.mkv" -o -name "*.webm" -o -name "*.mov" \) | head -n 1)

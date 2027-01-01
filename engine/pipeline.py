@@ -240,6 +240,20 @@ def build_unique_clip_title(
 
 
 
+def compute_auto_clip_count(duration_sec: float) -> int:
+    """Duration-based clip count rule for long-form YouTube videos.
+
+      <= 2 min (120s)     -> 1 clip
+      > 2 min to <= 15m   -> 2 clips
+      > 15 min (incl VOD) -> 5 clips
+    """
+    if duration_sec <= 120.0:
+        return 1
+    if duration_sec <= 900.0:
+        return 2
+    return 5
+
+
 def run_pipeline(
     source: str,
     out_dir: Path | None = None,
@@ -255,6 +269,7 @@ def run_pipeline(
     info_json: Path | None = None,
     watermark: str = "",
     render_engine: str = "ffmpeg",
+    auto_clips_by_duration: bool = False,
 ) -> dict:
     """Process a YouTube URL or local video path into edited 3:4 (or 9:16) 60fps Shorts."""
     logger = LiveActivityLogger()
@@ -324,6 +339,16 @@ def run_pipeline(
             project_id = info.get("id", "youtube_video")
             video_title = info.get("title", project_id)
             duration = float(info.get("duration") or 0.0)
+            if auto_clips_by_duration and "/shorts/" not in low_url and duration > 0:
+                auto_n = compute_auto_clip_count(duration)
+                style.top_n_clips = auto_n
+                if duration <= 120.0 and duration > 10.0:
+                    style.max_clip_sec = min(style.max_clip_sec, max(12.0, duration - 1.0))
+                    style.min_clip_sec = min(style.min_clip_sec, max(8.0, style.max_clip_sec - 4.0))
+                logger.log(
+                    f"Auto-clips rule (duration={duration / 60:.2f} min) -> top_n={auto_n} clip(s) | engine={render_engine}",
+                    force_flush=True,
+                )
             cached_info_json_path = downloads_dir / f"{project_id}.info.json"
             if not info.get("formats"):
                 msg = "ERROR: YouTube returned metadata with no playable formats (temporary IP challenge)."
@@ -642,6 +667,11 @@ def main() -> None:
         default=None,
         help="Optional yt-dlp .info.json (heatmap, title, id) for local source MP4",
     )
+    parser.add_argument(
+        "--auto-clips-by-duration",
+        action="store_true",
+        help="Auto-select clip count from real video duration (<=2m: 1, 2-15m: 2, >15m: 5)",
+    )
     args = parser.parse_args()
 
     run_pipeline(
@@ -659,6 +689,7 @@ def main() -> None:
         info_json=args.info_json,
         watermark=args.watermark,
         render_engine=args.engine,
+        auto_clips_by_duration=args.auto_clips_by_duration,
     )
 
 

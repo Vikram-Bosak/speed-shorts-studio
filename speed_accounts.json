@@ -1,7 +1,19 @@
 {
   "timezone": "Asia/Kolkata",
-  "scan_interval_hours": 3,
+  "scan_interval_hours": 0.5,
   "max_items_per_channel": 25,
+  "auto_edit": {
+    "enabled": true,
+    "engine": "bloodmotion",
+    "max_per_run": 1,
+    "style_preset": "auto_mix_5",
+    "auto_upload_drive": true,
+    "rules": {
+      "lte_120_sec": 1,
+      "lte_900_sec": 2,
+      "gt_900_sec": 5
+    }
+  },
   "youtube_channels": [
     {
       "ref": "@IShowSpeed",
@@ -9,6 +21,7 @@
       "label": "IShowSpeed",
       "role": "Official Main",
       "verified": true,
+      "auto_edit": true,
       "tabs": ["videos", "shorts", "streams"]
     },
     {
@@ -17,6 +30,7 @@
       "label": "Live Speedy",
       "role": "Official 2nd / VODs",
       "verified": true,
+      "auto_edit": true,
       "tabs": ["videos", "shorts", "streams"]
     },
     {
@@ -25,6 +39,7 @@
       "label": "Speedy Boykins",
       "role": "Official Clips",
       "verified": true,
+      "auto_edit": true,
       "tabs": ["videos", "shorts"]
     },
     {
@@ -33,6 +48,7 @@
       "label": "SpeedUniverse",
       "role": "Featured Clips",
       "verified": false,
+      "auto_edit": false,
       "tabs": ["videos", "shorts"]
     }
   ],

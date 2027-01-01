@@ -60,6 +60,21 @@ class MediaItem:
     keywords: str
     views_text: str = ""
     is_live: bool = False
+    duration_sec: int | None = None
+    duration_text: str = ""
+
+
+def parse_duration_seconds(text: str) -> int | None:
+    """Parse YouTube lengthText like '1:45', '12:34', or '1:23:45' into seconds."""
+    s = (text or "").strip()
+    if not s or not re.fullmatch(r"\d+(?::\d{1,2}){1,2}", s):
+        return None
+    parts = [int(p) for p in s.split(":")]
+    if len(parts) == 2:
+        return parts[0] * 60 + parts[1]
+    if len(parts) == 3:
+        return parts[0] * 3600 + parts[1] * 60 + parts[2]
+    return None
 
 
 def _fetch_text(url: str, timeout: int = 18, retries: int = 2) -> str:
@@ -326,6 +341,20 @@ def _extract_tab_entries(channel_id: str, tab_name: str, limit: int = 12) -> lis
 
             badges_json = json.dumps(vr.get("badges", []) + vr.get("thumbnailOverlays", []))
             is_live = "LIVE_NOW" in badges_json or '"style": "LIVE"' in badges_json
+            dur_text = (vr.get("lengthText", {}).get("simpleText") or "").strip()
+            if not dur_text:
+                d_runs = vr.get("lengthText", {}).get("runs", [])
+                if d_runs:
+                    dur_text = "".join(r.get("text", "") for r in d_runs).strip()
+            if not dur_text:
+                for ov in vr.get("thumbnailOverlays", []):
+                    tsr = ov.get("thumbnailOverlayTimeStatusRenderer")
+                    if isinstance(tsr, dict):
+                        cand = (tsr.get("text", {}).get("simpleText") or "").strip()
+                        if parse_duration_seconds(cand) is not None:
+                            dur_text = cand
+                            break
+            dur_sec = None if is_live else parse_duration_seconds(dur_text)
             if vid and vid not in seen:
                 seen.add(vid)
                 ctype = "stream" if (tab_name == "streams" or is_live) else "video"
@@ -335,6 +364,8 @@ def _extract_tab_entries(channel_id: str, tab_name: str, limit: int = 12) -> lis
                     "content_type": ctype,
                     "views_text": str(views).strip(),
                     "is_live": is_live,
+                    "duration_sec": dur_sec,
+                    "duration_text": "" if is_live else (dur_text if dur_sec is not None else ""),
                 })
 
         for v in node.values():
@@ -427,6 +458,9 @@ def scan_youtube_channel(
                     by_id[vid]["is_live"] = True
                 if not by_id[vid]["views_text"] and ent["views_text"]:
                     by_id[vid]["views_text"] = ent["views_text"]
+                if ent.get("duration_sec") is not None:
+                    by_id[vid]["duration_sec"] = ent["duration_sec"]
+                    by_id[vid]["duration_text"] = ent.get("duration_text", "")
                 continue
 
             if len(by_id) >= max_items + 6:
@@ -451,6 +485,11 @@ def scan_youtube_channel(
                 continue
 
             ctype = ent["content_type"]
+            dur_sec = ent.get("duration_sec")
+            dur_text = ent.get("duration_text", "")
+            if dur_sec is None:
+                dur_sec = prev.get("duration_sec")
+                dur_text = prev.get("duration_text", "")
             by_id[vid] = {
                 "video_id": vid,
                 "title": ent["title"] or prev.get("title") or f"Video {vid}",
@@ -458,6 +497,8 @@ def scan_youtube_channel(
                 "published_utc": pub_iso,
                 "views_text": views_text,
                 "is_live": is_live,
+                "duration_sec": dur_sec,
+                "duration_text": dur_text,
                 "url": f"https://www.youtube.com/shorts/{vid}" if ctype == "short" else f"https://www.youtube.com/watch?v={vid}",
             }
 
@@ -503,6 +544,8 @@ def scan_youtube_channel(
                 keywords=kws,
                 views_text=obj["views_text"],
                 is_live=bool(obj["is_live"]),
+                duration_sec=obj.get("duration_sec"),
+                duration_text=obj.get("duration_text", ""),
             )
         )
 

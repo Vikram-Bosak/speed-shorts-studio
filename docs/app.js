@@ -1726,8 +1726,19 @@ loadSettings();
 updateDriveFolderLinks();
 updatePreview();
 window.postMessage({ source: "SSS_PAGE", type: "SSS_EXT_PING" }, "*");
-// Prefill video URL when opened from Speed Tracker ("⚡ Edit in Studio")
-const prefillUrl = new URLSearchParams(window.location.search).get("url");
+// Prefill video URL, engine & clip count when opened from Speed Tracker ("⚡ Edit in Studio")
+const qsParams = new URLSearchParams(window.location.search);
+const prefillUrl = qsParams.get("url");
+const prefillEngine = qsParams.get("engine");
+const prefillTopN = qsParams.get("top_n");
+if (prefillEngine && els.renderEngine && [...els.renderEngine.options].some((o) => o.value === prefillEngine)) {
+  els.renderEngine.value = prefillEngine;
+}
+if (prefillTopN && /^\d+$/.test(prefillTopN) && els.topN) {
+  const n = Math.min(8, Math.max(1, Number(prefillTopN)));
+  els.topN.value = String(n);
+  if (els.topNVal) els.topNVal.textContent = String(n);
+}
 if (prefillUrl) {
   els.youtubeUrl.value = prefillUrl;
   els.youtubeUrl.dispatchEvent(new Event("input"));

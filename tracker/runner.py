@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .auto_editor import process_auto_edits
 from .classifier import classify_category, generate_keywords
 from .scanner import (
     account_to_dict,
@@ -52,6 +53,7 @@ def main() -> int:
     parser.add_argument("--dashboard-out", default="docs/data/speed_dashboard.json")
     parser.add_argument("--extra-accounts", default="", help="Optional comma-separated extra YouTube @handles/URLs")
     parser.add_argument("--skip-socials", action="store_true", help="Skip checking Instagram/TikTok/X/Twitch")
+    parser.add_argument("--dry-run-auto-edit", action="store_true", help="Simulate auto-edit dispatches without calling GitHub API")
     args = parser.parse_args()
 
     cfg_path = Path(args.config)
@@ -62,8 +64,9 @@ def main() -> int:
 
     cfg = _load_json(cfg_path, {})
     tz_name = str(cfg.get("timezone", "Asia/Kolkata"))
-    scan_interval = int(cfg.get("scan_interval_hours", 3))
+    scan_interval = float(cfg.get("scan_interval_hours", 0.5))
     max_items = int(cfg.get("max_items_per_channel", 25))
+    auto_cfg = dict(cfg.get("auto_edit") or {})
 
     state = _load_json(state_path, {"accounts": {}})
     now_ist = datetime.now(ZoneInfo(tz_name))
@@ -217,6 +220,32 @@ def main() -> int:
             accounts_payload.append(payload_acc)
             print(f"  -> {acc.sync_status}: {acc.status_note} (items={len(all_items)})")
 
+    # 3. Auto-edit newly detected long-form YouTube videos via BloodMotion
+    ch_auto_map: dict[str, bool] = {}
+    for entry in yt_entries:
+        flag = bool(entry.get("auto_edit", True))
+        if entry.get("channel_id"):
+            ch_auto_map[str(entry["channel_id"])] = flag
+        if entry.get("ref"):
+            ch_auto_map[str(entry["ref"]).lower()] = flag
+
+    auto_edit_summary = process_auto_edits(
+        accounts_payload=accounts_payload,
+        channel_auto_edit_map=ch_auto_map,
+        state=state,
+        auto_cfg=auto_cfg,
+        now_ist_str=scanned_at_ist,
+        dry_run=args.dry_run_auto_edit,
+    )
+    print(
+        f"[AUTO-EDIT] mode={auto_edit_summary.get('mode')} | engine={auto_edit_summary.get('engine')} | "
+        f"dispatched={len(auto_edit_summary.get('dispatched', []))} | queued={auto_edit_summary.get('queued_count', 0)}"
+    )
+    for rec in auto_edit_summary.get("dispatched", []):
+        print(f"  -> DISPATCHED {rec.get('channel')} | {rec.get('title')} ({rec.get('clips') or 'auto'} clips)")
+    for err in auto_edit_summary.get("errors", []):
+        print(f"  WARN auto-edit dispatch failed: {err}")
+
     daily_matrix_rows = _build_daily_matrix(
         [a for a in accounts_payload if a.get("items")],
         yt_handles_order,
@@ -235,6 +264,13 @@ def main() -> int:
         "scanned_at_ist": scanned_at_ist,
         "scanned_at_usa": scanned_at_usa,
         "scanned_at_utc": now_utc.isoformat(),
+        "auto_edit_config": {
+            "enabled": bool(auto_cfg.get("enabled", True)),
+            "engine": str(auto_cfg.get("engine") or "bloodmotion"),
+            "max_per_run": int(auto_cfg.get("max_per_run", 1)),
+            "rules": auto_cfg.get("rules") or {"lte_120_sec": 1, "lte_900_sec": 2, "gt_900_sec": 5},
+        },
+        "auto_edit_run": auto_edit_summary,
         "live_now": live_accounts,
         "daily_matrix_rows": daily_matrix_rows,
         "accounts": accounts_payload,

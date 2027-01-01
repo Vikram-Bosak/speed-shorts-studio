@@ -7,16 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="tracker.css?v=20261223" />
+  <link rel="stylesheet" href="tracker.css?v=20270101b" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="badge">LIVE 3H</span>
+        <span class="badge">AUTO 30M</span>
         <div>
           <h1>iShowSpeed Official Tracker</h1>
-          <p class="subtitle">Official YouTube Channels + Instagram · TikTok · X · Twitch — हर 3 घंटे में ऑटो-अपडेट &amp; 1-क्लिक Studio</p>
+          <p class="subtitle">Official YouTube Channels + Socials — हर 30 मिनट में ऑटो-स्कैन &amp; नए Long-Form वीडियो पर Auto BloodMotion Edit</p>
         </div>
       </div>
 
@@ -33,6 +33,21 @@
 
     <!-- Live Now Banner (shown only when streaming) -->
     <div id="liveBanner" class="card live-banner hidden"></div>
+
+    <!-- Auto-Edit Rules Banner (BloodMotion Long-Form Only) -->
+    <section id="autoEditBanner" class="card auto-edit-banner">
+      <div class="ae-left">
+        <span class="ae-pill">⚡ AUTO BLOODMOTION</span>
+        <span class="ae-rule"><strong>Long-Form Only</strong> (Shorts skip)</span>
+        <span class="ae-sep">·</span>
+        <span class="ae-rule">≤ 2 min → <strong>1 clip</strong></span>
+        <span class="ae-sep">·</span>
+        <span class="ae-rule">2–15 min → <strong>2 clips</strong></span>
+        <span class="ae-sep">·</span>
+        <span class="ae-rule">&gt; 15 min / VOD → <strong>5 clips</strong></span>
+      </div>
+      <div id="autoEditMeta" class="hint">नया official long-form अपलोड आते ही BloodMotion से ऑटो-एडिट</div>
+    </section>
 
     <!-- Settings Panel -->
     <section id="settingsPanel" class="card hidden">
@@ -93,7 +108,7 @@
       <div class="kpi-card">
         <span class="kpi-label">Last Scan &amp; Next Auto-Run</span>
         <strong id="kpiLastScan" class="kpi-val small">-</strong>
-        <span id="kpiCountdown" class="kpi-sub">Auto-Scan Every 3 Hours</span>
+        <span id="kpiCountdown" class="kpi-sub">Auto-Scan Every 30 Min</span>
       </div>
     </section>
 
@@ -183,6 +198,6 @@
   </div>
 
   <div id="toast" class="toast hidden">Copied!</div>
-  <script src="tracker.js?v=20261223"></script>
+  <script src="tracker.js?v=20270101b"></script>
 </body>
 </html>

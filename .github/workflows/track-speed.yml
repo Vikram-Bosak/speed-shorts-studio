@@ -2,7 +2,7 @@ name: Track Official iShowSpeed Accounts
 
 on:
   schedule:
-    - cron: "0 */3 * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       extra_accounts:
@@ -15,9 +15,15 @@ on:
         required: false
         default: false
         type: boolean
+      dry_run_auto_edit:
+        description: "Simulate BloodMotion auto-edit triggers without dispatching generate-shorts.yml"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+  actions: write
   pages: write
   id-token: write
 
@@ -47,6 +53,10 @@ jobs:
         env:
           EXTRA_ACCOUNTS: ${{ inputs.extra_accounts }}
           SKIP_SOCIALS: ${{ inputs.skip_socials }}
+          DRY_RUN_AUTO_EDIT: ${{ inputs.dry_run_auto_edit }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           ARGS=(
             --config speed_accounts.json
@@ -56,6 +66,9 @@ jobs:
           )
           if [ "$SKIP_SOCIALS" = "true" ]; then
             ARGS+=(--skip-socials)
+          fi
+          if [ "$DRY_RUN_AUTO_EDIT" = "true" ]; then
+            ARGS+=(--dry-run-auto-edit)
           fi
           python -m tracker.runner "${ARGS[@]}"
 
@@ -78,6 +91,16 @@ jobs:
                   f"| {live}{acc.get('handle')} | {acc.get('platform')} | {acc.get('sync_status')} | "
                   f"{acc.get('followers_text')} | {acc.get('today_uploads_count', 0)} | {acc.get('total_tracked', 0)} |"
               )
+          ae = dash.get("auto_edit_run") or {}
+          if ae:
+              lines.extend([
+                  "",
+                  f"### ⚡ Auto-Edit (BloodMotion) — mode: `{ae.get('mode')}` · dispatched: `{len(ae.get('dispatched', []))}` · queued: `{ae.get('queued_count', 0)}`",
+              ])
+              for d in ae.get("dispatched", []):
+                  lines.append(f"- `{d.get('channel')}` — {d.get('title')} (`{d.get('clips') or 'auto'}` clips)")
+              for e in ae.get("errors", []):
+                  lines.append(f"- WARN: {e}")
           Path("tracker_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
           cat tracker_summary.md >> "$GITHUB_STEP_SUMMARY"

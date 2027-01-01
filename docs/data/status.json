@@ -1,15 +1,15 @@
 {
-  "state": "COMPLETED",
-  "current_step": "Run complete — 0 video(s) scheduled on YouTube for night 2027-01-02 (00:00–07:00 IST).",
+  "state": "RUNNING",
+  "current_step": "Initializing runner & checking schedule window...",
   "active_channel": "",
   "active_video": "",
   "trigger": "schedule",
-  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53204544252",
+  "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53211849474",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
-  "started_at_ist": "2027-01-02 03:17:22 AM IST",
-  "updated_at_ist": "2027-01-02 03:17:23 AM IST",
-  "updated_at_iso": "2027-01-02T03:17:23+05:30",
+  "started_at_ist": "2027-01-02 04:19:30 AM IST",
+  "updated_at_ist": "2027-01-02 04:19:30 AM IST",
+  "updated_at_iso": "2027-01-02T04:19:30+05:30",
   "today_ist": "2027-01-02",
   "next_scheduled_ist": "2027-01-02 (00:00–07:00 IST)",
   "summary": {
@@ -49,39 +49,11 @@
   },
   "logs": [
     {
-      "time_ist": "2027-01-02 03:17:22 AM IST",
-      "timestamp": "2027-01-02T03:17:22+05:30",
-      "step": "DRIVE_AUTH",
+      "time_ist": "2027-01-02 04:19:30 AM IST",
+      "timestamp": "2027-01-02T04:19:30+05:30",
+      "step": "START",
       "level": "info",
-      "message": "Connecting to Google Drive API..."
-    },
-    {
-      "time_ist": "2027-01-02 03:17:22 AM IST",
-      "timestamp": "2027-01-02T03:17:22+05:30",
-      "step": "SCAN_DRIVE",
-      "level": "info",
-      "message": "Scanning Drive folder for IShowSpeed Shorts (19skSuA8Bb9V5XA8K40SJdolTj-bWy0La)..."
-    },
-    {
-      "time_ist": "2027-01-02 03:17:23 AM IST",
-      "timestamp": "2027-01-02T03:17:23+05:30",
-      "step": "SCAN_DRIVE",
-      "level": "info",
-      "message": "IShowSpeed Shorts: 5 pending video(s) found | Uploaded today: 2/2."
-    },
-    {
-      "time_ist": "2027-01-02 03:17:23 AM IST",
-      "timestamp": "2027-01-02T03:17:23+05:30",
-      "step": "LIMIT_REACHED",
-      "level": "info",
-      "message": "IShowSpeed Shorts: Daily schedule limit (2/2) full for night 2027-01-02."
-    },
-    {
-      "time_ist": "2027-01-02 03:17:23 AM IST",
-      "timestamp": "2027-01-02T03:17:23+05:30",
-      "step": "DONE",
-      "level": "info",
-      "message": "Run complete — 0 video(s) scheduled on YouTube for night 2027-01-02 (00:00–07:00 IST)."
+      "message": "GitHub Actions run started (trigger: schedule)."
     }
   ]
 }

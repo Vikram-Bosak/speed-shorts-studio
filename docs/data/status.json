@@ -1,15 +1,15 @@
 {
-  "state": "DOWNLOADING",
-  "current_step": "⬇️ IShowSpeed Shorts: Downloading 'IShowSpeed_We_re_Making_Art.mp4' → Title: \"IShowSpeed We Re Making Art 😭 #usa\"",
+  "state": "UPLOADING",
+  "current_step": "📤 IShowSpeed Shorts: Uploading \"IShowSpeed We Re Making Art 😭 #usa\" → YouTube Schedule (2027-01-02 12:46:22 AM IST)",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed_We_re_Making_Art.mp4",
+  "active_video": "IShowSpeed We Re Making Art 😭 #usa",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53085113486",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-01 09:25:53 AM IST",
-  "updated_at_ist": "2027-01-01 09:25:54 AM IST",
-  "updated_at_iso": "2027-01-01T09:25:54+05:30",
+  "updated_at_ist": "2027-01-01 09:26:00 AM IST",
+  "updated_at_iso": "2027-01-01T09:26:00+05:30",
   "today_ist": "2027-01-02",
   "next_scheduled_ist": "2027-01-02 (00:00–07:00 IST)",
   "summary": {
@@ -124,6 +124,20 @@
       "step": "DOWNLOAD",
       "level": "info",
       "message": "⬇️ Google Drive से 'IShowSpeed_We_re_Making_Art.mp4' (38.46 MB) download शुरू..."
+    },
+    {
+      "time_ist": "2027-01-01 09:26:00 AM IST",
+      "timestamp": "2027-01-01T09:26:00+05:30",
+      "step": "DOWNLOAD_DONE",
+      "level": "info",
+      "message": "✅ Download पूरा हुआ: 'IShowSpeed_We_re_Making_Art.mp4'"
+    },
+    {
+      "time_ist": "2027-01-01 09:26:00 AM IST",
+      "timestamp": "2027-01-01T09:26:00+05:30",
+      "step": "UPLOAD",
+      "level": "info",
+      "message": "📤 IShowSpeed Shorts: YouTube Schedule (2027-01-02 12:46:22 AM IST) upload शुरू..."
     }
   ]
 }

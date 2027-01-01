@@ -2,10 +2,10 @@
   "timezone": "Asia/Kolkata",
   "scan_interval_hours": 3,
   "today_date": "2027-01-01",
-  "usa_today_date": "2026-12-31",
-  "scanned_at_ist": "2027-01-01 02:46 AM IST",
-  "scanned_at_usa": "2026-12-31 04:16 PM EST",
-  "scanned_at_utc": "2026-12-31T21:16:31.275363+00:00",
+  "usa_today_date": "2027-01-01",
+  "scanned_at_ist": "2027-01-01 11:37 AM IST",
+  "scanned_at_usa": "2027-01-01 01:07 AM EST",
+  "scanned_at_utc": "2027-01-01T06:07:10.811511+00:00",
   "live_now": [],
   "daily_matrix_rows": [
     [
@@ -18,11 +18,11 @@
     ],
     [
       "2027-01-01",
-      "2",
+      "3",
       "0",
       "0",
       "0",
-      "2"
+      "3"
     ],
     [
       "2026-12-30",
@@ -396,11 +396,30 @@
       "status_note": "RSS + 1 tabs synced",
       "avatar_url": "https://yt3.googleusercontent.com/ieK0j0sDqI_AHDwYxZ2Wly07-R7PG4S3YMtxOWCEe1QH-I0FgimJ92tlydQa6M78YD0VaywCaw=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 1,
-      "today_uploads_count": 2,
-      "shorts_count": 17,
+      "today_uploads_count": 3,
+      "shorts_count": 18,
       "streams_count": 0,
-      "total_tracked": 29,
+      "total_tracked": 30,
       "items": [
+        {
+          "item_id": "2wXm0aCclg4",
+          "platform": "youtube",
+          "account_id": "UCWsDFcIhY2DBi3GB5uykGXA",
+          "account_handle": "@IShowSpeed",
+          "content_type": "short",
+          "title": "I Became a Balun Delivery Driver!",
+          "url": "https://www.youtube.com/shorts/2wXm0aCclg4",
+          "thumbnail_url": "https://i.ytimg.com/vi/2wXm0aCclg4/hqdefault.jpg",
+          "published_utc": "2026-12-31T22:24:06+00:00",
+          "upload_date": "2027-01-01",
+          "upload_time": "03:54 AM IST",
+          "usa_date": "2026-12-31",
+          "usa_time": "05:24 PM EST",
+          "category": "Clips & Moments",
+          "keywords": "became balun, became reaction, viral highlight, loud reaction, climax payoff",
+          "views_text": "420.8K views",
+          "is_live": false
+        },
         {
           "item_id": "HA-Zr7FuW1I",
           "platform": "youtube",
@@ -436,7 +455,7 @@
           "usa_time": "03:16 PM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "422.1K views",
+          "views_text": "1.6M views",
           "is_live": false
         },
         {
@@ -455,7 +474,7 @@
           "usa_time": "03:59 AM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "11.6M views",
+          "views_text": "11.7M views",
           "is_live": false
         },
         {
@@ -474,7 +493,7 @@
           "usa_time": "03:21 AM EST",
           "category": "Clips & Moments",
           "keywords": "became pro, became reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "4.9M views",
+          "views_text": "5.0M views",
           "is_live": false
         },
         {
@@ -493,7 +512,7 @@
           "usa_time": "01:14 AM EST",
           "category": "Music & Hype",
           "keywords": "beat world, beat reaction, hype song, beat drop, music clip",
-          "views_text": "10.9M views",
+          "views_text": "11.1M views",
           "is_live": false
         },
         {
@@ -512,7 +531,7 @@
           "usa_time": "08:42 AM EST",
           "category": "Clips & Moments",
           "keywords": "gangnam style, gangnam reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "7.3M views",
+          "views_text": "7.5M views",
           "is_live": false
         },
         {
@@ -550,7 +569,7 @@
           "usa_time": "02:16 AM EST",
           "category": "Clips & Moments",
           "keywords": "starred k-drama, starred reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "3.8M views",
+          "views_text": "3.9M views",
           "is_live": false
         },
         {
@@ -569,7 +588,7 @@
           "usa_time": "07:04 PM EST",
           "category": "Stunt & Challenge",
           "keywords": "swim reaction, wild stunt, challenge fail, hype moment, crazy attempt",
-          "views_text": "2.4M views",
+          "views_text": "2.5M views",
           "is_live": false
         },
         {
@@ -968,8 +987,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 2 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/tLUoFO3UGKOfgqE-VxNG9IxiC7RNLIu2i2dED0sxbV96mAWYiDBqUq2oEmi1HSixjAnnAdpj8A=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -1639,8 +1658,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/VZ9KYUW0gzxa2zB5Gk5_JNltpXGuuaQZuvM_iqNPNY01YmkdC9mqoZ_pFI1d4skCp7Kwwj4XMA=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -2747,8 +2766,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "ok",
-      "status_note": "RSS + 1 tabs synced",
+      "sync_status": "partial",
+      "status_note": "RSS unavailable (HTTPError); used tab fallback",
       "avatar_url": "https://yt3.googleusercontent.com/26J_FuSSF4ogdvLiszchdvXEvn1TQ8eXOaZxGGqR_7_O0UrEeLhkKred7f-Ug3MMrMiawLJ8kQ=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -3391,7 +3410,7 @@
           "usa_time": "10:20 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7724375025687465229, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "37,700,000 views",
+          "views_text": "39,100,000 views",
           "is_live": false
         },
         {
@@ -3429,7 +3448,7 @@
           "usa_time": "10:53 PM EST",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "54,000,000 views",
+          "views_text": "54,500,000 views",
           "is_live": false
         },
         {
@@ -3448,7 +3467,7 @@
           "usa_time": "10:39 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7720669020256554254, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "123,200,000 views",
+          "views_text": "124,100,000 views",
           "is_live": false
         },
         {
@@ -3467,7 +3486,7 @@
           "usa_time": "10:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "56,700,000 views",
+          "views_text": "57,000,000 views",
           "is_live": false
         },
         {
@@ -3505,7 +3524,7 @@
           "usa_time": "10:15 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "122,600,000 views",
+          "views_text": "122,900,000 views",
           "is_live": false
         },
         {
@@ -3524,7 +3543,7 @@
           "usa_time": "11:50 AM EDT",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "113,500,000 views",
+          "views_text": "113,600,000 views",
           "is_live": false
         },
         {

@@ -599,10 +599,24 @@ def run_pipeline(
                 json.dumps(remotion_meta, indent=2), encoding="utf-8"
             )
 
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    source_dur_sec = float(info.get("duration") or 0.0)
+    raw_up_date = str(info.get("upload_date") or "").strip()
+    fmt_up_date = f"{raw_up_date[:4]}-{raw_up_date[4:6]}-{raw_up_date[6:8]}" if len(raw_up_date) == 8 and raw_up_date.isdigit() else raw_up_date
+    edited_at_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %I:%M:%S %p IST")
+
     summary = {
         "status": "success",
         "video_id": project_id,
         "title": video_title,
+        "source_channel": str(info.get("uploader") or info.get("channel") or ""),
+        "source_duration_sec": round(source_dur_sec, 1),
+        "source_upload_date": fmt_up_date,
+        "source_url": source if is_url else "",
+        "edited_at_ist": edited_at_ist,
+        "engine": render_engine,
         "output_stem": title_stem,
         "style": style_name,
         "output_filename": results[0]["filename"],

@@ -1403,7 +1403,7 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
 
     if (target.conclusion !== "success") {
       const isContentUnavail = /content isn.t available|failed to extract any player response|no playable formats/i.test(liveLogs || "");
-      const isBotOrCookieErr = /not a bot|cookies|sign in/i.test(liveLogs || "");
+      const isBotOrCookieErr = /sign in to confirm|confirm you.re not a bot|all cookie strategies rejected|cookies are no longer valid/i.test(liveLogs || "");
       const fixTipHtml = isContentUnavail
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
             <strong>⚠️ YouTube Temporary Runner IP Block:</strong> YouTube ने इस GitHub runner IP पर challenge लगाया है (cookies ठीक हो सकती हैं)।<br/>
@@ -1411,8 +1411,9 @@ async function pollRunUntilDone(repo, dispatchedAtMs) {
           </div>`
         : isBotOrCookieErr
         ? `<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,159,10,0.12);border:1px solid rgba(255,159,10,0.4);font-size:12px;line-height:1.6;">
-            <strong>⚠️ YouTube Bot / Cookie Rotation Check:</strong> अगर Chrome में उसी YouTube अकाउंट का टैब खुला हो, तो Google बीच में cookie rotate कर देता है।<br/>
-            • <strong>टिप:</strong> अलग (secondary) Google अकाउंट यूज़ करें, और HyperFrames की जगह 5 क्लिप के लिए <strong>FFmpeg Pro</strong> चुनें या दोबारा Start करें।<br/>
+            <strong>⚠️ YouTube Bot / Cookie Check:</strong> YouTube ने इस GitHub runner IP या rotated cookie पर bot challenge लगाया है।<br/>
+            • <strong>टिप 1:</strong> अगर cookies अभी-अभी काम कर रही थीं, तो <em>"Start से पहले auto-sync"</em> checkbox <strong>off</strong> करके दोबारा Start करें (ताकि working cookies overwrite न हों)।<br/>
+            • <strong>टिप 2:</strong> 100% permanent 0-cookie fix के लिए <strong>Local Bridge</strong> या secondary Google अकाउंट यूज़ करें।<br/>
             <button type="button" id="btnFixCookiesInline" class="btn btn-accent btn-sm" style="margin-top:6px;">🍪 YOUTUBE_COOKIES अपडेट करें</button>
           </div>`
         : "";

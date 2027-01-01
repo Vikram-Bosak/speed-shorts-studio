@@ -623,8 +623,10 @@ function renderTable() {
           : null);
       const aeStatus = it.auto_edit_status || "";
       let aeBadgeHtml = "";
-      if (aeStatus === "dispatched") {
-        aeBadgeHtml = `<span class="ae-badge ae-dispatched">🤖 Auto-Edited${plannedClips ? ` · ${plannedClips}c` : ""}</span>`;
+      if (it.marked) {
+        aeBadgeHtml = `<span class="ae-badge ae-dispatched">✓ Edited (Done)${plannedClips ? ` · ${plannedClips}c` : ""}</span>`;
+      } else if (aeStatus === "dispatched") {
+        aeBadgeHtml = `<span class="ae-badge ae-queued">🤖 Auto-Editing${plannedClips ? ` · ${plannedClips}c` : ""}</span>`;
       } else if (aeStatus === "queued") {
         aeBadgeHtml = `<span class="ae-badge ae-queued">⏳ Queued${plannedClips ? ` · ${plannedClips}c` : ""}</span>`;
       } else if (aeStatus === "live_waiting") {

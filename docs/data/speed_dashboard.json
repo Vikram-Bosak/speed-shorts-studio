@@ -1,11 +1,30 @@
 {
   "timezone": "Asia/Kolkata",
-  "scan_interval_hours": 3,
+  "scan_interval_hours": 0.5,
   "today_date": "2027-01-01",
   "usa_today_date": "2027-01-01",
-  "scanned_at_ist": "2027-01-01 11:37 AM IST",
-  "scanned_at_usa": "2027-01-01 01:07 AM EST",
-  "scanned_at_utc": "2027-01-01T06:07:10.811511+00:00",
+  "scanned_at_ist": "2027-01-01 04:02 PM IST",
+  "scanned_at_usa": "2027-01-01 05:32 AM EST",
+  "scanned_at_utc": "2027-01-01T10:32:31.075509+00:00",
+  "auto_edit_config": {
+    "enabled": true,
+    "engine": "bloodmotion",
+    "max_per_run": 1,
+    "rules": {
+      "lte_120_sec": 1,
+      "lte_900_sec": 2,
+      "gt_900_sec": 5
+    }
+  },
+  "auto_edit_run": {
+    "enabled": true,
+    "engine": "bloodmotion",
+    "mode": "baseline_seeded",
+    "baseline_count": 65,
+    "dispatched": [],
+    "queued_count": 0,
+    "errors": []
+  },
   "live_now": [],
   "daily_matrix_rows": [
     [
@@ -20,9 +39,9 @@
       "2027-01-01",
       "3",
       "0",
+      "2",
       "0",
-      "0",
-      "3"
+      "5"
     ],
     [
       "2026-12-30",
@@ -39,14 +58,6 @@
       "12",
       "0",
       "18"
-    ],
-    [
-      "2026-12-28",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0"
     ],
     [
       "2026-12-27",
@@ -177,22 +188,6 @@
       "3"
     ],
     [
-      "2026-12-07",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0"
-    ],
-    [
-      "2026-12-05",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0"
-    ],
-    [
       "2026-11-22",
       "0",
       "0",
@@ -207,14 +202,6 @@
       "0",
       "1",
       "1"
-    ],
-    [
-      "2026-10-31",
-      "0",
-      "0",
-      "0",
-      "0",
-      "0"
     ],
     [
       "2026-10-22",
@@ -375,6 +362,38 @@
       "1",
       "0",
       "1"
+    ],
+    [
+      "2026-06-20",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "2026-05-29",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "2026-05-28",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1"
+    ],
+    [
+      "2026-05-26",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1"
     ]
   ],
   "accounts": [
@@ -395,7 +414,7 @@
       "sync_status": "ok",
       "status_note": "RSS + 1 tabs synced",
       "avatar_url": "https://yt3.googleusercontent.com/ieK0j0sDqI_AHDwYxZ2Wly07-R7PG4S3YMtxOWCEe1QH-I0FgimJ92tlydQa6M78YD0VaywCaw=s900-c-k-c0x00ffffff-no-rj",
-      "new_this_run": 1,
+      "new_this_run": 0,
       "today_uploads_count": 3,
       "shorts_count": 18,
       "streams_count": 0,
@@ -417,8 +436,12 @@
           "usa_time": "05:24 PM EST",
           "category": "Clips & Moments",
           "keywords": "became balun, became reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "420.8K views",
-          "is_live": false
+          "views_text": "701.4K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "HA-Zr7FuW1I",
@@ -436,8 +459,13 @@
           "usa_time": "03:31 PM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "0 views",
-          "is_live": false
+          "views_text": "1 views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "QZqOLX2VQy4",
@@ -455,8 +483,13 @@
           "usa_time": "03:16 PM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "1.6M views",
-          "is_live": false
+          "views_text": "1.9M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "QmMJgqAf_vk",
@@ -474,8 +507,13 @@
           "usa_time": "03:59 AM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "11.7M views",
-          "is_live": false
+          "views_text": "11.8M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "Qw9vxeuhWJM",
@@ -493,8 +531,12 @@
           "usa_time": "03:21 AM EST",
           "category": "Clips & Moments",
           "keywords": "became pro, became reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "5.0M views",
-          "is_live": false
+          "views_text": "5.1M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "l4Oy-KcjRSc",
@@ -513,7 +555,11 @@
           "category": "Music & Hype",
           "keywords": "beat world, beat reaction, hype song, beat drop, music clip",
           "views_text": "11.1M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "2hsVbdvZppY",
@@ -531,8 +577,12 @@
           "usa_time": "08:42 AM EST",
           "category": "Clips & Moments",
           "keywords": "gangnam style, gangnam reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "7.5M views",
-          "is_live": false
+          "views_text": "7.7M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "A9_aOWaeCt8",
@@ -550,8 +600,13 @@
           "usa_time": "04:31 AM EST",
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
-          "views_text": "9.8M views",
-          "is_live": false
+          "views_text": "9.9M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "6gQ58FbRvrY",
@@ -570,7 +625,11 @@
           "category": "Clips & Moments",
           "keywords": "starred k-drama, starred reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "3.9M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "RAK3SL7leLU",
@@ -589,7 +648,11 @@
           "category": "Stunt & Challenge",
           "keywords": "swim reaction, wild stunt, challenge fail, hype moment, crazy attempt",
           "views_text": "2.5M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "OZahxEpKnqE",
@@ -608,7 +671,12 @@
           "category": "Clips & Moments",
           "keywords": "joined bts, joined reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "5.6M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "VnK2QEnDGjw",
@@ -627,7 +695,12 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "6.5M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "TUhTLMXk69U",
@@ -646,7 +719,11 @@
           "category": "Music & Hype",
           "keywords": "new music, music video, speed song, hype drop, beat drop",
           "views_text": "6.1M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "HvfY1vjP0EQ",
@@ -665,7 +742,12 @@
           "category": "Stunt & Challenge",
           "keywords": "world's most, world's reaction, wild stunt, challenge fail, hype moment",
           "views_text": "2.8M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "g5UAPrHQ3hg",
@@ -684,7 +766,11 @@
           "category": "Stunt & Challenge",
           "keywords": "jamal professional, jamal reaction, wild stunt, challenge fail, hype moment",
           "views_text": "3.7M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "ol9DSmr-ipU",
@@ -703,7 +789,10 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "8.2M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "_nGT4KSa1sQ",
@@ -722,7 +811,11 @@
           "category": "Clips & Moments",
           "keywords": "usa shop, usa reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "1.5M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "LZEDt3dFEs8",
@@ -741,7 +834,10 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "5.4M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "xTBW50s9SxM",
@@ -760,7 +856,10 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "6.7M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "W9N2kSPHOZ4",
@@ -779,7 +878,11 @@
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
           "views_text": "5.3M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "WfRTN9S3iFY",
@@ -798,7 +901,11 @@
           "category": "Clips & Moments",
           "keywords": "walking across, walking reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "3.4M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "lKowgSsx8PY",
@@ -817,7 +924,10 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "3.0M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "PeCuGv91yaw",
@@ -836,7 +946,11 @@
           "category": "Stunt & Challenge",
           "keywords": "jumping off, jumping reaction, wild stunt, challenge fail, hype moment",
           "views_text": "11.1M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "zGFwkdoAIac",
@@ -855,7 +969,9 @@
           "category": "Stunt & Challenge",
           "keywords": "supercar, car reveal, driving clip, luxury car, engine rev",
           "views_text": "5.3M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "MAkZ9PbEpWI",
@@ -874,7 +990,10 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "8.3M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "USEl4dN7gMA",
@@ -893,7 +1012,9 @@
           "category": "Stunt & Challenge",
           "keywords": "challenged robot, challenged reaction, wild stunt, challenge fail, hype moment",
           "views_text": "14.7M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "gR7H0xyTaX8",
@@ -912,7 +1033,9 @@
           "category": "Clips & Moments",
           "keywords": "challenged robot, challenged reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "1.6M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "L1KA210V0no",
@@ -931,7 +1054,9 @@
           "category": "Clips & Moments",
           "keywords": "did real, did reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "12.1M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "U11mMlhC1kE",
@@ -950,7 +1075,9 @@
           "category": "Clips & Moments",
           "keywords": "raced fastest, raced reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "9.6M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "wksjnqaaIVg",
@@ -969,7 +1096,9 @@
           "category": "Stunt & Challenge",
           "keywords": "backflip, stunt clip, crowd hype, insane flip, irl moment",
           "views_text": "4.9M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         }
       ]
     },
@@ -987,8 +1116,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "partial",
-      "status_note": "RSS unavailable (HTTPError); used tab fallback",
+      "sync_status": "ok",
+      "status_note": "RSS + 2 tabs synced",
       "avatar_url": "https://yt3.googleusercontent.com/tLUoFO3UGKOfgqE-VxNG9IxiC7RNLIu2i2dED0sxbV96mAWYiDBqUq2oEmi1HSixjAnnAdpj8A=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -1012,8 +1141,12 @@
           "usa_time": "07:30 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "having keanu, having reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "22.5K views",
-          "is_live": false
+          "views_text": "26.0K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "ZSEUlLH7uuk",
@@ -1031,8 +1164,12 @@
           "usa_time": "05:44 PM EST",
           "category": "Travel & World Tour",
           "keywords": "getting hyped, getting reaction, irl tour, fan crowd, street moment",
-          "views_text": "54.8K views",
-          "is_live": false
+          "views_text": "58.5K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "3BHIbJH29vU",
@@ -1050,8 +1187,12 @@
           "usa_time": "09:00 AM EST",
           "category": "Clips & Moments",
           "keywords": "pulling off, pulling reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "63.8K views",
-          "is_live": false
+          "views_text": "66.4K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "UPqN1nOIJxg",
@@ -1069,8 +1210,13 @@
           "usa_time": "07:28 AM EST",
           "category": "Clips & Moments",
           "keywords": "returns malaysia, returns reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "1.6M views",
-          "is_live": false
+          "views_text": "1.8M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "unZgnZKpx-Y",
@@ -1088,8 +1234,12 @@
           "usa_time": "02:12 AM EST",
           "category": "Clips & Moments",
           "keywords": "revealing doctors, revealing reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "88.1K views",
-          "is_live": false
+          "views_text": "91.7K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "7RiR9GT5KGo",
@@ -1107,8 +1257,12 @@
           "usa_time": "08:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "encouraging freestyler, encouraging reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "42.8K views",
-          "is_live": false
+          "views_text": "43.8K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "NXn79Q06A04",
@@ -1126,8 +1280,12 @@
           "usa_time": "06:00 PM EST",
           "category": "Travel & World Tour",
           "keywords": "crossing random, crossing reaction, irl tour, fan crowd, street moment",
-          "views_text": "1.4M views",
-          "is_live": false
+          "views_text": "1.5M views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "pj9z3G17OrM",
@@ -1146,7 +1304,11 @@
           "category": "Travel & World Tour",
           "keywords": "catching jamal, catching reaction, irl tour, fan crowd, street moment",
           "views_text": "1.0M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "T0sopYwP4Q8",
@@ -1164,8 +1326,13 @@
           "usa_time": "11:43 AM EST",
           "category": "Travel & World Tour",
           "keywords": "returns south, returns reaction, irl tour, fan crowd, street moment",
-          "views_text": "951.0K views",
-          "is_live": false
+          "views_text": "975.7K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "aGdHxRxfrh0",
@@ -1183,8 +1350,12 @@
           "usa_time": "03:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "spotting girl, spotting reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "74.8K views",
-          "is_live": false
+          "views_text": "75.9K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "9wiHNIWd0aU",
@@ -1202,8 +1373,12 @@
           "usa_time": "09:30 AM EST",
           "category": "Travel & World Tour",
           "keywords": "surprising fan, surprising reaction, irl tour, fan crowd, street moment",
-          "views_text": "53.3K views",
-          "is_live": false
+          "views_text": "54.3K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "r6OZfkP8RX8",
@@ -1221,8 +1396,12 @@
           "usa_time": "09:21 AM EST",
           "category": "Travel & World Tour",
           "keywords": "shutting down, shutting reaction, irl tour, fan crowd, street moment",
-          "views_text": "43.5K views",
-          "is_live": false
+          "views_text": "44.6K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "vQgZ7f4DHdA",
@@ -1240,8 +1419,12 @@
           "usa_time": "03:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "brother jamal, brother reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "124.9K views",
-          "is_live": false
+          "views_text": "126.6K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "ejimP_nxTJ0",
@@ -1259,8 +1442,12 @@
           "usa_time": "01:00 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "backflip, stunt clip, crowd hype, insane flip, irl moment",
-          "views_text": "58.0K views",
-          "is_live": false
+          "views_text": "58.7K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "lF2LH8yodRo",
@@ -1278,8 +1465,12 @@
           "usa_time": "10:00 AM EST",
           "category": "Travel & World Tour",
           "keywords": "completely shutting, completely reaction, irl tour, fan crowd, street moment",
-          "views_text": "43.8K views",
-          "is_live": false
+          "views_text": "44.3K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "Dt-_SUO-zGA",
@@ -1298,7 +1489,9 @@
           "category": "Clips & Moments",
           "keywords": "getting frustrated, getting reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "144.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "G-WXfZLLkak",
@@ -1317,7 +1510,9 @@
           "category": "Travel & World Tour",
           "keywords": "making front, making reaction, irl tour, fan crowd, street moment",
           "views_text": "41.9K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "KgtuF3NyWGE",
@@ -1336,7 +1531,9 @@
           "category": "Travel & World Tour",
           "keywords": "meeting fan, meeting reaction, irl tour, fan crowd, street moment",
           "views_text": "56.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "ecN1jSWpO6Q",
@@ -1355,7 +1552,10 @@
           "category": "Clips & Moments",
           "keywords": "returns singapore, returns reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "556.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "FXDMQl7QQeQ",
@@ -1374,7 +1574,9 @@
           "category": "Collab / Celebrity",
           "keywords": "meeting adorable, meeting reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "309.7K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "glWEXz6jrJQ",
@@ -1393,7 +1595,9 @@
           "category": "Travel & World Tour",
           "keywords": "irl stream, crowd chase, street chaos, live highlight, fan meetup",
           "views_text": "41.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "whXJfgMoC5w",
@@ -1412,7 +1616,9 @@
           "category": "Travel & World Tour",
           "keywords": "speed bark, barking, funny reaction, unhinged clip, viral hype",
           "views_text": "63.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "ePD9PSKnhCs",
@@ -1431,7 +1637,9 @@
           "category": "Travel & World Tour",
           "keywords": "watching robot, watching reaction, irl tour, fan crowd, street moment",
           "views_text": "32.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "0Di52mg5Pxo",
@@ -1450,7 +1658,9 @@
           "category": "Stunt & Challenge",
           "keywords": "supercar, car reveal, driving clip, luxury car, engine rev",
           "views_text": "1.7M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "9gSNnJsVwmU",
@@ -1469,7 +1679,9 @@
           "category": "Clips & Moments",
           "keywords": "brother getting, brother reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "138.0K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "pNqmPa6AzHg",
@@ -1488,7 +1700,9 @@
           "category": "Reaction & Comedy",
           "keywords": "crying after, crying reaction, funny scream, bro humbled, awkward pause",
           "views_text": "108.2K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "AJxioPWEU6I",
@@ -1507,7 +1721,9 @@
           "category": "Clips & Moments",
           "keywords": "being stunned, being reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "203.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "TGvHiAp7gsM",
@@ -1526,7 +1742,9 @@
           "category": "Collab / Celebrity",
           "keywords": "jamal doing, jamal reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "1.7M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "akTdFOnpACk",
@@ -1545,7 +1763,10 @@
           "category": "Travel & World Tour",
           "keywords": "returns japan, returns reaction, irl tour, fan crowd, street moment",
           "views_text": "794.6K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "FvzOJOHgkrg",
@@ -1564,7 +1785,9 @@
           "category": "Clips & Moments",
           "keywords": "panicking after, panicking reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "54.0K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "hPjKTvPbqUY",
@@ -1583,7 +1806,9 @@
           "category": "Travel & World Tour",
           "keywords": "new music, music video, speed song, hype drop, beat drop",
           "views_text": "26.2K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "J2o3pJoVgj0",
@@ -1602,7 +1827,9 @@
           "category": "Clips & Moments",
           "keywords": "showing off, showing reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "19.5K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "rNY6VMT71dM",
@@ -1621,7 +1848,9 @@
           "category": "Clips & Moments",
           "keywords": "terrified after, terrified reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "21.9K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "QtxsYei2NWk",
@@ -1640,7 +1869,10 @@
           "category": "Clips & Moments",
           "keywords": "returns hong, returns reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "342.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         }
       ]
     },
@@ -1658,15 +1890,63 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "partial",
-      "status_note": "RSS unavailable (HTTPError); used tab fallback",
+      "sync_status": "ok",
+      "status_note": "RSS + 1 tabs synced",
       "avatar_url": "https://yt3.googleusercontent.com/VZ9KYUW0gzxa2zB5Gk5_JNltpXGuuaQZuvM_iqNPNY01YmkdC9mqoZ_pFI1d4skCp7Kwwj4XMA=s900-c-k-c0x00ffffff-no-rj",
-      "new_this_run": 0,
-      "today_uploads_count": 0,
+      "new_this_run": 2,
+      "today_uploads_count": 2,
       "shorts_count": 11,
       "streams_count": 0,
-      "total_tracked": 57,
+      "total_tracked": 59,
       "items": [
+        {
+          "item_id": "8s3PPlnWxbA",
+          "platform": "youtube",
+          "account_id": "UCd09ztChTkJ9dlY6RLawSog",
+          "account_handle": "@speedyboykins7869",
+          "content_type": "video",
+          "title": "iShowSpeed Watches Himself Appear On The Burj Khalifa In Dubai 🤯🔥 (EMOTIONAL)",
+          "url": "https://www.youtube.com/watch?v=8s3PPlnWxbA",
+          "thumbnail_url": "https://i.ytimg.com/vi/8s3PPlnWxbA/hqdefault.jpg",
+          "published_utc": "2026-12-31T21:53:29+00:00",
+          "upload_date": "2027-01-01",
+          "upload_time": "03:23 AM IST",
+          "usa_date": "2026-12-31",
+          "usa_time": "04:53 PM EST",
+          "category": "Travel & World Tour",
+          "keywords": "watches himself, watches reaction, irl tour, fan crowd, street moment",
+          "views_text": "98.7K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
+        },
+        {
+          "item_id": "EOlf67SU6-A",
+          "platform": "youtube",
+          "account_id": "UCd09ztChTkJ9dlY6RLawSog",
+          "account_handle": "@speedyboykins7869",
+          "content_type": "video",
+          "title": "iShowSpeed & Jamal Celebrate NEW YEAR In Dubai 😭🔥 (CHINESE DANCE)",
+          "url": "https://www.youtube.com/watch?v=EOlf67SU6-A",
+          "thumbnail_url": "https://i.ytimg.com/vi/EOlf67SU6-A/hqdefault.jpg",
+          "published_utc": "2026-12-31T21:26:49+00:00",
+          "upload_date": "2027-01-01",
+          "upload_time": "02:56 AM IST",
+          "usa_date": "2026-12-31",
+          "usa_time": "04:26 PM EST",
+          "category": "Travel & World Tour",
+          "keywords": "jamal celebrate, jamal reaction, irl tour, fan crowd, street moment",
+          "views_text": "110.6K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
+        },
         {
           "item_id": "Cevz2ufdgOs",
           "platform": "youtube",
@@ -1683,8 +1963,13 @@
           "usa_time": "07:20 AM EST",
           "category": "Clips & Moments",
           "keywords": "stands top, stands reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "42.6K views",
-          "is_live": false
+          "views_text": "44.0K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "a4WmJTzdqfg",
@@ -1702,8 +1987,13 @@
           "usa_time": "07:15 AM EST",
           "category": "Clips & Moments",
           "keywords": "shuts down, shuts reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "19.3K views",
-          "is_live": false
+          "views_text": "19.8K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "eVMq8niLGNE",
@@ -1721,8 +2011,13 @@
           "usa_time": "07:12 AM EST",
           "category": "Clips & Moments",
           "keywords": "jamal snatches, jamal reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "212.0K views",
-          "is_live": false
+          "views_text": "219.8K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "-qikqcYuScM",
@@ -1740,8 +2035,13 @@
           "usa_time": "07:05 AM EST",
           "category": "Clips & Moments",
           "keywords": "rudi catches, rudi reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "212.1K views",
-          "is_live": false
+          "views_text": "220.4K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "kNr4SDwfvNQ",
@@ -1759,8 +2059,13 @@
           "usa_time": "06:51 AM EST",
           "category": "Clips & Moments",
           "keywords": "tries malaysian, tries reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "24.9K views",
-          "is_live": false
+          "views_text": "26.0K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "kzZkLf5h6ok",
@@ -1778,8 +2083,13 @@
           "usa_time": "06:46 AM EST",
           "category": "Football / Sports",
           "keywords": "knockout, ring moment, fight reaction, heavy hit, arena hype",
-          "views_text": "236.9K views",
-          "is_live": false
+          "views_text": "267.8K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "n7yXKjzLIuE",
@@ -1797,8 +2107,13 @@
           "usa_time": "06:42 AM EST",
           "category": "Clips & Moments",
           "keywords": "tricks jamal, tricks reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "200.4K views",
-          "is_live": false
+          "views_text": "211.0K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "3SAHIlS9fxQ",
@@ -1816,8 +2131,13 @@
           "usa_time": "06:39 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets fan, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "32.4K views",
-          "is_live": false
+          "views_text": "32.8K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "ChOJfOfVOHY",
@@ -1835,8 +2155,13 @@
           "usa_time": "06:27 AM EST",
           "category": "Clips & Moments",
           "keywords": "learns traditional, learns reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "171.2K views",
-          "is_live": false
+          "views_text": "193.4K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "ByXikMLy5Z8",
@@ -1854,8 +2179,13 @@
           "usa_time": "06:24 AM EST",
           "category": "Clips & Moments",
           "keywords": "gifted best, gifted reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "87.9K views",
-          "is_live": false
+          "views_text": "93.0K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "EoCBMAq4B-o",
@@ -1873,8 +2203,13 @@
           "usa_time": "06:15 AM EST",
           "category": "Clips & Moments",
           "keywords": "banana snatched, banana reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "162.4K views",
-          "is_live": false
+          "views_text": "174.3K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "F-Cw4uIudmc",
@@ -1892,8 +2227,13 @@
           "usa_time": "06:08 AM EST",
           "category": "Clips & Moments",
           "keywords": "experiences hindu, experiences reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "182.2K views",
-          "is_live": false
+          "views_text": "200.1K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "Skx2hwGc2nY",
@@ -1911,8 +2251,13 @@
           "usa_time": "06:12 AM EST",
           "category": "Travel & World Tour",
           "keywords": "performs k-pop, performs reaction, irl tour, fan crowd, street moment",
-          "views_text": "140.0K views",
-          "is_live": false
+          "views_text": "142.7K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "xOzIUrONC-g",
@@ -1931,7 +2276,10 @@
           "category": "Travel & World Tour",
           "keywords": "meets k-pop, meets reaction, irl tour, fan crowd, street moment",
           "views_text": "51.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "QQwzHJHqkaQ",
@@ -1950,7 +2298,10 @@
           "category": "Travel & World Tour",
           "keywords": "does gangnam, does reaction, irl tour, fan crowd, street moment",
           "views_text": "229.2K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "4vLkO2oT9LE",
@@ -1969,7 +2320,10 @@
           "category": "Stunt & Challenge",
           "keywords": "bodyguard lose, bodyguard reaction, wild stunt, challenge fail, hype moment",
           "views_text": "25.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "omhZ92MVjHE",
@@ -1988,7 +2342,10 @@
           "category": "Collab / Celebrity",
           "keywords": "shot while, shot reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "20.0K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "hCBlMf_mbkY",
@@ -2007,7 +2364,10 @@
           "category": "Travel & World Tour",
           "keywords": "meets k-pop, meets reaction, irl tour, fan crowd, street moment",
           "views_text": "35.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "dblqmo4n7js",
@@ -2026,7 +2386,10 @@
           "category": "Animals & Pets",
           "keywords": "speed bark, barking, funny reaction, unhinged clip, viral hype",
           "views_text": "254.7K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "uXWIzaSvY-w",
@@ -2045,7 +2408,10 @@
           "category": "Travel & World Tour",
           "keywords": "gifted tung, gifted reaction, irl tour, fan crowd, street moment",
           "views_text": "189.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "yoC1u_a6yzk",
@@ -2064,7 +2430,10 @@
           "category": "Travel & World Tour",
           "keywords": "meets k-pop, meets reaction, irl tour, fan crowd, street moment",
           "views_text": "40.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "RSKae51LNE4",
@@ -2083,7 +2452,10 @@
           "category": "Travel & World Tour",
           "keywords": "meets guy, meets reaction, irl tour, fan crowd, street moment",
           "views_text": "168.7K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "yUcchJtPQPw",
@@ -2102,7 +2474,10 @@
           "category": "Clips & Moments",
           "keywords": "breaks character, breaks reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "445.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "DtcWcylpXA0",
@@ -2121,7 +2496,10 @@
           "category": "Collab / Celebrity",
           "keywords": "goes double, goes reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "34.6K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "YlvCt0Tq1Lg",
@@ -2140,7 +2518,10 @@
           "category": "Clips & Moments",
           "keywords": "jamal world's, jamal reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "60.7K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "Igar30SNSR8",
@@ -2159,7 +2540,10 @@
           "category": "Collab / Celebrity",
           "keywords": "meets world, meets reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "329.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "XsawG4vYpAU",
@@ -2178,7 +2562,10 @@
           "category": "Collab / Celebrity",
           "keywords": "dances indian, dances reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "89.2K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "R2O10Us-juA",
@@ -2197,7 +2584,10 @@
           "category": "Music & Hype",
           "keywords": "speed bark, barking, funny reaction, unhinged clip, viral hype",
           "views_text": "14.0K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "O-ZDAc9Gd2w",
@@ -2216,7 +2606,10 @@
           "category": "Collab / Celebrity",
           "keywords": "shuts down, shuts reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "20.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "HJW9H8AGMkI",
@@ -2235,7 +2628,10 @@
           "category": "Clips & Moments",
           "keywords": "visits indian, visits reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "201.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "oG6DKyT8dE4",
@@ -2254,7 +2650,10 @@
           "category": "Collab / Celebrity",
           "keywords": "communicates deaf, communicates reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "10.5K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "kXyvkXV19vg",
@@ -2273,7 +2672,10 @@
           "category": "Collab / Celebrity",
           "keywords": "meets first, meets reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "14.0K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "89Pno5w-aBw",
@@ -2292,7 +2694,10 @@
           "category": "Travel & World Tour",
           "keywords": "saves fan, saves reaction, irl tour, fan crowd, street moment",
           "views_text": "116.5K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "yI881zIm9CE",
@@ -2311,7 +2716,11 @@
           "category": "Football / Sports",
           "keywords": "ronaldo, siuuu, cr7 reaction, speed ronaldo, football hype",
           "views_text": "38.8K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "9c773qgJj18",
@@ -2330,7 +2739,10 @@
           "category": "Travel & World Tour",
           "keywords": "eats fan's, eats reaction, irl tour, fan crowd, street moment",
           "views_text": "95.6K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "-f_pw5bjHtw",
@@ -2349,7 +2761,10 @@
           "category": "Travel & World Tour",
           "keywords": "recreates blue, recreates reaction, irl tour, fan crowd, street moment",
           "views_text": "100.6K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "ucpTx1VFkZI",
@@ -2368,7 +2783,10 @@
           "category": "Collab / Celebrity",
           "keywords": "meets black, meets reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "19.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "VzSFshENl3I",
@@ -2387,7 +2805,10 @@
           "category": "Travel & World Tour",
           "keywords": "helps kid, helps reaction, irl tour, fan crowd, street moment",
           "views_text": "470.9K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "SE4A7X_oCxg",
@@ -2406,7 +2827,10 @@
           "category": "Football / Sports",
           "keywords": "ronaldo, siuuu, cr7 reaction, speed ronaldo, football hype",
           "views_text": "12.3K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "N79l2y2V7cc",
@@ -2425,7 +2849,10 @@
           "category": "Travel & World Tour",
           "keywords": "jamal challenges, jamal reaction, irl tour, fan crowd, street moment",
           "views_text": "39.4K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "hxuzyNEHPOY",
@@ -2444,7 +2871,10 @@
           "category": "Clips & Moments",
           "keywords": "tries japanese, tries reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "183.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "4HP-Wc3ceW0",
@@ -2463,7 +2893,10 @@
           "category": "Travel & World Tour",
           "keywords": "jamal become, jamal reaction, irl tour, fan crowd, street moment",
           "views_text": "72.2K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "73MINMQYm2w",
@@ -2482,7 +2915,10 @@
           "category": "Collab / Celebrity",
           "keywords": "meets billionaire, meets reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "282.7K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "6Rw2m-Ergbo",
@@ -2501,7 +2937,10 @@
           "category": "Collab / Celebrity",
           "keywords": "jamal break, jamal reaction, celeb meetup, iconic collab, stream duo",
           "views_text": "1.8M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "tquNajztJ9U",
@@ -2520,7 +2959,10 @@
           "category": "Clips & Moments",
           "keywords": "arrests jamal, arrests reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "59.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "BGjGqtIQ5ZU",
@@ -2539,7 +2981,10 @@
           "category": "Stunt & Challenge",
           "keywords": "hits million, hits reaction, wild stunt, challenge fail, hype moment",
           "views_text": "15.5K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "kloVsxVBS_A",
@@ -2558,7 +3003,10 @@
           "category": "Reaction & Comedy",
           "keywords": "recreates mom, recreates reaction, funny scream, bro humbled, awkward pause",
           "views_text": "22.1K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "baseline",
+          "auto_edit_clips": null,
+          "auto_edit_at": "2027-01-01 04:02 PM IST"
         },
         {
           "item_id": "tBJGofnGcS8",
@@ -2577,7 +3025,11 @@
           "category": "Clips & Moments",
           "keywords": "ready edit, ready reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "97.9K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "5JwFlTVvRTY",
@@ -2596,7 +3048,11 @@
           "category": "Clips & Moments",
           "keywords": "more days, more reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "1.1M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "FUIKQA8o_6Q",
@@ -2615,7 +3071,11 @@
           "category": "Clips & Moments",
           "keywords": "buddy reaction, viral highlight, loud reaction, climax payoff, stream clip",
           "views_text": "119.4K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "C1t_Vz33Plo",
@@ -2634,7 +3094,11 @@
           "category": "Clips & Moments",
           "keywords": "chat real, chat reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "414.0K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "xuniRm3YHEc",
@@ -2653,7 +3117,11 @@
           "category": "Clips & Moments",
           "keywords": "he's more, he's reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "119.1K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "6lPbHx_dFSo",
@@ -2672,7 +3140,11 @@
           "category": "Collab / Celebrity",
           "keywords": "mrbeast collab, creator meetup, challenge clip, big reaction, viral duo",
           "views_text": "654.8K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "t50Z8de_2P8",
@@ -2691,7 +3163,11 @@
           "category": "Clips & Moments",
           "keywords": "made right, made reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "665.7K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "9wm33u5l9NQ",
@@ -2710,7 +3186,11 @@
           "category": "Football / Sports",
           "keywords": "ronaldo, siuuu, cr7 reaction, speed ronaldo, football hype",
           "views_text": "132.9K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "auFZ029gEEs",
@@ -2729,7 +3209,11 @@
           "category": "Clips & Moments",
           "keywords": "lucky dad, lucky reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "504.6K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "vMuXpLmOMZc",
@@ -2748,7 +3232,9 @@
           "category": "Clips & Moments",
           "keywords": "dna test, dna reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "452.4K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         }
       ]
     },
@@ -2766,8 +3252,8 @@
       "is_live": false,
       "live_url": "",
       "live_title": "",
-      "sync_status": "partial",
-      "status_note": "RSS unavailable (HTTPError); used tab fallback",
+      "sync_status": "ok",
+      "status_note": "RSS + 1 tabs synced",
       "avatar_url": "https://yt3.googleusercontent.com/26J_FuSSF4ogdvLiszchdvXEvn1TQ8eXOaZxGGqR_7_O0UrEeLhkKred7f-Ug3MMrMiawLJ8kQ=s900-c-k-c0x00ffffff-no-rj",
       "new_this_run": 0,
       "today_uploads_count": 0,
@@ -2791,8 +3277,12 @@
           "usa_time": "02:35 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets k-pop, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "86.5K views",
-          "is_live": false
+          "views_text": "89.5K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "fXpF8yohFlw",
@@ -2810,8 +3300,12 @@
           "usa_time": "12:53 PM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets korean, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "546.6K views",
-          "is_live": false
+          "views_text": "568.8K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "XF7Mx_2sw4o",
@@ -2829,8 +3323,12 @@
           "usa_time": "11:08 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets k-pop, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "58.6K views",
-          "is_live": false
+          "views_text": "59.7K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "-O23A0mTbXg",
@@ -2848,8 +3346,12 @@
           "usa_time": "10:04 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets k-pop, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "85.8K views",
-          "is_live": false
+          "views_text": "88.1K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "C4WHYSsByGQ",
@@ -2867,8 +3369,12 @@
           "usa_time": "08:56 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets carmen, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "605.5K views",
-          "is_live": false
+          "views_text": "626.6K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "-pJOBab9prc",
@@ -2887,7 +3393,11 @@
           "category": "Travel & World Tour",
           "keywords": "china's craziest, china's reaction, irl tour, fan crowd, street moment",
           "views_text": "2.2M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "xJ4he0fev8Y",
@@ -2905,8 +3415,12 @@
           "usa_time": "01:36 PM EST",
           "category": "Music & Hype",
           "keywords": "visits htx, visits reaction, hype song, beat drop, music clip",
-          "views_text": "219.8K views",
-          "is_live": false
+          "views_text": "225.2K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "CGn3Fx_fF5A",
@@ -2924,8 +3438,12 @@
           "usa_time": "07:19 AM EST",
           "category": "Travel & World Tour",
           "keywords": "speed's first, speed's reaction, irl tour, fan crowd, street moment",
-          "views_text": "42.2K views",
-          "is_live": false
+          "views_text": "42.3K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "0382CRcNTcU",
@@ -2943,8 +3461,12 @@
           "usa_time": "05:39 AM EST",
           "category": "Collab / Celebrity",
           "keywords": "meets most, meets reaction, celeb meetup, iconic collab, stream duo",
-          "views_text": "397.8K views",
-          "is_live": false
+          "views_text": "401.1K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "qWhka_KYKic",
@@ -2962,8 +3484,12 @@
           "usa_time": "01:30 PM EST",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "80.4K views",
-          "is_live": false
+          "views_text": "80.9K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "kR8bhkVAgBY",
@@ -2982,7 +3508,11 @@
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
           "views_text": "2.6M views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "Yx0QhURsuhI",
@@ -3000,8 +3530,12 @@
           "usa_time": "11:14 AM EDT",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "177.0K views",
-          "is_live": false
+          "views_text": "177.3K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "4mQSboL8vSA",
@@ -3019,8 +3553,12 @@
           "usa_time": "09:32 AM EDT",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "287.8K views",
-          "is_live": false
+          "views_text": "288.0K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "6BiU0t6G7u4",
@@ -3038,8 +3576,12 @@
           "usa_time": "02:38 PM EDT",
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
-          "views_text": "119.3K views",
-          "is_live": false
+          "views_text": "119.4K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "UcgZs9bhVnI",
@@ -3057,8 +3599,12 @@
           "usa_time": "04:56 PM EDT",
           "category": "Clips & Moments",
           "keywords": "jamal work, jamal reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "306.8K views",
-          "is_live": false
+          "views_text": "307.3K views",
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "UMOdV9nFFm8",
@@ -3077,7 +3623,9 @@
           "category": "Reaction & Comedy",
           "keywords": "reacts fan, reacts reaction, funny scream, bro humbled, awkward pause",
           "views_text": "3.1M views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "0vZEhCFLaws",
@@ -3096,7 +3644,9 @@
           "category": "Gaming",
           "keywords": "gta rp, gta clip, gaming chaos, funny npc, stream fail",
           "views_text": "571.6K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "aFfTGbsxkP4",
@@ -3115,7 +3665,9 @@
           "category": "Gaming",
           "keywords": "plays minecraft, plays reaction, gaming rage, loud reaction, clutch play",
           "views_text": "246.8K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "channel_off",
+          "auto_edit_clips": null
         },
         {
           "item_id": "xfhdm5xRYXM",
@@ -3134,7 +3686,11 @@
           "category": "Clips & Moments",
           "keywords": "tries make, tries reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "84.8K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "kjxT_Bnxc3A",
@@ -3153,7 +3709,11 @@
           "category": "Collab / Celebrity",
           "keywords": "kai cenat, speed x kai, duo chaos, stream moment, funny banter",
           "views_text": "54.2K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "mYpWeaCjHnU",
@@ -3172,7 +3732,11 @@
           "category": "Collab / Celebrity",
           "keywords": "kai cenat, speed x kai, duo chaos, stream moment, funny banter",
           "views_text": "56.3K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "F2IOJ9Hc48g",
@@ -3191,7 +3755,11 @@
           "category": "Clips & Moments",
           "keywords": "playing too, playing reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "55.2K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "8qBESNOh53I",
@@ -3210,7 +3778,11 @@
           "category": "Collab / Celebrity",
           "keywords": "kai cenat, speed x kai, duo chaos, stream moment, funny banter",
           "views_text": "44.9K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "RLggGIK8cSc",
@@ -3229,7 +3801,11 @@
           "category": "Collab / Celebrity",
           "keywords": "kai cenat, speed x kai, duo chaos, stream moment, funny banter",
           "views_text": "86.6K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "cy-5C0suOIo",
@@ -3248,7 +3824,11 @@
           "category": "Collab / Celebrity",
           "keywords": "kai cenat, speed x kai, duo chaos, stream moment, funny banter",
           "views_text": "60.2K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "K-V3KlJHf-Y",
@@ -3267,7 +3847,11 @@
           "category": "Clips & Moments",
           "keywords": "needs lock, needs reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "42.4K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "V61v5u7mBSI",
@@ -3286,7 +3870,11 @@
           "category": "Collab / Celebrity",
           "keywords": "kai cenat, speed x kai, duo chaos, stream moment, funny banter",
           "views_text": "152.1K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "wM1vlcJ067c",
@@ -3305,7 +3893,11 @@
           "category": "Gaming",
           "keywords": "still learning, still reaction, gaming rage, loud reaction, clutch play",
           "views_text": "119.6K views",
-          "is_live": false
+          "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "GnDRCR9aaLY",
@@ -3324,7 +3916,9 @@
           "category": "Gaming",
           "keywords": "tries block, tries reaction, gaming rage, loud reaction, clutch play",
           "views_text": "30.7K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         },
         {
           "item_id": "OtyefaVPUSE",
@@ -3343,277 +3937,11 @@
           "category": "Clips & Moments",
           "keywords": "dies fall, dies reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "56.5K views",
-          "is_live": false
+          "is_live": false,
+          "auto_edit_status": "skipped_short",
+          "auto_edit_clips": null
         }
       ]
-    },
-    {
-      "account_id": "ig_ishowspeed",
-      "platform": "instagram",
-      "handle": "@ishowspeed",
-      "label": "Instagram",
-      "role": "Official IG",
-      "verified": true,
-      "profile_url": "https://www.instagram.com/ishowspeed/",
-      "followers_text": "Official Profile",
-      "followers_count": 0,
-      "videos_count_text": "",
-      "is_live": false,
-      "live_url": "",
-      "live_title": "",
-      "sync_status": "profile_only",
-      "status_note": "IG login-gated on cloud runners — paste Reel URL in Studio anytime",
-      "avatar_url": "",
-      "new_this_run": 0,
-      "today_uploads_count": 0,
-      "shorts_count": 0,
-      "streams_count": 0,
-      "total_tracked": 0,
-      "items": []
-    },
-    {
-      "account_id": "tt_ishowspeed",
-      "platform": "tiktok",
-      "handle": "@ishowspeed",
-      "label": "TikTok",
-      "role": "Official TikTok",
-      "verified": true,
-      "profile_url": "https://www.tiktok.com/@ishowspeed",
-      "followers_text": "Official Profile",
-      "followers_count": 0,
-      "videos_count_text": "",
-      "is_live": false,
-      "live_url": "",
-      "live_title": "",
-      "sync_status": "ok",
-      "status_note": "6 public TikToks synced",
-      "avatar_url": "",
-      "new_this_run": 0,
-      "today_uploads_count": 0,
-      "shorts_count": 0,
-      "streams_count": 0,
-      "total_tracked": 9,
-      "items": [
-        {
-          "item_id": "tt_7724375025687465229",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "TikTok 7724375025687465229",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7724375025687465229",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-28T15:20:42+00:00",
-          "upload_date": "2026-12-28",
-          "upload_time": "08:50 PM IST",
-          "usa_date": "2026-12-28",
-          "usa_time": "10:20 AM EST",
-          "category": "Clips & Moments",
-          "keywords": "tiktok 7724375025687465229, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "39,100,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7722652540478803213",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "TikTok 7722652540478803213",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7722652540478803213",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-23T23:56:31+00:00",
-          "upload_date": "2026-12-24",
-          "upload_time": "05:26 AM IST",
-          "usa_date": "2026-12-23",
-          "usa_time": "06:56 PM EST",
-          "category": "Clips & Moments",
-          "keywords": "tiktok 7722652540478803213, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "1,200,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7722342657892306189",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "#ishowspeed #bts",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7722342657892306189",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-23T03:53:42+00:00",
-          "upload_date": "2026-12-23",
-          "upload_time": "09:23 AM IST",
-          "usa_date": "2026-12-22",
-          "usa_time": "10:53 PM EST",
-          "category": "Clips & Moments",
-          "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "54,500,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7720669020256554254",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "TikTok 7720669020256554254",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7720669020256554254",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-18T15:39:23+00:00",
-          "upload_date": "2026-12-18",
-          "upload_time": "09:09 PM IST",
-          "usa_date": "2026-12-18",
-          "usa_time": "10:39 AM EST",
-          "category": "Clips & Moments",
-          "keywords": "tiktok 7720669020256554254, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "124,100,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7719731461963681037",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "⭐️ #ishowspeed @Balun",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7719731461963681037",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-16T03:00:52+00:00",
-          "upload_date": "2026-12-16",
-          "upload_time": "08:30 AM IST",
-          "usa_date": "2026-12-15",
-          "usa_time": "10:00 PM EST",
-          "category": "Clips & Moments",
-          "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "57,000,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7716593058271235342",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "Super Idol #ishowspeed",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7716593058271235342",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-07T16:02:23+00:00",
-          "upload_date": "2026-12-07",
-          "upload_time": "09:32 PM IST",
-          "usa_date": "2026-12-07",
-          "usa_time": "11:02 AM EST",
-          "category": "Clips & Moments",
-          "keywords": "super idol, super reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "94,000,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7715653287764102431",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "#ishowspeed @Balun",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7715653287764102431",
-          "thumbnail_url": "",
-          "published_utc": "2026-12-05T03:15:48+00:00",
-          "upload_date": "2026-12-05",
-          "upload_time": "08:45 AM IST",
-          "usa_date": "2026-12-04",
-          "usa_time": "10:15 PM EST",
-          "category": "Clips & Moments",
-          "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "122,900,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7702859717151870222",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "#ishowspeed",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7702859717151870222",
-          "thumbnail_url": "",
-          "published_utc": "2026-10-31T15:50:09+00:00",
-          "upload_date": "2026-10-31",
-          "upload_time": "09:20 PM IST",
-          "usa_date": "2026-10-31",
-          "usa_time": "11:50 AM EDT",
-          "category": "Clips & Moments",
-          "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "113,600,000 views",
-          "is_live": false
-        },
-        {
-          "item_id": "tt_7646535020106108173",
-          "platform": "tiktok",
-          "account_id": "tt_ishowspeed",
-          "account_handle": "@ishowspeed",
-          "content_type": "tiktok",
-          "title": "#ishowspeed",
-          "url": "https://www.tiktok.com/@ishowspeed/video/7646535020106108173",
-          "thumbnail_url": "",
-          "published_utc": "2026-06-01T21:01:42+00:00",
-          "upload_date": "2026-06-02",
-          "upload_time": "02:31 AM IST",
-          "usa_date": "2026-06-01",
-          "usa_time": "05:01 PM EDT",
-          "category": "Clips & Moments",
-          "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "149,900,000 views",
-          "is_live": false
-        }
-      ]
-    },
-    {
-      "account_id": "x_ishowspeedsui",
-      "platform": "x",
-      "handle": "@ishowspeedsui",
-      "label": "X / Twitter",
-      "role": "Official X",
-      "verified": true,
-      "profile_url": "https://x.com/ishowspeedsui",
-      "followers_text": "Official Profile",
-      "followers_count": 0,
-      "videos_count_text": "",
-      "is_live": false,
-      "live_url": "",
-      "live_title": "",
-      "sync_status": "profile_only",
-      "status_note": "X login-gated on cloud runners — direct official link active",
-      "avatar_url": "",
-      "new_this_run": 0,
-      "today_uploads_count": 0,
-      "shorts_count": 0,
-      "streams_count": 0,
-      "total_tracked": 0,
-      "items": []
-    },
-    {
-      "account_id": "twitch_ishowspeed",
-      "platform": "twitch",
-      "handle": "ishowspeed",
-      "label": "Twitch",
-      "role": "Official Twitch",
-      "verified": true,
-      "profile_url": "https://www.twitch.tv/ishowspeed",
-      "followers_text": "Official Profile",
-      "followers_count": 0,
-      "videos_count_text": "",
-      "is_live": false,
-      "live_url": "",
-      "live_title": "",
-      "sync_status": "ok",
-      "status_note": "Offline (checked live status)",
-      "avatar_url": "",
-      "new_this_run": 0,
-      "today_uploads_count": 0,
-      "shorts_count": 0,
-      "streams_count": 0,
-      "total_tracked": 0,
-      "items": []
     }
   ]
 }

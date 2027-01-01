@@ -359,6 +359,20 @@ jobs:
             git push || (git pull --rebase --autostash origin main && git push)
           fi
 
+      - name: Notify Discord (edit complete / failed)
+        if: always()
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          JOB_STATUS: ${{ job.status }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          INPUT_URL: ${{ inputs.youtube_url }}
+          INPUT_ENGINE: ${{ inputs.render_engine }}
+          INPUT_AUTO_DRIVE: ${{ inputs.auto_upload_drive }}
+        run: python scripts/discord_notify.py --mode editor
+
       - name: Cleanup temporary Local Bridge source release
         if: success() && inputs.source_release_tag != ''
         continue-on-error: true

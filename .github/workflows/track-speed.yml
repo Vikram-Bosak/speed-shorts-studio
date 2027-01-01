@@ -105,6 +105,13 @@ jobs:
           EOF
           cat tracker_summary.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Notify Discord (new uploads / auto-edits / live)
+        if: always() && hashFiles('docs/data/speed_dashboard.json') != ''
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scripts/discord_notify.py --mode tracker --dashboard docs/data/speed_dashboard.json
+
       - name: Commit updated Speed tracker data
         run: |
           git config user.name "github-actions[bot]"

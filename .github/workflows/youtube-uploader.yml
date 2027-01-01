@@ -108,6 +108,13 @@ jobs:
           echo "Running: python scripts/uploader_agent.py ${args[*]}"
           python scripts/uploader_agent.py "${args[@]}"
 
+      - name: Notify Discord (scheduled / alert / error)
+        if: always() && (github.event_name == 'schedule' || inputs.dry_run != true)
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python scripts/discord_notify.py --mode uploader --status docs/data/status.json --history docs/data/history.json
+
       - name: Commit and push live tracking JSON (always)
         if: always()
         run: |

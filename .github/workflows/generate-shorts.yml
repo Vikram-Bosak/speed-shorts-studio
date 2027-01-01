@@ -140,6 +140,31 @@ jobs:
             sleep 1
           done
 
+      - name: Start Cloudflare WARP local SOCKS5 proxy fallback (yt-dlp only)
+        if: inputs.source_release_tag == ''
+        continue-on-error: true
+        run: |
+          CODENAME=$(lsb_release -cs 2>/dev/null || echo "noble")
+          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ ${CODENAME} main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cloudflare-warp
+          sudo systemctl start warp-svc || true
+          sleep 3
+          warp-cli --accept-tos registration new || warp-cli --accept-tos register || true
+          warp-cli --accept-tos mode proxy || warp-cli --accept-tos set-mode proxy || true
+          warp-cli --accept-tos proxy port 40000 || warp-cli --accept-tos set-proxy-port 40000 || true
+          warp-cli --accept-tos connect || true
+          for i in $(seq 1 15); do
+            if curl -sf --max-time 6 -x socks5h://127.0.0.1:40000 https://www.cloudflare.com/cdn-cgi/trace | grep -q "warp=on"; then
+              echo "WARP_PROXY_URL=socks5h://127.0.0.1:40000" >> "$GITHUB_ENV"
+              echo "Cloudflare WARP local SOCKS5 proxy READY on 127.0.0.1:40000 (warp=on)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Cloudflare WARP proxy did not report warp=on — continuing with direct egress only."
+
       - name: Write YouTube cookies from Secret (if configured)
         if: inputs.source_release_tag == ''
         env:
@@ -171,6 +196,7 @@ jobs:
           INPUT_WATERMARK: ${{ inputs.watermark_text }}
           INPUT_STYLE: ${{ inputs.style_preset }}
           INPUT_ENGINE: ${{ inputs.render_engine }}
+          YT_PROXY_URL: ${{ secrets.YT_PROXY_URL }}
         run: |
           if [ "$INPUT_TOP_N" = "auto" ] || [ -z "$INPUT_TOP_N" ]; then
             TOP_N_ARGS=(--top-n 1 --auto-clips-by-duration)

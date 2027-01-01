@@ -6,6 +6,8 @@ import json
 import os
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Callable
 
 
@@ -118,6 +120,18 @@ def process_auto_edits(
     style_preset = str(auto_cfg.get("style_preset") or "auto_mix_5")
     auto_upload_drive = bool(auto_cfg.get("auto_upload_drive", True))
     max_per_run = max(1, int(auto_cfg.get("max_per_run", 1)))
+    max_attempts = max(1, int(auto_cfg.get("max_attempts", 4)))
+    retry_cooldown_min = max(15, int(auto_cfg.get("retry_cooldown_minutes", 45)))
+
+    # Load confirmed Done marks so failed dispatches auto-retry across fresh GitHub runner IPs
+    done_marks: dict = {}
+    marks_file = Path("docs/data/speed_marks.json")
+    if marks_file.exists():
+        try:
+            done_marks = (json.loads(marks_file.read_text(encoding="utf-8"))).get("marks") or {}
+        except Exception:
+            done_marks = {}
+    now_utc_ts = datetime.now(timezone.utc).timestamp()
 
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     token = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -158,7 +172,21 @@ def process_auto_edits(
 
             if vid in edited_map:
                 rec = edited_map[vid]
-                it["auto_edit_status"] = rec.get("status", "dispatched")
+                rec_status = str(rec.get("status") or "dispatched")
+                attempts = int(rec.get("attempts") or 1)
+                last_ts = float(rec.get("last_dispatch_ts") or 0.0)
+                is_done = bool(done_marks.get(vid))
+                can_retry = (
+                    rec_status == "dispatched"
+                    and not is_done
+                    and attempts < max_attempts
+                    and last_ts > 0
+                    and (now_utc_ts - last_ts) >= (retry_cooldown_min * 60)
+                )
+                if can_retry and is_long_form_eligible(it, channel_auto_edit=ch_enabled):
+                    eligible_pending.append((acc, it))
+                    continue
+                it["auto_edit_status"] = "done" if is_done else rec_status
                 it["auto_edit_clips"] = rec.get("clips") if rec.get("clips") is not None else planned
                 it["auto_edit_at"] = rec.get("at", "")
                 continue
@@ -233,15 +261,18 @@ def process_auto_edits(
                 auto_upload_drive=auto_upload_drive,
             )
         if ok:
+            prev_attempts = int((edited_map.get(vid) or {}).get("attempts") or 0)
             rec = {
                 "status": "dispatched",
+                "attempts": prev_attempts + 1,
+                "last_dispatch_ts": round(now_utc_ts, 1),
                 "at": now_ist_str,
                 "channel": acc.get("handle", ""),
                 "title": it.get("title", "")[:120],
                 "url": url,
                 "clips": planned,
                 "engine": engine,
-                "note": msg,
+                "note": f"{msg} (attempt {prev_attempts + 1}/{max_attempts})",
             }
             edited_map[vid] = rec
             it["auto_edit_status"] = "dispatched"

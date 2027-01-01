@@ -29,7 +29,7 @@ from .highlight_finder import (
 from .live_logger import LiveActivityLogger
 from .presets import STYLE_PRESETS, get_style_preset, pick_clip_style_names
 from .renderer_ffmpeg import render_short_ffmpeg
-from .renderer_hyperframes import render_short_hyperframes
+from .renderer_hyperframes import render_short_bloodmotion, render_short_hyperframes
 from .tracker import track_subject_crop
 
 
@@ -485,7 +485,13 @@ def run_pipeline(
             style=clip_style,
         )
 
-        engine_label = "HyperFrames (HTML+GSAP)" if render_engine == "hyperframes" else "FFmpeg Pro"
+        engine_label = (
+            "BloodMotion (No-Browser HTML+GSAP · 7x Faster)"
+            if render_engine == "bloodmotion"
+            else "HyperFrames (HTML+GSAP)"
+            if render_engine == "hyperframes"
+            else "FFmpeg Pro"
+        )
         logger.log(
             f"Clip {idx_num}/{len(clips)} [{clip_style.name}]: {engine_label} rendering {clip_style.width}x{clip_style.height} @ {clip_style.fps}fps...",
             force_flush=True,
@@ -503,7 +509,19 @@ def run_pipeline(
             f"Clip {idx_num}/{len(clips)}: unique title generated from speech -> '{clip_title}' ({out_name})",
             force_flush=True,
         )
-        if render_engine == "hyperframes":
+        if render_engine == "bloodmotion":
+            meta = render_short_bloodmotion(
+                video_path=clip_video_path,
+                clip=local_clip,
+                crop_plan=crop_plan,
+                captions=captions,
+                work_dir=work_dir,
+                out_mp4=out_mp4,
+                style=clip_style,
+                bgm_path=bgm,
+                payoff_text=payoff_text,
+            )
+        elif render_engine == "hyperframes":
             meta = render_short_hyperframes(
                 video_path=clip_video_path,
                 clip=local_clip,
@@ -610,8 +628,8 @@ def main() -> None:
     parser.add_argument(
         "--engine",
         default="ffmpeg",
-        choices=("ffmpeg", "hyperframes"),
-        help="Render engine: ffmpeg (fast) or hyperframes (HTML+GSAP ultra glow)",
+        choices=("ffmpeg", "bloodmotion", "hyperframes"),
+        help="Render engine: ffmpeg (fast), bloodmotion (no-browser HTML+GSAP 7x faster), or hyperframes (legacy Chrome)",
     )
     parser.add_argument(
         "--flat-output",

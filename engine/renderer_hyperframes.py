@@ -683,3 +683,81 @@ def render_short_hyperframes(
     meta["tracked_base_mp4"] = str(project_dir / "assets" / "buildup.mp4")
     meta["engine"] = "hyperframes"
     return meta
+
+
+def _find_bloodmotion() -> str:
+    candidates = [
+        Path.home() / ".local" / "bin" / "bloodmotion",
+        Path("/usr/local/bin/bloodmotion"),
+    ]
+    for c in candidates:
+        if c.exists():
+            return str(c)
+    found = shutil.which("bloodmotion")
+    if found:
+        return found
+    raise RuntimeError(
+        "bloodmotion binary not found — install via "
+        "`curl -fsSL https://github.com/bikinmotion/bloodmotion/releases/latest/download/install.sh | sh`"
+    )
+
+
+def render_short_bloodmotion(
+    video_path: Path,
+    clip: HighlightClip,
+    crop_plan: CropPlan,
+    captions: list[CaptionChunk],
+    work_dir: Path,
+    out_mp4: Path,
+    style: EditStyleConfig,
+    bgm_path: Path | None = None,
+    payoff_text: str = "",
+    quality: str = "looks",
+) -> dict:
+    """Build HyperFrames-compatible HTML+GSAP+Audio project and render via BloodMotion (no browser, ~7x faster)."""
+    project_dir = work_dir / f"bm_clip_{clip.index:02d}"
+    meta = generate_hyperframes_project(
+        project_dir=project_dir,
+        video_path=video_path,
+        clip=clip,
+        crop_plan=crop_plan,
+        captions=captions,
+        style=style,
+        bgm_path=bgm_path,
+        payoff_text=payoff_text,
+    )
+
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    bm_bin = _find_bloodmotion()
+
+    # Non-fatal page compatibility check (prints clear JSON findings if any CSS feature is unsupported)
+    check_proc = subprocess.run(
+        [bm_bin, "check", str(project_dir), "--json"],
+        capture_output=True,
+        text=True,
+    )
+    if check_proc.returncode != 0:
+        snippet = (check_proc.stdout or check_proc.stderr or "").strip()[:500]
+        print(f"[bloodmotion] check note (exit {check_proc.returncode}): {snippet}")
+
+    cmd = [
+        bm_bin, "render",
+        str(project_dir),
+        "--fps", str(style.fps),
+        "--quality", quality,
+        "--no-cache",
+        "-o", str(out_mp4.resolve()),
+    ]
+    proc = subprocess.run(cmd, cwd=str(project_dir), capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(
+            f"BloodMotion render failed (exit {proc.returncode}):\n{(proc.stderr or proc.stdout)[-800:]}"
+        )
+
+    if not out_mp4.exists() or out_mp4.stat().st_size < 10_000:
+        raise RuntimeError(f"BloodMotion output MP4 missing or empty: {out_mp4}")
+
+    meta["output_mp4"] = str(out_mp4)
+    meta["tracked_base_mp4"] = str(project_dir / "assets" / "buildup.mp4")
+    meta["engine"] = "bloodmotion"
+    return meta

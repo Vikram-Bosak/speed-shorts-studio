@@ -49,7 +49,7 @@ on:
         default: "auto_mix_5"
         type: string
       render_engine:
-        description: "Render engine (ffmpeg or hyperframes)"
+        description: "Render engine (ffmpeg, bloodmotion, or hyperframes)"
         required: false
         default: "ffmpeg"
         type: string
@@ -103,6 +103,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install --upgrade "yt-dlp[default,curl-cffi]" bgutil-ytdlp-pot-provider
+
+      - name: Install BloodMotion CLI (no Chrome needed — 7x faster HTML+GSAP + native sound)
+        if: inputs.render_engine == 'bloodmotion'
+        run: |
+          curl -fsSL https://github.com/bikinmotion/bloodmotion/releases/latest/download/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/bloodmotion" doctor || true
 
       - name: Ensure HyperFrames headless Chromium (only when render_engine == hyperframes)
         if: inputs.render_engine == 'hyperframes'

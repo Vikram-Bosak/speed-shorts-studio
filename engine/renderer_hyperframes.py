@@ -55,15 +55,32 @@ def _node_env() -> dict[str, str]:
 
 def _build_word_spans(text: str, base_hex: str, style: EditStyleConfig, force_single: bool = False) -> str:
     words = (text or "").strip().split()
+    is_ref_s7 = style.name == "style_speedshor7s"
     out: list[str] = []
     for w in words:
         col = _pick_word_color(w, base_hex, style, force_single=force_single)
         safe = html.escape(w)
-        out.append(
-            f'<span class="w" style="color:{col};'
-            f'text-shadow:0 6px 24px rgba(0,0,0,0.95),0 0 12px {col},0 0 26px {col},0 0 50px {col}cc;">'
-            f"{safe}</span>"
-        )
+        if is_ref_s7:
+            # SpeedShor7s (leJHROpTll8) crisp multi-layer bloom matching real HD frames:
+            # tight dark edge + bright inner glow + soft colored outer aura
+            glow_outer = "#FF9500" if col.upper() == "#FFD026" else col
+            shadow = (
+                f"0 4px 16px rgba(0,0,0,0.92),"
+                f"0 0 8px {col}dd,"
+                f"0 0 20px {glow_outer}bb,"
+                f"0 0 38px {glow_outer}77"
+            )
+            stroke = "1.1px rgba(0,0,0,0.72)" if col.upper() == "#FFFFFF" else "0.8px rgba(255,255,255,0.28)"
+            out.append(
+                f'<span class="w" style="color:{col};-webkit-text-stroke:{stroke};text-shadow:{shadow};">'
+                f"{safe}</span>"
+            )
+        else:
+            out.append(
+                f'<span class="w" style="color:{col};'
+                f'text-shadow:0 6px 24px rgba(0,0,0,0.95),0 0 12px {col},0 0 26px {col},0 0 50px {col}cc;">'
+                f"{safe}</span>"
+            )
     return " ".join(out)
 
 
@@ -264,10 +281,28 @@ def generate_hyperframes_project(
         else ""
     )
 
+    is_ref_s7 = style.name == "style_speedshor7s"
     wm_clean = (style.watermark_text or "").strip().upper()
+    wm_cls = "clip watermark watermark-sheen" if is_ref_s7 else "clip watermark"
     watermark_html = (
-        f'      <div id="watermark" class="clip watermark" data-start="0" data-duration="{total_out_dur:.3f}" data-track-index="6">{html.escape(wm_clean)}</div>'
+        f'      <div id="watermark" class="{wm_cls}" data-start="0" data-duration="{total_out_dur:.3f}" data-track-index="6">{html.escape(wm_clean)}</div>'
         if wm_clean
+        else ""
+    )
+
+    # SpeedShor7s signature glowing red '!' reaction pop-in icon (vector SVG, zero missing asset risk!)
+    bang_times: list[float] = []
+    if is_ref_s7:
+        raw_bangs = [round(float(z), 3) for z in clip.zoom_cues if 1.2 <= z < raw_payoff_rel - 1.5]
+        if not raw_bangs and raw_payoff_rel > 6.0:
+            raw_bangs = [round(raw_payoff_rel * 0.35, 3)]
+        bang_times = raw_bangs[:2]
+    bang_html = (
+        '      <svg id="reaction-bang" class="reaction-bang" viewBox="0 0 60 120" width="66" height="132" xmlns="http://www.w3.org/2000/svg">'
+        '<path d="M22 10 L38 10 L35 76 L25 76 Z" fill="#FF2A2A" stroke="#FF8A8A" stroke-width="1.5"/>'
+        '<circle cx="30" cy="100" r="10" fill="#FF2A2A" stroke="#FF8A8A" stroke-width="1.5"/>'
+        '</svg>'
+        if bang_times
         else ""
     )
 
@@ -403,7 +438,8 @@ def generate_hyperframes_project(
       top: {int(style.caption_y_pct * 100)}%;
       transform: translateY(-50%);
       text-align: center;
-      padding: 0 56px;
+      padding: {"26px 56px" if is_ref_s7 else "0 56px"};
+      background: {"radial-gradient(ellipse 68% 62% at 50% 50%, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.20) 48%, rgba(0,0,0,0) 76%)" if is_ref_s7 else "none"};
       overflow: visible;
       pointer-events: none;
       z-index: 20;
@@ -459,16 +495,37 @@ def generate_hyperframes_project(
       position: absolute;
       left: 0;
       right: 0;
-      top: 85%;
+      top: {"83%" if is_ref_s7 else "85%"};
       transform: translateY(-50%);
       text-align: center;
-      font-family: "PoppinsExtraBold", "Poppins", sans-serif;
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: 1.4px;
+      font-family: "PoppinsBlackItalic", "PoppinsExtraBold", "Poppins", sans-serif;
+      font-size: {"38px" if is_ref_s7 else "32px"};
+      font-weight: {"900" if is_ref_s7 else "800"};
+      font-style: {"italic" if is_ref_s7 else "normal"};
+      letter-spacing: {"1.8px" if is_ref_s7 else "1.4px"};
       color: #FFFFFF;
-      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.95), 0 0 2px #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.96), 0 0 2px #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
       z-index: 25;
+    }}
+    .watermark-sheen {{
+      background: linear-gradient(95deg, #FF6EC7 0%, #FFFFFF 38%, #E0F2FE 56%, #FF8AD8 82%, #FFFFFF 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.4px rgba(0, 0, 0, 0.92);
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.95));
+      text-shadow: none;
+    }}
+    .reaction-bang {{
+      position: absolute;
+      left: 62%;
+      top: 26%;
+      transform: translate(-50%, -50%) rotate(5deg);
+      filter: drop-shadow(0 0 10px #FF1E1E) drop-shadow(0 0 24px rgba(255,30,30,0.85)) drop-shadow(0 4px 12px rgba(0,0,0,0.9));
+      pointer-events: none;
+      opacity: 0;
+      z-index: 21;
     }}
     #fade-out {{
       position: absolute;
@@ -491,6 +548,7 @@ def generate_hyperframes_project(
     <div id="flash-layer" data-layout-allow-overlap></div>
 
 {chr(10).join(cap_nodes)}
+{bang_html}
 {skull_html}
 {payoff_html}
 {watermark_html}
@@ -509,6 +567,7 @@ def generate_hyperframes_project(
     const CAPTIONS = {json.dumps(cap_js_items)};
     const FLASHES = {json.dumps(flash_list)};
     const ZOOMS = {json.dumps(zoom_list)};
+    const BANG_TIMES = {json.dumps(bang_times)};
     const BW_TIME = {json.dumps(bw_time)};
 
     const tl = gsap.timeline({{ paused: true }});
@@ -598,6 +657,28 @@ def generate_hyperframes_project(
     if (payoffEl) {{
       tl.fromTo("#payoff-title", {{ opacity: 0, scale: 0.84 }}, {{ opacity: 1, scale: 1.06, duration: 0.18, ease: "back.out(2.2)", immediateRender: false }}, PAYOFF_T);
       tl.to("#payoff-title", {{ scale: 1.0, duration: 0.18, ease: "power2.out" }}, PAYOFF_T + 0.18);
+    }}
+
+    // SpeedShor7s glowing red '!' reaction pop-in synced to high-energy zoom spikes
+    const bangEl = document.getElementById("reaction-bang");
+    if (bangEl && BANG_TIMES.length) {{
+      tl.set("#reaction-bang", {{ opacity: 0, scale: 0.35 }}, 0);
+      BANG_TIMES.forEach((bt2) => {{
+        tl.fromTo(
+          "#reaction-bang",
+          {{ opacity: 0, scale: 0.35 }},
+          {{ opacity: 1, scale: 1.22, duration: 0.12, ease: "back.out(2.6)", immediateRender: false }},
+          bt2
+        );
+        tl.to("#reaction-bang", {{ scale: 1.0, duration: 0.12, ease: "power2.out" }}, bt2 + 0.12);
+        tl.to("#reaction-bang", {{ opacity: 0, scale: 0.75, duration: 0.18, ease: "power2.in" }}, bt2 + 1.15);
+      }});
+    }}
+
+    // Subtle animated pink/white/cyan gradient shimmer on SpeedShor7s italic watermark
+    const wmEl = document.getElementById("watermark");
+    if (wmEl && wmEl.classList.contains("watermark-sheen")) {{
+      tl.to("#watermark", {{ backgroundPosition: "200% 0%", duration: Math.max(2.0, TOTAL_T), ease: "none" }}, 0);
     }}
 
     // Smooth fade to black ending

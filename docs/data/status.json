@@ -1,15 +1,15 @@
 {
-  "state": "UPLOADING",
-  "current_step": "📤 IShowSpeed Shorts: Uploading \"IShowSpeed That s Baruch Khalifa 😭 #usa\" → YouTube Schedule (2027-01-03 02:11:50 AM IST)",
+  "state": "MOVING_FILE",
+  "current_step": "📁 Moving 'IShowSpeed_That_s_Baruch_Khalifa.mp4' → 'Uploaded/'...",
   "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed That s Baruch Khalifa 😭 #usa",
+  "active_video": "IShowSpeed_That_s_Baruch_Khalifa.mp4",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53233877709",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-02 07:39:37 AM IST",
-  "updated_at_ist": "2027-01-02 07:39:43 AM IST",
-  "updated_at_iso": "2027-01-02T07:39:43+05:30",
+  "updated_at_ist": "2027-01-02 07:39:48 AM IST",
+  "updated_at_iso": "2027-01-02T07:39:48+05:30",
   "today_ist": "2027-01-03",
   "next_scheduled_ist": "2027-01-03 (00:00–07:00 IST)",
   "summary": {
@@ -138,6 +138,20 @@
       "step": "UPLOAD",
       "level": "info",
       "message": "📤 IShowSpeed Shorts: YouTube Schedule (2027-01-03 02:11:50 AM IST) upload शुरू..."
+    },
+    {
+      "time_ist": "2027-01-02 07:39:48 AM IST",
+      "timestamp": "2027-01-02T07:39:48+05:30",
+      "step": "UPLOAD_DONE",
+      "level": "info",
+      "message": "✅ YouTube पर SCHEDULE हो गया! https://www.youtube.com/watch?v=NdJPHPSoftw → Live होगा: 2027-01-03 02:11:50 AM IST (publishAt: 2027-01-02T20:41:50Z)"
+    },
+    {
+      "time_ist": "2027-01-02 07:39:48 AM IST",
+      "timestamp": "2027-01-02T07:39:48+05:30",
+      "step": "MOVE_FILE",
+      "level": "info",
+      "message": "📁 'IShowSpeed_That_s_Baruch_Khalifa.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
     }
   ]
 }

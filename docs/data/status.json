@@ -1,22 +1,22 @@
 {
-  "state": "MOVING_FILE",
-  "current_step": "📁 Moving 'IShowSpeed_That_s_Baruch_Khalifa.mp4' → 'Uploaded/'...",
-  "active_channel": "IShowSpeed Shorts",
-  "active_video": "IShowSpeed_That_s_Baruch_Khalifa.mp4",
+  "state": "COMPLETED",
+  "current_step": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-03 (00:00–07:00 IST).",
+  "active_channel": "",
+  "active_video": "",
   "trigger": "schedule",
   "run_url": "https://github.com/Vikram-Bosak/speed-shorts-studio/actions/runs/53233877709",
   "timezone": "Asia/Kolkata",
   "window_label": "00:00–07:00 IST (US Target: ~1:30–7:30 PM EST)",
   "started_at_ist": "2027-01-02 07:39:37 AM IST",
-  "updated_at_ist": "2027-01-02 07:39:48 AM IST",
-  "updated_at_iso": "2027-01-02T07:39:48+05:30",
+  "updated_at_ist": "2027-01-02 07:39:51 AM IST",
+  "updated_at_iso": "2027-01-02T07:39:51+05:30",
   "today_ist": "2027-01-03",
   "next_scheduled_ist": "2027-01-03 (00:00–07:00 IST)",
   "summary": {
-    "uploaded_today": 0,
-    "total_uploaded": 7,
+    "uploaded_today": 1,
+    "total_uploaded": 8,
     "total_failed": 0,
-    "total_pending": 5,
+    "total_pending": 4,
     "privacy_mode": "schedule",
     "target_night_ist": "2027-01-03",
     "required_hashtag": "#usa",
@@ -37,13 +37,13 @@
       "drive_folder_url": "https://drive.google.com/drive/folders/19skSuA8Bb9V5XA8K40SJdolTj-bWy0La",
       "privacy_status": "scheduled",
       "daily_limit": 2,
-      "uploaded_today": 0,
-      "total_uploaded": 7,
-      "pending_count": 5,
-      "last_video_title": "IShowSpeed We Re Making Art 😭 #usa",
-      "last_youtube_url": "https://www.youtube.com/watch?v=v53SBFHD8-E",
-      "last_uploaded_at_ist": "2027-01-02 12:46:22 AM IST",
-      "last_status": "daily_limit_reached",
+      "uploaded_today": 1,
+      "total_uploaded": 8,
+      "pending_count": 4,
+      "last_video_title": "IShowSpeed That s Baruch Khalifa 😭 #usa",
+      "last_youtube_url": "https://www.youtube.com/watch?v=NdJPHPSoftw",
+      "last_uploaded_at_ist": "2027-01-03 02:11:50 AM IST",
+      "last_status": "scheduled",
       "last_error": ""
     }
   },
@@ -152,6 +152,20 @@
       "step": "MOVE_FILE",
       "level": "info",
       "message": "📁 'IShowSpeed_That_s_Baruch_Khalifa.mp4' को Drive के 'Uploaded/' folder में move कर रहा है..."
+    },
+    {
+      "time_ist": "2027-01-02 07:39:51 AM IST",
+      "timestamp": "2027-01-02T07:39:51+05:30",
+      "step": "MOVE_DONE",
+      "level": "info",
+      "message": "✅ 'IShowSpeed_That_s_Baruch_Khalifa.mp4' → 'Uploaded/' move हो गई!"
+    },
+    {
+      "time_ist": "2027-01-02 07:39:51 AM IST",
+      "timestamp": "2027-01-02T07:39:51+05:30",
+      "step": "DONE",
+      "level": "info",
+      "message": "Run complete — 1 video(s) scheduled on YouTube for night 2027-01-03 (00:00–07:00 IST)."
     }
   ]
 }

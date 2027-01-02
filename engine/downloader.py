@@ -217,7 +217,13 @@ def _run_ytdlp_with_fallbacks(
                 ),
                 *build_tail_args(target_url),
             ]
-            proc = subprocess.run(cmd, capture_output=True, text=True)
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=75)
+            except subprocess.TimeoutExpired:
+                errors.append(f"[{egress_label} · {strat_name}] timed out after 75s")
+                if log_fn:
+                    log_fn(f"{label}: {egress_label} ({strat_name}) timed out after 75s — trying next...")
+                continue
             if proc.returncode == 0:
                 if proxy_url:
                     _ACTIVE_PROXY = proxy_url
@@ -292,7 +298,12 @@ def _try_download_from_info_json(
                     continue
                 cmd.extend(["--cookies", str(clean_copy)])
             cmd.extend(tail_args)
-            proc = subprocess.run(cmd, capture_output=True, text=True)
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+            except subprocess.TimeoutExpired:
+                if log_fn:
+                    log_fn(f"{label}: {mode} timed out after 90s — trying next...")
+                continue
             if proc.returncode == 0:
                 if log_fn:
                     log_fn(f"{label} succeeded via {mode}")

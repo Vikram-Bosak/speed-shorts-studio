@@ -55,32 +55,15 @@ def _node_env() -> dict[str, str]:
 
 def _build_word_spans(text: str, base_hex: str, style: EditStyleConfig, force_single: bool = False) -> str:
     words = (text or "").strip().split()
-    is_ref_s7 = style.name == "style_speedshor7s"
     out: list[str] = []
     for w in words:
         col = _pick_word_color(w, base_hex, style, force_single=force_single)
         safe = html.escape(w)
-        if is_ref_s7:
-            # SpeedShor7s (leJHROpTll8) crisp multi-layer bloom matching real HD frames:
-            # tight dark edge + bright inner glow + soft colored outer aura
-            glow_outer = "#FF9500" if col.upper() == "#FFD026" else col
-            shadow = (
-                f"0 4px 16px rgba(0,0,0,0.92),"
-                f"0 0 8px {col}dd,"
-                f"0 0 20px {glow_outer}bb,"
-                f"0 0 38px {glow_outer}77"
-            )
-            stroke = "1.1px rgba(0,0,0,0.72)" if col.upper() == "#FFFFFF" else "0.8px rgba(255,255,255,0.28)"
-            out.append(
-                f'<span class="w" style="color:{col};-webkit-text-stroke:{stroke};text-shadow:{shadow};">'
-                f"{safe}</span>"
-            )
-        else:
-            out.append(
-                f'<span class="w" style="color:{col};'
-                f'text-shadow:0 6px 24px rgba(0,0,0,0.95),0 0 12px {col},0 0 26px {col},0 0 50px {col}cc;">'
-                f"{safe}</span>"
-            )
+        out.append(
+            f'<span class="w" style="color:{col};'
+            f'text-shadow:0 6px 24px rgba(0,0,0,0.95),0 0 12px {col},0 0 26px {col},0 0 50px {col}cc;">'
+            f"{safe}</span>"
+        )
     return " ".join(out)
 
 
@@ -281,28 +264,10 @@ def generate_hyperframes_project(
         else ""
     )
 
-    is_ref_s7 = style.name == "style_speedshor7s"
     wm_clean = (style.watermark_text or "").strip().upper()
-    wm_cls = "clip watermark watermark-sheen" if is_ref_s7 else "clip watermark"
     watermark_html = (
-        f'      <div id="watermark" class="{wm_cls}" data-start="0" data-duration="{total_out_dur:.3f}" data-track-index="6">{html.escape(wm_clean)}</div>'
+        f'      <div id="watermark" class="clip watermark" data-start="0" data-duration="{total_out_dur:.3f}" data-track-index="6">{html.escape(wm_clean)}</div>'
         if wm_clean
-        else ""
-    )
-
-    # SpeedShor7s signature glowing red '!' reaction pop-in icon (vector SVG, zero missing asset risk!)
-    bang_times: list[float] = []
-    if is_ref_s7:
-        raw_bangs = [round(float(z), 3) for z in clip.zoom_cues if 1.2 <= z < raw_payoff_rel - 1.5]
-        if not raw_bangs and raw_payoff_rel > 6.0:
-            raw_bangs = [round(raw_payoff_rel * 0.35, 3)]
-        bang_times = raw_bangs[:2]
-    bang_html = (
-        '      <svg id="reaction-bang" class="reaction-bang" viewBox="0 0 60 120" width="66" height="132" xmlns="http://www.w3.org/2000/svg">'
-        '<path d="M22 10 L38 10 L35 76 L25 76 Z" fill="#FF2A2A" stroke="#FF8A8A" stroke-width="1.5"/>'
-        '<circle cx="30" cy="100" r="10" fill="#FF2A2A" stroke="#FF8A8A" stroke-width="1.5"/>'
-        '</svg>'
-        if bang_times
         else ""
     )
 
@@ -343,49 +308,31 @@ def generate_hyperframes_project(
             f'      <audio id="bgm-track" src="{bgm_rel}" data-start="0" data-duration="{total_out_dur:.3f}" data-volume="{bgm_vol}" data-track-index="{12 + len(lane_ends)}"></audio>'
         )
 
-    # Real SpeedShor7s (leJHROpTll8) transition bursts (verified from 10fps strips trans_19s.jpg & trans_41s.jpg!):
-    #   - 0.45s light-leak burst: blue-white bloom -> pure white -> hot pink/magenta leak fade
-    #   - 0.10s full solid RED SLAM straight into 1.1s high-contrast B&W dramatic beat (23s–24s exact match!)
-    #   - Climax white flash bloom -> sharp slow-mo + glowing white skull (62s–63s exact match!)
+    # NO color, white, or B&W flash overlays unless explicitly enabled in style
     flash_list: list[dict] = []
-    light_leak_times: list[float] = []
-    red_slam_time: float | None = None
-    if is_ref_s7:
-        if raw_payoff_rel > 8.0:
-            light_leak_times.append(round(raw_payoff_rel * 0.32, 3))
-        if raw_payoff_rel > 16.0:
-            light_leak_times.append(round(raw_payoff_rel * 0.67, 3))
-        if raw_payoff_rel > 10.0:
-            red_slam_time = round(raw_payoff_rel * 0.46, 3)
-        flash_list.append({"t": round(raw_payoff_rel, 3), "color": "#FFFFFF", "peak": 0.92, "in_dur": 0.0, "dur": 0.34})
-    else:
-        if style.enable_color_flashes:
-            hex_map = {"pink": "#FF3BD4", "yellow": "#FFD900", "red": "#FF1E1E", "green": "#2BFF1A"}
-            picked_cues = [
-                cue for cue in clip.beat_cues
-                if 2.2 <= float(cue["rel_sec"]) < raw_payoff_rel - 3.5
-            ]
-            if len(picked_cues) > 2:
-                picked_cues = [picked_cues[0], picked_cues[-1]]
-            for cue in picked_cues:
-                t0 = float(cue["rel_sec"])
-                win_dur = round(min(3.0, max(1.8, (raw_payoff_rel - t0) * 0.45)), 2)
-                flash_list.append({
-                    "t": round(t0, 3),
-                    "color": hex_map.get(cue.get("flash_color", ""), "#FF3BD4"),
-                    "peak": 0.17,
-                    "in_dur": 0.25,
-                    "dur": win_dur,
-                })
-        if style.enable_payoff_white_flash:
-            flash_list.append({"t": round(raw_payoff_rel, 3), "color": "#FFFFFF", "peak": 0.55, "in_dur": 0.0, "dur": 0.28})
+    if style.enable_color_flashes:
+        hex_map = {"pink": "#FF3BD4", "yellow": "#FFD900", "red": "#FF1E1E", "green": "#2BFF1A"}
+        picked_cues = [
+            cue for cue in clip.beat_cues
+            if 2.2 <= float(cue["rel_sec"]) < raw_payoff_rel - 3.5
+        ]
+        if len(picked_cues) > 2:
+            picked_cues = [picked_cues[0], picked_cues[-1]]
+        for cue in picked_cues:
+            t0 = float(cue["rel_sec"])
+            win_dur = round(min(3.0, max(1.8, (raw_payoff_rel - t0) * 0.45)), 2)
+            flash_list.append({
+                "t": round(t0, 3),
+                "color": hex_map.get(cue.get("flash_color", ""), "#FF3BD4"),
+                "peak": 0.17,
+                "in_dur": 0.25,
+                "dur": win_dur,
+            })
+    if style.enable_payoff_white_flash:
+        flash_list.append({"t": round(raw_payoff_rel, 3), "color": "#FFFFFF", "peak": 0.55, "in_dur": 0.0, "dur": 0.28})
 
     zoom_list = [round(float(z), 3) for z in clip.zoom_cues if 0.5 <= z < raw_payoff_rel - 0.6] if style.enable_punch_zooms else []
-    bw_time = (
-        round(red_slam_time + 0.10, 3)
-        if (is_ref_s7 and red_slam_time is not None)
-        else (round(float(clip.beat_cues[len(clip.beat_cues) // 2]["rel_sec"]) + 0.35, 3) if (style.enable_bw_flash and clip.beat_cues) else None)
-    )
+    bw_time = round(float(clip.beat_cues[len(clip.beat_cues) // 2]["rel_sec"]) + 0.35, 3) if (style.enable_bw_flash and clip.beat_cues) else None
 
     index_html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -456,8 +403,7 @@ def generate_hyperframes_project(
       top: {int(style.caption_y_pct * 100)}%;
       transform: translateY(-50%);
       text-align: center;
-      padding: {"26px 56px" if is_ref_s7 else "0 56px"};
-      background: {"radial-gradient(ellipse 68% 62% at 50% 50%, rgba(0,0,0,0.48) 0%, rgba(0,0,0,0.20) 48%, rgba(0,0,0,0) 76%)" if is_ref_s7 else "none"};
+      padding: 0 56px;
       overflow: visible;
       pointer-events: none;
       z-index: 20;
@@ -513,55 +459,16 @@ def generate_hyperframes_project(
       position: absolute;
       left: 0;
       right: 0;
-      top: {"83%" if is_ref_s7 else "85%"};
+      top: 85%;
       transform: translateY(-50%);
       text-align: center;
-      font-family: "PoppinsBlackItalic", "PoppinsExtraBold", "Poppins", sans-serif;
-      font-size: {"38px" if is_ref_s7 else "32px"};
-      font-weight: {"900" if is_ref_s7 else "800"};
-      font-style: {"italic" if is_ref_s7 else "normal"};
-      letter-spacing: {"1.8px" if is_ref_s7 else "1.4px"};
+      font-family: "PoppinsExtraBold", "Poppins", sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
       color: #FFFFFF;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.96), 0 0 2px #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.95), 0 0 2px #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
       z-index: 25;
-    }}
-    /* Safe solid white + crisp dark outline watermark (always visible in BloodMotion without background-clip:text risk) */
-    .watermark-sheen {{
-      color: #FDE7F3;
-      text-shadow:
-        -2px -2px 0 rgba(0, 0, 0, 0.96),
-        2px -2px 0 rgba(0, 0, 0, 0.96),
-        -2px 2px 0 rgba(0, 0, 0, 0.96),
-        2px 2px 0 rgba(0, 0, 0, 0.96),
-        0 0 10px rgba(255, 110, 199, 0.78),
-        0 0 22px rgba(103, 232, 249, 0.45);
-    }}
-    #red-slam {{
-      position: absolute;
-      inset: 0;
-      background: #E60000;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 14;
-    }}
-    #leak-layer {{
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(168, 224, 255, 0.95) 0%, rgba(255, 255, 255, 1.0) 45%, rgba(255, 62, 165, 0.92) 100%);
-      opacity: 0;
-      pointer-events: none;
-      mix-blend-mode: screen;
-      z-index: 13;
-    }}
-    .reaction-bang {{
-      position: absolute;
-      left: 62%;
-      top: 26%;
-      transform: translate(-50%, -50%) rotate(5deg);
-      filter: drop-shadow(0 0 10px #FF1E1E) drop-shadow(0 0 24px rgba(255,30,30,0.85)) drop-shadow(0 4px 12px rgba(0,0,0,0.9));
-      pointer-events: none;
-      opacity: 0;
-      z-index: 21;
     }}
     #fade-out {{
       position: absolute;
@@ -582,11 +489,8 @@ def generate_hyperframes_project(
 
     <div id="bw-layer" data-layout-allow-overlap></div>
     <div id="flash-layer" data-layout-allow-overlap></div>
-    <div id="leak-layer" data-layout-allow-overlap></div>
-    <div id="red-slam" data-layout-allow-overlap></div>
 
 {chr(10).join(cap_nodes)}
-{bang_html}
 {skull_html}
 {payoff_html}
 {watermark_html}
@@ -605,9 +509,6 @@ def generate_hyperframes_project(
     const CAPTIONS = {json.dumps(cap_js_items)};
     const FLASHES = {json.dumps(flash_list)};
     const ZOOMS = {json.dumps(zoom_list)};
-    const BANG_TIMES = {json.dumps(bang_times)};
-    const LIGHT_LEAKS = {json.dumps(light_leak_times)};
-    const RED_SLAM_T = {json.dumps(red_slam_time)};
     const BW_TIME = {json.dumps(bw_time)};
 
     const tl = gsap.timeline({{ paused: true }});
@@ -616,21 +517,6 @@ def generate_hyperframes_project(
     // (Prevents GSAP immediateRender:true from leaking a color tint across the entire video.)
     tl.set("#flash-layer", {{ opacity: 0 }}, 0);
     tl.set("#bw-layer", {{ opacity: 0 }}, 0);
-    tl.set("#leak-layer", {{ opacity: 0 }}, 0);
-    tl.set("#red-slam", {{ opacity: 0 }}, 0);
-
-    // Exact SpeedShor7s 0.45s blue-white -> pure white -> magenta light-leak transition bursts
-    LIGHT_LEAKS.forEach((lt) => {{
-      tl.fromTo("#leak-layer", {{ opacity: 0 }}, {{ opacity: 0.95, duration: 0.12, ease: "power2.in", immediateRender: false }}, Math.max(0, lt - 0.12));
-      tl.to("#leak-layer", {{ opacity: 0, duration: 0.34, ease: "power2.out", immediateRender: false }}, lt);
-      tl.set("#leak-layer", {{ opacity: 0 }}, lt + 0.36);
-    }});
-
-    // Exact SpeedShor7s 0.10s full solid RED SLAM before dramatic B&W beat (23s -> 24s)
-    if (RED_SLAM_T !== null) {{
-      tl.set("#red-slam", {{ opacity: 1 }}, RED_SLAM_T);
-      tl.set("#red-slam", {{ opacity: 0 }}, RED_SLAM_T + 0.10);
-    }}
 
     FLASHES.forEach((f) => {{
       const endT = f.t + f.dur;
@@ -712,28 +598,6 @@ def generate_hyperframes_project(
     if (payoffEl) {{
       tl.fromTo("#payoff-title", {{ opacity: 0, scale: 0.84 }}, {{ opacity: 1, scale: 1.06, duration: 0.18, ease: "back.out(2.2)", immediateRender: false }}, PAYOFF_T);
       tl.to("#payoff-title", {{ scale: 1.0, duration: 0.18, ease: "power2.out" }}, PAYOFF_T + 0.18);
-    }}
-
-    // SpeedShor7s glowing red '!' reaction pop-in synced to high-energy zoom spikes
-    const bangEl = document.getElementById("reaction-bang");
-    if (bangEl && BANG_TIMES.length) {{
-      tl.set("#reaction-bang", {{ opacity: 0, scale: 0.35 }}, 0);
-      BANG_TIMES.forEach((bt2) => {{
-        tl.fromTo(
-          "#reaction-bang",
-          {{ opacity: 0, scale: 0.35 }},
-          {{ opacity: 1, scale: 1.22, duration: 0.12, ease: "back.out(2.6)", immediateRender: false }},
-          bt2
-        );
-        tl.to("#reaction-bang", {{ scale: 1.0, duration: 0.12, ease: "power2.out" }}, bt2 + 0.12);
-        tl.to("#reaction-bang", {{ opacity: 0, scale: 0.75, duration: 0.18, ease: "power2.in" }}, bt2 + 1.15);
-      }});
-    }}
-
-    // Subtle pink-cyan neon pulse on SpeedShor7s italic watermark (100% BloodMotion compatible)
-    const wmEl = document.getElementById("watermark");
-    if (wmEl && wmEl.classList.contains("watermark-sheen")) {{
-      tl.to("#watermark", {{ opacity: 0.88, duration: 1.6, yoyo: true, repeat: Math.max(1, Math.floor(TOTAL_T / 1.6)), ease: "sine.inOut" }}, 0);
     }}
 
     // Smooth fade to black ending

@@ -264,7 +264,7 @@ def run_pipeline(
     max_sec: float = 55.0,
     whisper_model: str = "base.en",
     payoff_text: str = "",
-    style_name: str = "style_speedshor7s",
+    style_name: str = "auto_mix_5",
     flat_output: bool = False,
     info_json: Path | None = None,
     watermark: str = "",
@@ -660,9 +660,9 @@ def main() -> None:
     parser.add_argument("--watermark", default="", help="Optional subtle bottom watermark @handle")
     parser.add_argument(
         "--style",
-        default="style_speedshor7s",
+        default="auto_mix_5",
         choices=sorted(STYLE_PRESETS.keys()),
-        help="Editing style preset (default style_speedshor7s matches leJHROpTll8 reference)",
+        help="Editing style preset (default auto_mix_5 assigns a distinct style to each clip)",
     )
     parser.add_argument(
         "--engine",

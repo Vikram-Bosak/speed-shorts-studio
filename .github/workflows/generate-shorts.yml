@@ -44,9 +44,9 @@ on:
         default: "base.en"
         type: string
       style_preset:
-        description: "Editing style preset (style_speedshor7s [default], auto_mix_5, style_skull_aura, style_pink_neon, style_story_bw, style_warm_wholesome, style_electro_flash, speed_hype, deagzzz_wholesome, clean_viral, vertical_9_16)"
+        description: "Editing style preset (auto_mix_5, style_skull_aura, style_pink_neon, style_story_bw, style_warm_wholesome, style_electro_flash, speed_hype, deagzzz_wholesome, clean_viral, vertical_9_16)"
         required: false
-        default: "style_speedshor7s"
+        default: "auto_mix_5"
         type: string
       render_engine:
         description: "Render engine (bloodmotion, ffmpeg, or hyperframes)"

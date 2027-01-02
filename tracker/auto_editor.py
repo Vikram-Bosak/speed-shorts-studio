@@ -58,7 +58,7 @@ def _dispatch_generate_shorts(
     ref: str,
     video_url: str,
     engine: str = "bloodmotion",
-    style_preset: str = "style_speedshor7s",
+    style_preset: str = "auto_mix_5",
     auto_upload_drive: bool = True,
 ) -> tuple[bool, str]:
     """Trigger generate-shorts.yml via GitHub REST API with top_n=auto."""
@@ -117,7 +117,7 @@ def process_auto_edits(
     """
     enabled = bool(auto_cfg.get("enabled", True))
     engine = str(auto_cfg.get("engine") or "bloodmotion")
-    style_preset = str(auto_cfg.get("style_preset") or "style_speedshor7s")
+    style_preset = str(auto_cfg.get("style_preset") or "auto_mix_5")
     auto_upload_drive = bool(auto_cfg.get("auto_upload_drive", True))
     max_per_run = max(1, int(auto_cfg.get("max_per_run", 1)))
     max_attempts = max(1, int(auto_cfg.get("max_attempts", 4)))

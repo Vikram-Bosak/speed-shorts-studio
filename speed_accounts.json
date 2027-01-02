@@ -6,7 +6,7 @@
     "enabled": true,
     "engine": "bloodmotion",
     "max_per_run": 1,
-    "style_preset": "style_speedshor7s",
+    "style_preset": "auto_mix_5",
     "auto_upload_drive": true,
     "rules": {
       "lte_120_sec": 1,

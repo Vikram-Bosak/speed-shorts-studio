@@ -377,7 +377,9 @@ def notify_uploader(status_path: Path, history_path: Path) -> bool:
     run_url = str(st.get("run_url") or f"{DASHBOARD_BASE}/uploader.html")
     step_msg = str(st.get("current_step") or "")
     alerts = st.get("alerts") or []
-    is_new_schedule = "1 video(s) scheduled" in step_msg.lower() or "scheduled on youtube" in step_msg.lower()
+    m_cnt = re.search(r"(\d+)\s+video\(s\)\s+scheduled", step_msg.lower())
+    scheduled_count = int(m_cnt.group(1)) if m_cnt else 0
+    is_new_schedule = scheduled_count > 0
 
     if last_err or state.upper() == "FAILED":
         return _post_webhook({
@@ -405,6 +407,17 @@ def notify_uploader(status_path: Path, history_path: Path) -> bool:
                     hist_item = hist[0]
             except Exception:
                 hist_item = {}
+        # Extra duplicate-safety guard: only send if history[0] was created during this run (within 15 min)
+        st_iso = str(st.get("updated_at_iso") or "")
+        hi_iso = str(hist_item.get("timestamp_iso") or "")
+        if st_iso and hi_iso:
+            try:
+                diff_sec = abs((datetime.fromisoformat(st_iso) - datetime.fromisoformat(hi_iso)).total_seconds())
+                if diff_sec > 900:
+                    print(f"[discord] Uploader: skipping stale history[0] ({int(diff_sec)}s old).")
+                    return False
+            except Exception:
+                pass
         return _post_webhook(_build_uploader_scheduled_payload(hist_item=hist_item, status_obj=st))
 
     if alerts:

@@ -697,11 +697,11 @@
         "is_live": false,
         "live_url": "",
         "live_title": "",
-        "sync_status": "ok",
-        "status_note": "RSS + 1 tabs synced",
+        "sync_status": "partial",
+        "status_note": "RSS unavailable (HTTPError); used tab fallback",
         "avatar_url": "https://yt3.googleusercontent.com/ieK0j0sDqI_AHDwYxZ2Wly07-R7PG4S3YMtxOWCEe1QH-I0FgimJ92tlydQa6M78YD0VaywCaw=s900-c-k-c0x00ffffff-no-rj"
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "UC2bW_AY9BlbYLGJSXAbjS4Q": {
       "items": {
@@ -1469,11 +1469,11 @@
         "is_live": false,
         "live_url": "",
         "live_title": "",
-        "sync_status": "ok",
-        "status_note": "RSS + 2 tabs synced",
+        "sync_status": "partial",
+        "status_note": "RSS unavailable (HTTPError); used tab fallback",
         "avatar_url": "https://yt3.googleusercontent.com/tLUoFO3UGKOfgqE-VxNG9IxiC7RNLIu2i2dED0sxbV96mAWYiDBqUq2oEmi1HSixjAnnAdpj8A=s900-c-k-c0x00ffffff-no-rj"
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "UCd09ztChTkJ9dlY6RLawSog": {
       "items": {
@@ -2811,6 +2811,8 @@
           "keywords": "dna test, dna reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "452.4K views",
           "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
           "auto_edit_status": "skipped_short",
           "auto_edit_clips": null
         }
@@ -2829,11 +2831,11 @@
         "is_live": false,
         "live_url": "",
         "live_title": "",
-        "sync_status": "ok",
-        "status_note": "RSS + 1 tabs synced",
+        "sync_status": "partial",
+        "status_note": "RSS unavailable (HTTPError); used tab fallback",
         "avatar_url": "https://yt3.googleusercontent.com/VZ9KYUW0gzxa2zB5Gk5_JNltpXGuuaQZuvM_iqNPNY01YmkdC9mqoZ_pFI1d4skCp7Kwwj4XMA=s900-c-k-c0x00ffffff-no-rj"
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "UCOC64I7IV17EvSIZJ1HDfHw": {
       "items": {
@@ -3493,6 +3495,8 @@
           "keywords": "tries block, tries reaction, gaming rage, loud reaction, clutch play",
           "views_text": "30.7K views",
           "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
           "auto_edit_status": "skipped_short",
           "auto_edit_clips": null
         },
@@ -3514,6 +3518,8 @@
           "keywords": "dies fall, dies reaction, viral highlight, loud reaction, climax payoff",
           "views_text": "56.5K views",
           "is_live": false,
+          "duration_sec": null,
+          "duration_text": "",
           "auto_edit_status": "skipped_short",
           "auto_edit_clips": null
         }
@@ -3532,11 +3538,11 @@
         "is_live": false,
         "live_url": "",
         "live_title": "",
-        "sync_status": "ok",
-        "status_note": "RSS + 1 tabs synced",
+        "sync_status": "partial",
+        "status_note": "RSS unavailable (HTTPError); used tab fallback",
         "avatar_url": "https://yt3.googleusercontent.com/26J_FuSSF4ogdvLiszchdvXEvn1TQ8eXOaZxGGqR_7_O0UrEeLhkKred7f-Ug3MMrMiawLJ8kQ=s900-c-k-c0x00ffffff-no-rj"
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "ig_ishowspeed": {
       "items": {},
@@ -3558,7 +3564,7 @@
         "status_note": "IG login-gated on cloud runners — paste Reel URL in Studio anytime",
         "avatar_url": ""
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "tt_ishowspeed": {
       "items": {
@@ -3578,7 +3584,7 @@
           "usa_time": "10:20 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7724375025687465229, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "41,600,000 views",
+          "views_text": "42,500,000 views",
           "is_live": false,
           "duration_sec": null,
           "duration_text": ""
@@ -3618,7 +3624,7 @@
           "usa_time": "10:53 PM EST",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "55,700,000 views",
+          "views_text": "56,100,000 views",
           "is_live": false,
           "duration_sec": null,
           "duration_text": ""
@@ -3639,7 +3645,7 @@
           "usa_time": "10:39 AM EST",
           "category": "Clips & Moments",
           "keywords": "tiktok 7720669020256554254, tiktok reaction, viral highlight, loud reaction, climax payoff",
-          "views_text": "126,000,000 views",
+          "views_text": "126,700,000 views",
           "is_live": false,
           "duration_sec": null,
           "duration_text": ""
@@ -3660,7 +3666,7 @@
           "usa_time": "10:00 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "57,500,000 views",
+          "views_text": "57,700,000 views",
           "is_live": false,
           "duration_sec": null,
           "duration_text": ""
@@ -3700,7 +3706,7 @@
           "usa_time": "10:15 PM EST",
           "category": "Clips & Moments",
           "keywords": "balun reaction, viral highlight, loud reaction, climax payoff, stream clip",
-          "views_text": "123,500,000 views",
+          "views_text": "123,700,000 views",
           "is_live": false,
           "duration_sec": null,
           "duration_text": ""
@@ -3721,7 +3727,7 @@
           "usa_time": "11:50 AM EDT",
           "category": "Clips & Moments",
           "keywords": "viral highlight, loud reaction, climax payoff, stream clip, hype edit",
-          "views_text": "113,800,000 views",
+          "views_text": "113,900,000 views",
           "is_live": false,
           "duration_sec": null,
           "duration_text": ""
@@ -3764,7 +3770,7 @@
         "status_note": "6 public TikToks synced",
         "avatar_url": ""
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "x_ishowspeedsui": {
       "items": {},
@@ -3786,7 +3792,7 @@
         "status_note": "X login-gated on cloud runners — direct official link active",
         "avatar_url": ""
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     },
     "twitch_ishowspeed": {
       "items": {},
@@ -3808,7 +3814,7 @@
         "status_note": "Offline (checked live status)",
         "avatar_url": ""
       },
-      "last_scanned": "2027-01-02 06:01 AM IST"
+      "last_scanned": "2027-01-02 01:07 PM IST"
     }
   },
   "auto_edited_items": {
